@@ -1,0 +1,98 @@
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { ZodiacStrip } from "@/components/astrology/ZodiacStrip";
+
+const FEATURES = [
+  { key: "daily", glyph: "✦" },
+  { key: "chart", glyph: "☉" },
+  { key: "love", glyph: "♡" },
+  { key: "ai", glyph: "✧" },
+] as const;
+
+export default async function HomePage() {
+  const t = await getTranslations("HomePage");
+
+  return (
+    <main>
+      <section className="relative mx-auto flex max-w-6xl flex-col items-center gap-12 px-5 pb-20 pt-16 md:flex-row md:gap-16 md:pt-24">
+        <div className="flex-1 text-center md:text-left">
+          <p className="text-xs tracking-[0.35em] text-[var(--accent)]">
+            {t("eyebrow")}
+          </p>
+          <h1 className="mt-6 text-4xl font-semibold leading-tight sm:text-5xl md:text-6xl">
+            {t("headline")}
+            <span className="block text-[var(--accent-soft)]">
+              {t("headlineAccent")}
+            </span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-[var(--muted)] md:mx-0 md:text-base">
+            {t("description")}
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+            <Link
+              href="/birth-chart"
+              className="rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)]"
+            >
+              {t("primaryCta")}
+            </Link>
+            <Link
+              href="/horoscope"
+              className="rounded-full border border-[var(--border-subtle)] px-7 py-3.5 text-sm text-[var(--foreground)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              {t("secondaryCta")}
+            </Link>
+          </div>
+          <p className="mt-6 text-xs text-[var(--muted)]">{t("betaNote")}</p>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-center">
+          <div className="celestial-aura">
+            <span className="celestial-ring" aria-hidden="true" />
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <div className="mb-8">
+          <h2 className="text-2xl font-semibold sm:text-3xl">{t("featuresTitle")}</h2>
+          <p className="mt-2 text-sm text-[var(--muted)]">{t("featuresSubtitle")}</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map((feature) => (
+            <div
+              key={feature.key}
+              className="card-hover rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-2xl text-[var(--accent)]">{feature.glyph}</span>
+                <span className="rounded-full border border-[var(--border-subtle)] px-2.5 py-0.5 text-[10px] tracking-wider text-[var(--muted)]">
+                  {t(`features.${feature.key}.badge`)}
+                </span>
+              </div>
+              <h3 className="mt-5 text-base font-semibold">
+                {t(`features.${feature.key}.title`)}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+                {t(`features.${feature.key}.description`)}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <div className="mb-8">
+          <h2 className="text-2xl font-semibold sm:text-3xl">{t("zodiacTitle")}</h2>
+          <p className="mt-2 text-sm text-[var(--muted)]">{t("zodiacSubtitle")}</p>
+        </div>
+        <ZodiacStrip />
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pb-16">
+        <p className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 text-xs leading-6 text-[var(--muted)]">
+          {t("disclaimer")}
+        </p>
+      </section>
+    </main>
+  );
+}

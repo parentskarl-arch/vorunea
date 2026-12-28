@@ -1,0 +1,73 @@
+{
+  "Nav": {
+    "brand": "ASTRA",
+    "home": "Home",
+    "horoscope": "Daily",
+    "birthChart": "Birth Chart",
+    "zodiac": "Zodiac",
+    "languageLabel": "Language",
+    "english": "English",
+    "chinese": "简体中文"
+  },
+  "HomePage": {
+    "eyebrow": "ASTRA · YOUR COSMIC GUIDE",
+    "headline": "Discover your",
+    "headlineAccent": "cosmic blueprint",
+    "description": "Turn your birth chart into a personal journey of self-discovery. Explore your personality, relationships and what lies ahead — with an AI astrologer grounded in real astronomical calculation.",
+    "primaryCta": "Explore Your Birth Chart",
+    "secondaryCta": "Today's Horoscope",
+    "betaNote": "Day 1 preview · astrology for entertainment and self-reflection, not scientific prediction.",
+    "featuresTitle": "Four ways to explore",
+    "featuresSubtitle": "Start with your chart, then come back every day.",
+    "features": {
+      "daily": {
+        "title": "Daily Horoscope",
+        "description": "A fresh cosmic note for each sign, every day.",
+        "badge": "MVP"
+      },
+      "chart": {
+        "title": "Birth Chart",
+        "description": "Your Sun, Moon and Rising sign, calculated from your birth details.",
+        "badge": "MVP"
+      },
+      "love": {
+        "title": "Love & Relationships",
+        "description": "Synastry and relationship dynamics, coming next.",
+        "badge": "Next"
+      },
+      "ai": {
+        "title": "AI Astrologer",
+        "description": "Personalized readings in your language, coming next.",
+        "badge": "Next"
+      }
+    },
+    "zodiacTitle": "The twelve signs",
+    "zodiacSubtitle": "Every sign has a story. Pick yours to begin.",
+    "disclaimer": "ASTRA offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice, and makes no guarantees about life outcomes."
+  },
+  "Zodiac": {
+    "names": {
+      "aries": "Aries",
+      "taurus": "Taurus",
+      "gemini": "Gemini",
+      "cancer": "Cancer",
+      "leo": "Leo",
+      "virgo": "Virgo",
+      "libra": "Libra",
+      "scorpio": "Scorpio",
+      "sagittarius": "Sagittarius",
+      "capricorn": "Capricorn",
+      "aquarius": "Aquarius",
+      "pisces": "Pisces"
+    }
+  },
+  "PlaceholderPage": {
+    "comingSoon": "Coming in the next sprint",
+    "backHome": "Back to home"
+  },
+  "Footer": {
+    "tagline": "Astrology for curious minds, in English and 中文.",
+    "disclaimer": "For entertainment and self-exploration only.",
+    "rights": "ASTRA · Project preview"
+  }
+}

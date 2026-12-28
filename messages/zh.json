@@ -1,0 +1,73 @@
+{
+  "Nav": {
+    "brand": "ASTRA",
+    "home": "首页",
+    "horoscope": "每日运势",
+    "birthChart": "出生星盘",
+    "zodiac": "十二星座",
+    "languageLabel": "语言",
+    "english": "English",
+    "chinese": "简体中文"
+  },
+  "HomePage": {
+    "eyebrow": "ASTRA · 你的专属星象指南",
+    "headline": "探索属于你的",
+    "headlineAccent": "星象密码",
+    "description": "把出生星盘变成一场持续自我探索的旅程。基于真实星历计算，由 AI 占星师用你熟悉的语言，解读性格、关系与未来可能。",
+    "primaryCta": "探索我的出生星盘",
+    "secondaryCta": "查看今日运势",
+    "betaNote": "第一阶段预览 · 占星内容用于娱乐与自我探索，不构成科学预测。",
+    "featuresTitle": "四种探索方式",
+    "featuresSubtitle": "从星盘开始，每天回来看看。",
+    "features": {
+      "daily": {
+        "title": "每日星座",
+        "description": "每天为十二星座更新一份星象提醒。",
+        "badge": "MVP"
+      },
+      "chart": {
+        "title": "出生星盘",
+        "description": "依据出生日期、时间与地点计算太阳、月亮与上升星座。",
+        "badge": "MVP"
+      },
+      "love": {
+        "title": "爱情与关系",
+        "description": "双人合盘与关系分析，下一阶段上线。",
+        "badge": "敬请期待"
+      },
+      "ai": {
+        "title": "AI 占星师",
+        "description": "中英双语个性化解读，下一阶段上线。",
+        "badge": "敬请期待"
+      }
+    },
+    "zodiacTitle": "十二星座",
+    "zodiacSubtitle": "每个星座都有自己的故事，从这里开始。",
+    "disclaimer": "ASTRA 提供占星文化娱乐与自我探索内容，不提供科学、医疗、财务或法律建议，也不对爱情、财富或人生结果作出任何保证。"
+  },
+  "Zodiac": {
+    "names": {
+      "aries": "白羊座",
+      "taurus": "金牛座",
+      "gemini": "双子座",
+      "cancer": "巨蟹座",
+      "leo": "狮子座",
+      "virgo": "处女座",
+      "libra": "天秤座",
+      "scorpio": "天蝎座",
+      "sagittarius": "射手座",
+      "capricorn": "摩羯座",
+      "aquarius": "水瓶座",
+      "pisces": "双鱼座"
+    }
+  },
+  "PlaceholderPage": {
+    "comingSoon": "下一阶段开发",
+    "backHome": "返回首页"
+  },
+  "Footer": {
+    "tagline": "为好奇的人而作，支持中文与 English。",
+    "disclaimer": "仅供娱乐与自我探索。",
+    "rights": "ASTRA · 项目预览版"
+  }
+}

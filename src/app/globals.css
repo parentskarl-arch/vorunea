@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #070a16;
+  --foreground: #f4f1ea;
+  --surface: #10162b;
+  --surface-raised: #161e38;
+  --border-subtle: rgba(233, 196, 106, 0.18);
+  --accent: #e9c46a;
+  --accent-soft: #f6e2b3;
+  --muted: #9aa4be;
+
+  /* Motion tokens: enter slower than exit */
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-slow: 400ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-geist-sans), "PingFang SC", "Hiragino Sans GB", sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--background);
+  color: var(--foreground);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Starfield: quiet, tileable, zero external assets */
+.cosmic-sky {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 78% 12%, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 44% 34%, rgba(233, 196, 106, 0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 63% 74%, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 22% 82%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+    radial-gradient(1px 1px at 91% 58%, rgba(255, 255, 255, 0.6) 50%, transparent 100%),
+    radial-gradient(circle at 50% 0%, rgba(233, 196, 106, 0.09), transparent 55%),
+    linear-gradient(180deg, #070a16 0%, #0b1024 55%, #070a16 100%);
+  background-size: 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 420px 420px, 100% 100%, 100% 100%;
+}
+
+/* Single focal visual: celestial aura (Rare UI-inspired, pure CSS) */
+.celestial-aura {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 38% 32%, rgba(246, 226, 179, 0.85), rgba(233, 196, 106, 0.28) 42%, rgba(92, 107, 192, 0.18) 68%, transparent 76%);
+  box-shadow:
+    0 0 90px rgba(233, 196, 106, 0.18),
+    inset 0 0 60px rgba(255, 255, 255, 0.08);
+  animation: aura-drift 14s var(--ease-smooth-out) infinite alternate;
+}
+
+.celestial-ring {
+  position: absolute;
+  inset: -28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(233, 196, 106, 0.24);
+}
+
+.celestial-ring::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+@keyframes aura-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(0, -10px, 0) scale(1.03); }
+}
+
+.card-hover {
+  transition: border-color var(--duration-fast) var(--ease-smooth-out),
+    transform var(--duration-fast) var(--ease-smooth-out),
+    background-color var(--duration-fast) var(--ease-smooth-out);
+}
+
+.card-hover:hover {
+  border-color: rgba(233, 196, 106, 0.45);
+  transform: translateY(-3px);
+  background-color: var(--surface-raised);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celestial-aura { animation: none; }
+  .card-hover { transition: none; }
+  .card-hover:hover { transform: none; }
 }
