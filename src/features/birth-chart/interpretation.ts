@@ -155,6 +155,19 @@ export function interpretChart(
   );
 
   if (locale === "zh") {
+    if (chart.timeUnknown) {
+      return {
+        locale,
+        summary: `太阳${p("name", sun)} · 月亮${p("name", moon)}（按出生地当地中午 12:00 估算）。出生时间未知，本次未计算上升星座与宫位；${ELEMENT_NOTE[dominantElement][locale]}，该分布同为估算。`,
+        personality: `你的太阳落在${p("name", sun)}，核心特质是${p("personality", sun)}。按出生地当地中午 12:00 估算，月亮在${p("name", moon)}，你在私人空间里可能更${p("personality", moon)}；实际月亮位置会随出生时刻变化。当太阳与月亮的表达方式不同，成长往往发生在学会同时容纳这两面。`,
+        love: `按出生地当地中午 12:00 估算，月亮落在${p("name", moon)}，在亲密关系里可能${p("love", moon)}。补充精确出生时间后，才能进一步确认月亮星座与上升点给亲密关系带来的互动风格。`,
+        career: `太阳${p("name", sun)}与中天（需精确出生时间）提示：${p("career", sun)}。按当地中午估算，十颗行星中${ELEMENT_LABELS[dominantElement].zh}元素占比最高（${elementBalance[dominantElement]}/10），${ELEMENT_NOTE[dominantElement][locale]}；实际元素分布可能随出生时刻变化。`,
+        elementBalance,
+        dominantElement,
+        disclaimer:
+          "以上为基于星历计算结果的规则化占星解读；出生时间未知时，月亮、相位与元素分布按当地中午估算，仅供娱乐与自我探索，不构成科学、医疗、财务或法律建议，也不保证任何人生结果。",
+      };
+    }
     const risingLine = rising
       ? `上升${p("name", rising)}为外界认识你的第一印象，`
       : "出生时间未知，本次未计算上升星座，";
@@ -170,6 +183,20 @@ export function interpretChart(
       dominantElement,
       disclaimer:
         "以上为基于星历计算结果的规则化占星解读，仅供娱乐与自我探索，不构成科学、医疗、财务或法律建议，也不保证任何人生结果。",
+    };
+  }
+
+  if (chart.timeUnknown) {
+    return {
+      locale,
+      summary: `Sun in ${p("name", sun)} · Moon in ${p("name", moon)} (estimated for local noon). Birth time was not provided, so the Ascendant and houses are not calculated, and ${ELEMENT_NOTE[dominantElement][locale]} — both the Moon and element balance are estimates.`,
+      personality: `With the Sun in ${p("name", sun)}, your core style is ${p("personality", sun)}. Estimated for local noon, the Moon is in ${p("name", moon)}, suggesting a private layer that is ${p("personality", moon)}; the actual Moon sign can change with your birth time. Growth often comes from making room for both expressions.`,
+      love: `Estimated for local noon, with your Moon in ${p("name", moon)}, in close relationships ${p("love", moon)}. An exact birth time would confirm your Moon sign and reveal how your Ascendant colors the way you connect.`,
+      career: `Your ${p("name", sun)} Sun points toward work where ${p("career", sun)} (the Midheaven needs an exact birth time). Estimated for local noon, ${ELEMENT_LABELS[dominantElement].en} is the strongest element (${elementBalance[dominantElement]}/10 planets), so ${ELEMENT_NOTE[dominantElement][locale]}; the balance may shift with the actual birth time.`,
+      elementBalance,
+      dominantElement,
+      disclaimer:
+        "This is a rule-based astrological reading derived from calculated ephemeris data. When birth time is unknown, the Moon, aspects and element balance are estimated for local noon. For entertainment and self-exploration only; not scientific, medical, financial or legal advice, and no life outcomes are guaranteed.",
     };
   }
 

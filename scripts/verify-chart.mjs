@@ -1,5 +1,5 @@
 /**
- * Deterministic verification of the birth-chart API.
+ * Deterministic verification of the birth-chart API and global city search.
  * Run against a live server: node scripts/verify-chart.mjs
  */
 import assert from "node:assert/strict";
@@ -19,8 +19,29 @@ async function post(body) {
   return { status: res.status, data: await res.json() };
 }
 
+async function getCities(q, locale = "en", limit = 12) {
+  const params = new URLSearchParams({ q, locale, limit: String(limit) });
+  const res = await fetch(`${BASE}/api/cities?${params}`);
+  return { status: res.status, data: await res.json() };
+}
+
 function signOf(lon) {
   return SIGNS[Math.floor(lon / 30) % 12];
+}
+
+function localTodayIn(timeZone) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const v = {};
+  for (const p of parts) if (p.type !== "literal") v[p.type] = p.value;
+  return `${v.year}-${v.month}-${v.day}`;
+}
+
+function addDays(dateStr, days) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
 }
 
 let passed = 0;
@@ -61,6 +82,7 @@ check("10 planets present and every sign matches its longitude", () => {
     assert.equal(planet.sign, signOf(planet.longitude));
     assert.ok(planet.degree >= 0 && planet.degree <= 29);
     assert.ok(planet.minute >= 0 && planet.minute <= 59);
+    assert.equal(typeof planet.retrograde, "boolean");
   }
   assert.equal(ny.data.chart.sunSign, ny.data.chart.planets[0].sign);
   assert.equal(ny.data.chart.moonSign, ny.data.chart.planets[1].sign);
@@ -130,7 +152,7 @@ check("Equal House: 12 cusps spaced 30° and cusp 1 matches the Ascendant", () =
   const { houses, ascendantLongitude, houseSystem } = ny.data.chart;
   assert.equal(houseSystem, "equal");
   assert.equal(houses.length, 12);
-  assert.equal(houses[0].longitude, ascendantLongitude);
+  assert.ok(Math.abs(houses[0].longitude - ascendantLongitude) < 0.0001);
   for (let i = 1; i < houses.length; i += 1) {
     const step = (houses[i].longitude - houses[i - 1].longitude + 360) % 360;
     assert.ok(Math.abs(step - 30) < 0.001, `house ${i + 1} step ${step}`);
@@ -174,10 +196,144 @@ check("Guiyang computes with Asia/Shanghai timezone, coordinates and 12 houses",
   assert.equal(guiyang.status, 200);
   assert.equal(guiyang.data.chart.placeLabel, "贵阳");
   assert.equal(guiyang.data.chart.timezone, "Asia/Shanghai");
-  assert.ok(Math.abs(guiyang.data.chart.lat - 26.647) < 0.001);
-  assert.ok(Math.abs(guiyang.data.chart.lon - 106.6302) < 0.001);
+  assert.ok(Math.abs(guiyang.data.chart.lat - 26.5833) < 0.01);
+  assert.ok(Math.abs(guiyang.data.chart.lon - 106.7167) < 0.01);
   assert.equal(guiyang.data.chart.houses.length, 12);
   assert.ok(guiyang.data.reading.summary.includes("太阳"));
+});
+
+// 12. Future birth date is rejected against the birthplace's local today.
+const tokyoToday = localTodayIn("Asia/Tokyo");
+const futureTokyo = await post({
+  birthDate: addDays(tokyoToday, 1), birthTime: "12:00", cityId: "tokyo", locale: "en",
+});
+const todayTokyo = await post({
+  birthDate: tokyoToday, birthTime: "00:05", cityId: "tokyo", locale: "en",
+});
+check("Future date rejected using birthplace local date; today allowed", () => {
+  assert.equal(futureTokyo.status, 400);
+  assert.equal(futureTokyo.data.code, "FUTURE_BIRTH_DATE");
+  assert.equal(futureTokyo.data.maxDate, tokyoToday);
+  assert.equal(todayTokyo.status, 200);
+});
+
+// 13. Coordinate input: strict mutual exclusion, finite checks, place label rules.
+const coordOnlyLat = await post({
+  birthDate: "1990-05-05", birthTime: "10:00", lat: 31.2,
+});
+const mixedCityAndCoords = await post({
+  birthDate: "1990-05-05", birthTime: "10:00", cityId: "london", lat: 51.5, lon: -0.12,
+});
+const blankPlace = await post({
+  birthDate: "1990-05-05", birthTime: "10:00", lat: 51.5, lon: -0.12, placeLabel: "   ",
+});
+const labelWithoutCoords = await post({
+  birthDate: "1990-05-05", birthTime: "10:00", placeLabel: "Somewhere",
+});
+const invalidCoord = await post({
+  birthDate: "1990-05-05", birthTime: "10:00", lat: "51.5", lon: -0.12,
+});
+const manualNamed = await post({
+  birthDate: "1990-05-05", birthTime: "10:00", lat: 26.647, lon: 106.6302,
+  placeLabel: "  Guiyang Suburb  ", locale: "zh",
+});
+const manualUnnamed = await post({
+  birthDate: "1990-05-05", birthTime: "10:00", lat: 26.647, lon: 106.6302,
+});
+check("Manual coordinates: mutual exclusion, blank label, bad types rejected; valid modes work", () => {
+  for (const r of [coordOnlyLat, mixedCityAndCoords, blankPlace, labelWithoutCoords, invalidCoord]) {
+    assert.equal(r.status, 400);
+  }
+  assert.equal(manualNamed.status, 200);
+  assert.equal(manualNamed.data.chart.placeLabel, "Guiyang Suburb");
+  assert.equal(manualNamed.data.chart.timezone, "Asia/Shanghai");
+  assert.equal(manualUnnamed.status, 200);
+  assert.ok(manualUnnamed.data.chart.placeLabel.includes("26.647"));
+});
+
+// 14. Retrograde regression sample supplied by the user (Mercury 2026-11-10/11).
+const mercury10 = await post({
+  birthDate: "2026-11-10", birthTime: "00:00", cityId: "london", locale: "en",
+});
+const mercury11 = await post({
+  birthDate: "2026-11-11", birthTime: "00:00", cityId: "london", locale: "en",
+});
+check("Mercury retrograde regression: 216.3231° → 215.7134° (−0.6097°/day)", () => {
+  const a = mercury10.data.chart.planets.find((p) => p.id === "Mercury");
+  const b = mercury11.data.chart.planets.find((p) => p.id === "Mercury");
+  assert.ok(Math.abs(a.longitude - 216.3231) < 0.001, `got ${a.longitude}`);
+  assert.ok(Math.abs(b.longitude - 215.7134) < 0.001, `got ${b.longitude}`);
+  assert.ok(Math.abs((b.longitude - a.longitude) - (-0.6097)) < 0.001);
+  assert.equal(a.retrograde, true);
+  assert.equal(b.retrograde, true);
+  assert.equal(mercury10.data.chart.planets[0].retrograde, false); // Sun
+  assert.equal(mercury10.data.chart.planets[1].retrograde, false); // Moon
+});
+
+// 15. DST spring-forward gap: nonexistent local time is rejected explicitly.
+const missingHour = await post({
+  birthDate: "2026-03-08", birthTime: "02:30", cityId: "new-york", locale: "en",
+});
+check("DST gap: New York 2026-03-08 02:30 returns NONEXISTENT_LOCAL_TIME", () => {
+  assert.equal(missingHour.status, 400);
+  assert.equal(missingHour.data.code, "NONEXISTENT_LOCAL_TIME");
+});
+
+// 16. DST fall-back overlap: user chooses the first or second occurrence.
+const repeated = await post({
+  birthDate: "2026-11-01", birthTime: "01:30", cityId: "new-york", locale: "en",
+});
+const firstOccurrence = await post({
+  birthDate: "2026-11-01", birthTime: "01:30", cityId: "new-york", dstChoice: "first",
+});
+const secondOccurrence = await post({
+  birthDate: "2026-11-01", birthTime: "01:30", cityId: "new-york", dstChoice: "second",
+});
+check("DST overlap: requires explicit choice; first=05:30Z, second=06:30Z", () => {
+  assert.equal(repeated.status, 400);
+  assert.equal(repeated.data.code, "AMBIGUOUS_LOCAL_TIME");
+  assert.equal(repeated.data.options.length, 2);
+  assert.equal(firstOccurrence.status, 200);
+  assert.equal(secondOccurrence.status, 200);
+  assert.equal(firstOccurrence.data.chart.utcIso.slice(11, 16), "05:30");
+  assert.equal(secondOccurrence.data.chart.utcIso.slice(11, 16), "06:30");
+  assert.equal(firstOccurrence.data.chart.dstChoice, "first");
+  assert.equal(secondOccurrence.data.chart.dstChoice, "second");
+  assert.notEqual(
+    firstOccurrence.data.chart.ascendantLongitude,
+    secondOccurrence.data.chart.ascendantLongitude
+  );
+});
+
+// 17. Unknown time: every aspect and the reading explicitly flag estimation.
+check("Unknown birth time marks all aspects and reading as estimated", () => {
+  assert.equal(unknown.data.chart.aspectsEstimated, true);
+  assert.ok(unknown.data.chart.aspects.length > 0);
+  assert.ok(unknown.data.chart.aspects.every((a) => a.estimated === true));
+  assert.ok(unknown.data.reading.summary.includes("估算"));
+  assert.ok(unknown.data.reading.personality.includes("按出生地当地中午 12:00 估算"));
+  assert.ok(unknown.data.reading.disclaimer.includes("估算"));
+  assert.equal(ny.data.chart.aspectsEstimated, false);
+  assert.ok(ny.data.chart.aspects.every((a) => a.estimated === false));
+});
+
+// 18. Global offline city search (GeoNames) and geonameid lookup.
+const searchGuiyang = await getCities("贵阳", "zh");
+const searchTokyo = await getCities("Tokyo", "zh");
+const searchSpringfield = await getCities("Springfield", "en", 10);
+const geonameCity = await post({
+  birthDate: "1995-06-15", birthTime: "08:20", cityId: "5128581", locale: "en",
+});
+check("GeoNames global search: Chinese/English names, homonyms, geonameid lookup", () => {
+  assert.equal(searchGuiyang.status, 200);
+  assert.ok(searchGuiyang.data.cities.some((c) => c.zh === "贵阳" && c.timezone === "Asia/Shanghai"));
+  assert.ok(searchTokyo.data.cities.some((c) => c.zh === "东京" && c.country === "JP"));
+  assert.ok(searchSpringfield.data.cities.length >= 2);
+  const regions = new Set(searchSpringfield.data.cities.map((c) => `${c.country}:${c.admin1}`));
+  assert.ok(regions.size >= 2, "homonyms should be distinguishable by country/admin1");
+  assert.equal(geonameCity.status, 200);
+  assert.equal(geonameCity.data.chart.timezone, "America/New_York");
+  assert.equal(geonameCity.data.chart.placeLabel, "New York City");
 });
 
 console.log(`\nAll ${passed} checks passed against ${BASE}/api/birth-chart`);

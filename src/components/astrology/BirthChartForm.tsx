@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CITIES, searchCities, type City } from "@/features/birth-chart/cities";
+import type { City } from "@/features/birth-chart/cities";
 import {
   ASPECT_GLYPHS,
   SIGN_GLYPHS,
@@ -20,12 +20,47 @@ interface BirthChartResult {
   reading: ChartInterpretation;
 }
 
+interface DstOption {
+  choice: "first" | "second";
+  utc: string;
+  offsetMinutes: number;
+}
+
 const ELEMENT_COLORS: Record<string, string> = {
   fire: "#E9A178",
   earth: "#A8C38A",
   air: "#9BC7E9",
   water: "#B7A6E8",
 };
+
+const REGION_NAMES: Record<Locale, Intl.DisplayNames> = {
+  en: new Intl.DisplayNames(["en"], { type: "region" }),
+  zh: new Intl.DisplayNames(["zh-Hans"], { type: "region" }),
+};
+const CHINA_REGIONS = new Set(["TW", "HK", "MO"]);
+
+function cityName(city: City, locale: Locale): string {
+  return locale === "zh" ? city.zh : city.en;
+}
+
+function cityMeta(city: City, locale: Locale): string {
+  const region = REGION_NAMES[locale].of(city.country) ?? city.country;
+  const country = CHINA_REGIONS.has(city.country)
+    ? locale === "zh" ? `中国${region}` : `${region}, China`
+    : region;
+  return city.admin1 ? `${country}, ${city.admin1}` : country;
+}
+
+function formatOffset(minutes: number): string {
+  const sign = minutes < 0 ? "-" : "+";
+  const abs = Math.abs(minutes);
+  return `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, "0")}:${String(abs % 60).padStart(2, "0")}`;
+}
+
+function localToday(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
 
 export function BirthChartForm() {
   const t = useTranslations("BirthChart");
@@ -35,9 +70,11 @@ export function BirthChartForm() {
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
   const [timeUnknown, setTimeUnknown] = useState(false);
-  const [cityId, setCityId] = useState("");
   const [cityQuery, setCityQuery] = useState("");
   const [cityOpen, setCityOpen] = useState(false);
+  const [cityMatches, setCityMatches] = useState<City[]>([]);
+  const [citySearching, setCitySearching] = useState(false);
+  const [selectedCity, setSelectedCity] = useState<City | null>(null);
   const [customMode, setCustomMode] = useState(false);
   const [placeLabel, setPlaceLabel] = useState("");
   const [lat, setLat] = useState("");
@@ -45,6 +82,8 @@ export function BirthChartForm() {
   const [busy, setBusy] = useState(false);
   const [loadingStep, setLoadingStep] = useState<"resolving" | "calculating" | "rendering" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [dstOptions, setDstOptions] = useState<DstOption[] | null>(null);
+  const [pendingPayload, setPendingPayload] = useState<Record<string, unknown> | null>(null);
   const [result, setResult] = useState<BirthChartResult | null>(null);
 
   const signName = (sign: ZodiacSignId) => `${tZodiac(sign)} ${SIGN_GLYPHS[sign]}`;
@@ -55,43 +94,60 @@ export function BirthChartForm() {
   const dm = (degree: number, minute: number) =>
     `${String(degree).padStart(2, "0")}°${String(minute).padStart(2, "0")}′`;
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-
-    if (!customMode && !cityId) {
-      setError(t("cityRequired"));
-      return;
-    }
-
-    const payload: Record<string, unknown> = {
-      birthDate,
-      birthTime: timeUnknown || !birthTime ? null : birthTime,
-      locale,
+  useEffect(() => {
+    if (!cityOpen) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setCitySearching(true);
+      try {
+        const q = cityQuery.trim();
+        const response = await fetch(
+          `/api/cities?q=${encodeURIComponent(q)}&locale=${locale}`,
+          { signal: controller.signal }
+        );
+        if (!response.ok) {
+          setCityMatches([]);
+          return;
+        }
+        const data = (await response.json()) as { cities?: City[] };
+        setCityMatches(data.cities ?? []);
+      } catch (err) {
+        if (!(err instanceof DOMException && err.name === "AbortError")) {
+          setCityMatches([]);
+        }
+      } finally {
+        setCitySearching(false);
+      }
+    }, 140);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
     };
+  }, [cityOpen, cityQuery, locale]);
 
-    if (customMode) {
-      payload.lat = Number(lat);
-      payload.lon = Number(lon);
-      payload.placeLabel = placeLabel.trim() || undefined;
-    } else {
-      payload.cityId = cityId;
-    }
-
+  async function submit(payload: Record<string, unknown>, dstChoice?: "first" | "second") {
     setBusy(true);
     setLoadingStep("resolving");
+    setError(null);
     try {
       const response = await fetch("/api/birth-chart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(dstChoice ? { ...payload, dstChoice } : payload),
       });
       setLoadingStep("calculating");
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(friendlyError(data.error, locale));
+        if (data.code === "AMBIGUOUS_LOCAL_TIME" && Array.isArray(data.options)) {
+          setPendingPayload(payload);
+          setDstOptions(data.options as DstOption[]);
+          return;
+        }
+        throw new Error(friendlyError(data.error, data.code, locale));
       }
       setLoadingStep("rendering");
+      setDstOptions(null);
+      setPendingPayload(null);
       setResult(data as BirthChartResult);
     } catch (err) {
       console.error("[birth-chart] request failed", err);
@@ -102,9 +158,59 @@ export function BirthChartForm() {
     }
   }
 
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setDstOptions(null);
+
+    if (!customMode && !selectedCity) {
+      setError(t("cityRequired"));
+      return;
+    }
+    if (birthDate > localToday()) {
+      setError(t("errorFutureDate"));
+      return;
+    }
+
+    const payload: Record<string, unknown> = {
+      birthDate,
+      birthTime: timeUnknown || !birthTime ? null : birthTime,
+      locale,
+    };
+
+    if (customMode) {
+      if (lat.trim() === "" || lon.trim() === "") {
+        setError(t("invalidCoordinates"));
+        return;
+      }
+      const numLat = Number(lat);
+      const numLon = Number(lon);
+      if (
+        !Number.isFinite(numLat) ||
+        !Number.isFinite(numLon) ||
+        numLat < -90 ||
+        numLat > 90 ||
+        numLon < -180 ||
+        numLon > 180
+      ) {
+        setError(t("invalidCoordinates"));
+        return;
+      }
+      payload.lat = numLat;
+      payload.lon = numLon;
+      payload.placeLabel = placeLabel.trim() || undefined;
+    } else {
+      payload.cityId = selectedCity!.id;
+    }
+
+    await submit(payload);
+  }
+
   function reset() {
     setResult(null);
     setError(null);
+    setDstOptions(null);
+    setPendingPayload(null);
   }
 
   const inputClass =
@@ -115,17 +221,15 @@ export function BirthChartForm() {
   const thClass = "px-3 py-2.5 text-left text-[11px] font-medium tracking-wider text-[var(--muted)]";
   const tdClass = "px-3 py-2.5 text-sm text-[var(--foreground)]";
 
-  const selectedCity = CITIES.find((city) => city.id === cityId);
-  const cityMatches = searchCities(cityQuery, locale, 12);
   const cityDisplay = cityOpen
     ? cityQuery
     : selectedCity
-      ? (locale === "zh" ? selectedCity.zh : selectedCity.en)
+      ? cityName(selectedCity, locale)
       : cityQuery;
 
   function chooseCity(city: City) {
-    setCityId(city.id);
-    setCityQuery(locale === "zh" ? city.zh : city.en);
+    setSelectedCity(city);
+    setCityQuery(cityName(city, locale));
     setCityOpen(false);
     setError(null);
   }
@@ -145,6 +249,13 @@ export function BirthChartForm() {
               {chart.placeLabel} · {chart.birthDate}
               {chart.birthTime ? ` · ${chart.birthTime}` : ""}
             </p>
+            {chart.dstChoice && (
+              <p className="mt-1 text-xs text-[var(--accent-soft)]">
+                {t("dstUsingChoice", {
+                  choice: t(chart.dstChoice === "first" ? "dstFirstShort" : "dstSecondShort"),
+                })}
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -177,7 +288,10 @@ export function BirthChartForm() {
               <div className="mt-3 grid grid-cols-3 gap-3">
                 {[
                   { label: t("sun"), value: signName(chart.sunSign) },
-                  { label: t("moon"), value: signName(chart.moonSign) },
+                  {
+                    label: t("moon"),
+                    value: signName(chart.moonSign) + (chart.timeUnknown ? " ≈" : ""),
+                  },
                   {
                     label: t("rising"),
                     value: chart.risingSign ? signName(chart.risingSign) : t("unknown"),
@@ -197,7 +311,7 @@ export function BirthChartForm() {
             <div>
               <h3 className={sectionTitle}>{t("planetsTitle")}</h3>
               <div className="mt-3 overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]">
-                <table className="w-full min-w-[520px] border-collapse">
+                <table className="w-full min-w-[600px] border-collapse">
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)]">
                       <th className={thClass}>{t("tablePlanet")}</th>
@@ -206,6 +320,7 @@ export function BirthChartForm() {
                       <th className={thClass}>{t("tableHouse")}</th>
                       <th className={thClass}>{t("tableElement")}</th>
                       <th className={thClass}>{t("tableModality")}</th>
+                      <th className={thClass}>{t("tableMotion")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -228,6 +343,13 @@ export function BirthChartForm() {
                             {elementLabels[element]}
                           </td>
                           <td className={tdClass + " text-[var(--muted)]"}>{modalityLabels[modality]}</td>
+                          <td className={tdClass + " whitespace-nowrap"}>
+                            {planet.retrograde ? (
+                              <span className="text-[var(--accent)]">{t("retrograde")}</span>
+                            ) : (
+                              <span className="text-[var(--muted)]">—</span>
+                            )}
+                          </td>
                         </tr>
                       );
                     })}
@@ -241,6 +363,11 @@ export function BirthChartForm() {
         <div className="grid gap-6 lg:grid-cols-2">
           <div className={panelClass + " p-6"}>
             <h3 className={sectionTitle}>{t("aspectsTitle")}</h3>
+            {chart.aspectsEstimated && (
+              <p className="mt-2 text-xs leading-5 text-[var(--accent-soft)]">
+                ≈ {t("aspectsEstimatedNote")}
+              </p>
+            )}
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               {topAspects.map((aspect, index) => (
                 <div
@@ -257,7 +384,10 @@ export function BirthChartForm() {
                     </span>
                     <span className="ml-1 text-[var(--muted)]">{aspectNames[aspect.type]}</span>
                   </span>
-                  <span className="text-[var(--muted)]">{aspect.orb.toFixed(1)}°</span>
+                  <span className="text-[var(--muted)]">
+                    {aspect.estimated && <span className="mr-1 text-[var(--accent)]">≈</span>}
+                    {aspect.orb.toFixed(1)}°
+                  </span>
                 </div>
               ))}
             </div>
@@ -304,7 +434,12 @@ export function BirthChartForm() {
           </div>
 
           <div className="mt-8 border-t border-[var(--border-subtle)] pt-6">
-            <h4 className="text-sm font-semibold text-[var(--accent)]">{t("elementsTitle")}</h4>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-sm font-semibold text-[var(--accent)]">{t("elementsTitle")}</h4>
+              {chart.timeUnknown && (
+                <span className="text-[11px] text-[var(--muted)]">{t("elementEstimatedNote")}</span>
+              )}
+            </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {(Object.keys(reading.elementBalance) as Array<keyof typeof reading.elementBalance>).map(
                 (element) => (
@@ -347,7 +482,6 @@ export function BirthChartForm() {
             type="date"
             required
             min="1900-01-01"
-            max="2100-12-31"
             value={birthDate}
             onChange={(e) => setBirthDate(e.target.value)}
             className={inputClass}
@@ -390,7 +524,7 @@ export function BirthChartForm() {
             onFocus={() => setCityOpen(true)}
             onChange={(e) => {
               setCityQuery(e.target.value);
-              setCityId("");
+              setSelectedCity(null);
               setCityOpen(true);
             }}
             onBlur={() => window.setTimeout(() => setCityOpen(false), 150)}
@@ -398,7 +532,9 @@ export function BirthChartForm() {
           />
           {cityOpen && (
             <div className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[#0B1023] shadow-2xl">
-              {cityMatches.length === 0 ? (
+              {citySearching ? (
+                <p className="px-4 py-3 text-xs text-[var(--muted)]">{t("citySearching")}</p>
+              ) : cityMatches.length === 0 ? (
                 <p className="px-4 py-3 text-xs text-[var(--muted)]">{t("noCityFound")}</p>
               ) : (
                 cityMatches.map((city) => (
@@ -407,11 +543,16 @@ export function BirthChartForm() {
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => chooseCity(city)}
-                    className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm text-[var(--foreground)] transition-colors hover:bg-[var(--surface-raised)]"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm text-[var(--foreground)] transition-colors hover:bg-[var(--surface-raised)]"
                   >
-                    <span>{locale === "zh" ? city.zh : city.en}</span>
-                    <span className="text-xs text-[var(--muted)]">
-                      {locale === "zh" ? city.en : city.zh}
+                    <span className="truncate">
+                      {cityName(city, locale)}
+                      {locale === "zh" && city.zh !== city.en && (
+                        <span className="ml-2 text-xs text-[var(--muted)]">{city.en}</span>
+                      )}
+                    </span>
+                    <span className="shrink-0 text-xs text-[var(--muted)]">
+                      {cityMeta(city, locale)}
                     </span>
                   </button>
                 ))
@@ -422,7 +563,11 @@ export function BirthChartForm() {
 
         <details
           className="mt-4 rounded-xl border border-[var(--border-subtle)] px-4 py-3"
-          onToggle={(e) => setCustomMode(e.currentTarget.open)}
+          onToggle={(e) => {
+            setCustomMode(e.currentTarget.open);
+            setError(null);
+            setDstOptions(null);
+          }}
         >
           <summary className="cursor-pointer text-xs text-[var(--accent)]">
             {t("advancedOptions")}
@@ -467,6 +612,27 @@ export function BirthChartForm() {
         <p className="mt-4 text-sm text-rose-300" role="alert">{error}</p>
       )}
 
+      {dstOptions && pendingPayload && (
+        <div className="mt-4 rounded-2xl border border-[var(--accent)]/40 bg-[var(--surface-raised)] p-4">
+          <p className="text-sm text-[var(--foreground)]">{t("errorAmbiguousTime")}</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {dstOptions.map((opt) => (
+              <button
+                key={opt.choice}
+                type="button"
+                disabled={busy}
+                onClick={() => submit(pendingPayload, opt.choice)}
+                className="rounded-xl border border-[var(--border-subtle)] px-3 py-2.5 text-left text-xs text-[var(--accent-soft)] transition-colors hover:border-[var(--accent)] disabled:opacity-60"
+              >
+                {t(opt.choice === "first" ? "dstFirst" : "dstSecond", {
+                  offset: formatOffset(opt.offsetMinutes),
+                })}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <button
         type="submit"
         disabled={busy}
@@ -503,7 +669,22 @@ function planetByIdGlyph(chart: ComputedChart, id: string): string {
   return chart.planets.find((planet) => planet.id === id)?.glyph ?? "•";
 }
 
-function friendlyError(message: string | undefined, locale: Locale): string {
+function friendlyError(
+  message: string | undefined,
+  code: string | undefined,
+  locale: Locale
+): string {
+  if (code === "FUTURE_BIRTH_DATE") {
+    return locale === "zh" ? "出生日期不能晚于出生地当地今天。" : "Birth date cannot be later than today at the birthplace.";
+  }
+  if (code === "NONEXISTENT_LOCAL_TIME") {
+    return locale === "zh"
+      ? "该日期因夏令时跳时不存在这个当地时间，请更换时间。"
+      : "This local time does not exist on that date because of the daylight saving time jump.";
+  }
+  if (code === "AMBIGUOUS_LOCAL_TIME") {
+    return locale === "zh" ? "夏令时回拨使该当地时间出现两次，请选择对应的一次。" : "This local time occurs twice because clocks fall back.";
+  }
   if (!message) return locale === "zh" ? "星盘计算失败，请检查输入信息。" : "Could not calculate your chart.";
   if (message === "Unknown city") {
     return locale === "zh"

@@ -54,6 +54,7 @@ astra/
 │   ├── features/
 │   │   ├── horoscope/            # 每日星座业务模块
 │   │   ├── birth-chart/          # 出生资料与星盘计算
+│   │   │   └── data/             # GeoNames 离线城市库与旧 slug 别名
 │   │   ├── compatibility/        # 爱情合盘（Phase 2）
 │   │   └── ai-reading/           # AI 解读与 Prompt（Day 6）
 │   ├── i18n/
@@ -66,7 +67,9 @@ astra/
 │   │   └── supabase/             # Supabase 客户端（Day 8）
 │   ├── types/index.ts            # BirthProfile / NatalChartCore / AiReading
 │   └── proxy.ts                  # next-intl 语言路由（Next.js 16 的 middleware 新约定）
-├── scripts/verify-chart.mjs      # 星盘计算确定性验收脚本
+├── scripts/
+│   ├── verify-chart.mjs          # 星盘与城市搜索确定性验收脚本（19 项）
+│   └── build-cities.py           # GeoNames 离线城市库构建脚本
 ├── .env.example                  # 可入库，仅空值
 ├── .gitignore                    # 忽略 .env* 但放行 .env.example
 ├── AGENTS.md
@@ -81,10 +84,13 @@ astra/
 - 未采用 Swiss Ephemeris：其双许可为 AGPL（需整个 ASTRA 开源）或 Professional 商业授权 700 CHF / 6 年，与 lean 预算及闭源商业定位冲突。
 - 严格分层：`calculator.ts`（纯天文计算 + 等宫制十二宫 + 五大主要相位固定容许度）→ `interpretation.ts`（双语规则解读）→ `/api/birth-chart`（zod 校验与服务端编排）→ `ChartWheel.tsx`（深空金色 SVG 星盘）与 `BirthChartForm.tsx`（行星位置表、相位列表、宫位表）。AI 解读尚未接入；接入后也只能基于已计算 JSON 生成文字，不得推断星盘位置。
 - 宫位制明确为 **Equal House（等宫制）**：自上升点起每宫 30°，界面与 README 均标注，不冒充 Placidus 等分宫制；相位采用托勒密五相位（合 0° / 六合 60° / 刑 90° / 三合 120° / 对分 180°），容许度分别为 8° / 6° / 7° / 7° / 8°。
-- 城市表内置 163 个城市（覆盖中国全部省会与主要地级市，含贵阳，以及北美/欧洲/亚太/南美主要城市），支持中英文、拼音 id 与国家名实时搜索；不在列表中可展开「高级选项」手动输入经纬度。
-- 出生时间默认留空；留空或勾选「不知道出生时间」时按未知处理：不计算上升、中天与宫位，行星位置按当地中午估算并提示月亮星座可能偏差，行星相位仍照常计算。时区与夏令时由 `tz-lookup` + `Intl` 解析，结果页同时显示 IANA 时区与 UTC 时间。
+- 全球城市库：离线内置 **GeoNames `cities15000`（CC BY 4.0）共 34,318 个城市**，含英文/当地名、简体中文名（12,355 城）、ISO 国家代码、admin1 州/省、人口与 IANA 时区；数据文件 `src/features/birth-chart/data/cities.json`，由 `python3 scripts/build-cities.py /tmp/cities15000.txt` 可复现生成，并保留 159 个旧版 slug 别名。搜索走服务端 `/api/cities`，支持中英文、别名、同名城市按国家/州区分；不在列表中可展开「高级选项」手动输入经纬度。数据来源归属：GeoNames (https://www.geonames.org/)。
+- 输入校验分层：前端禁止未来日期与空坐标；API 严格校验「城市 / 手动坐标」二选一、坐标有限数字与范围、地点名非空或留空兜底，并以出生地当地今天（非服务器 UTC 日期）拦截未来出生日期；时区一律由服务端从坐标解析，从不信任客户端传来的时区。
+- 出生时间默认留空；留空或勾选「不知道出生时间」时按未知处理：不计算上升、中天与宫位，行星位置按当地中午估算并在解读、月亮、相位列表、元素分布中显式标注估算，行星相位仍照常计算。
+- 夏令时歧义策略：`resolveLocalWallTime()` 通过往返偏移校验区分正常 / 不存在（春季跳时）/ 重复（秋季回拨）三类当地时间。不存在的时间直接拒绝并返回 `NONEXISTENT_LOCAL_TIME`；重复时间返回 `AMBIGUOUS_LOCAL_TIME` 与两个 UTC 候选，由用户在界面明确选择「第一次（夏令时）/ 第二次（标准时）」，绝不默默猜测。
+- 逆行：`PlanetPlacement.retrograde` 由天文计算层用 1 日地心黄经有限差分确定，太阳与月亮恒为 false，不交给 AI 推断。回归样本：水星 2026-11-10 00:00Z `216.3231°` → 2026-11-11 00:00Z `215.7134°`（`−0.6097°/天`，逆行）。
 - 视觉方向：深空金色星盘圆盘（星座环 + 5° 刻度 + 宫位编号 + 相位连线 + 行星度分 + ASC/MC 轴线），对齐竞品参考图的「深空金」与可读数据面板风格；原生日期/时间选择图标通过 `color-scheme: dark` 显示为浅色。
-- 确定性验证：`node scripts/verify-chart.mjs`（需先启动 dev/start 服务），覆盖春分太阳边界、十星一致性、纽约夏令时、上升点随时间变化、未知时间、南半球闰日、非法输入、等宫制宫头、相位容许度、未知时间宫位/相位、贵阳出生共 12 项。
+- 确定性验证：`node scripts/verify-chart.mjs`（需先启动 dev/start 服务），共 **19 项**检查：春分太阳边界、十星一致性、纽约夏令时、上升点随时间变化、未知时间、南半球闰日、非法输入、等宫制宫头、相位容许度、未知时间宫位/相位、贵阳出生、未来日期（按出生地当地今天）、手动坐标与互斥、水星逆行回归样本、DST 不存在时间、DST 重复时间二选一、未知时间估算标记、GeoNames 全球城市搜索。
 
 ## Day 1 验收清单
 
