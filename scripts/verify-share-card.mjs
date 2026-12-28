@@ -139,13 +139,13 @@ check("Sun sign-change day and bilingual 12:00 consistency", () => {
   const en = JSON.parse(readFileSync(new URL("../messages/en.json", import.meta.url), "utf8"));
   const zh = JSON.parse(readFileSync(new URL("../messages/zh.json", import.meta.url), "utf8"));
   assert.deepEqual(Object.keys(en.BirthChart).sort(), Object.keys(zh.BirthChart).sort());
-  for (const key of ["noRisingNote", "aspectsEstimatedNote", "sunCuspNote", "elementCountNote"]) {
+  for (const key of ["noRisingNote", "aspectsEstimatedNote", "sunCuspNote", "elementCountNote", "elementEstimatedNote"]) {
     assert.ok(en.BirthChart[key] && zh.BirthChart[key], `Missing bilingual key: ${key}`);
   }
-  assert.ok(en.BirthChart.noRisingNote.includes("12:00"));
-  assert.ok(zh.BirthChart.noRisingNote.includes("12:00"));
-  assert.ok(en.BirthChart.aspectsEstimatedNote.includes("12:00"));
-  assert.ok(zh.BirthChart.aspectsEstimatedNote.includes("12:00"));
+  for (const key of ["noRisingNote", "aspectsEstimatedNote", "sunCuspNote", "elementEstimatedNote"]) {
+    assert.ok(en.BirthChart[key].includes("12:00"), `EN ${key} missing 12:00`);
+    assert.ok(zh.BirthChart[key].includes("12:00"), `ZH ${key} missing 12:00`);
+  }
 });
 
 console.log(`\nShare card: ${passed}/${passed} checks passed.`);

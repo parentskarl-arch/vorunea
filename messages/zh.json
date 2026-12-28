@@ -126,7 +126,7 @@
     "tableMotion": "运行状态",
     "retrograde": "℞ 逆行",
     "aspectsEstimatedNote": "按当地中午 12:00 估算——全部相位都可能随实际出生时间变化，涉及月亮时尤其明显。",
-    "elementEstimatedNote": "按当地中午估算（出生时间未知）",
+    "elementEstimatedNote": "按当地中午 12:00 估算（出生时间未知）",
     "aspectsTitle": "主要相位",
     "housesTitle": "十二宫位",
     "houseSystemNote": "宫位制：等宫制（自上升点起每宫 30°）",

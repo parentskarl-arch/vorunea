@@ -126,7 +126,7 @@
     "tableMotion": "Motion",
     "retrograde": "℞ Retrograde",
     "aspectsEstimatedNote": "Estimated for local noon (12:00) — all aspects may change with the actual birth time, especially those involving the Moon.",
-    "elementEstimatedNote": "Estimated for local noon (birth time unknown)",
+    "elementEstimatedNote": "Estimated for local noon (12:00, birth time unknown)",
     "aspectsTitle": "Major aspects",
     "housesTitle": "Twelve houses",
     "houseSystemNote": "House system: Equal House (30° from the Ascendant)",
