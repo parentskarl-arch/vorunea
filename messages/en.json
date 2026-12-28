@@ -79,6 +79,7 @@
     "submit": "Calculate my birth chart",
     "submitting": "Calculating…",
     "errorGeneric": "Could not calculate your chart. Please check your details.",
+    "errorValidation": "Invalid birth details. Please check the date, time and place.",
     "resultTitle": "Your cosmic snapshot",
     "coreTitle": "Big three",
     "sun": "Sun",

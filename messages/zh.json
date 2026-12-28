@@ -79,6 +79,7 @@
     "submit": "生成我的出生星盘",
     "submitting": "正在计算…",
     "errorGeneric": "星盘计算失败，请检查输入信息。",
+    "errorValidation": "出生资料格式有误，请检查日期、时间与城市。",
     "resultTitle": "你的星象速览",
     "coreTitle": "太阳 · 月亮 · 上升",
     "sun": "太阳",

@@ -144,7 +144,7 @@ export function BirthChartForm() {
           setDstOptions(data.options as DstOption[]);
           return;
         }
-        throw new Error(friendlyError(data.error, data.code, locale));
+        throw new Error(friendlyError(data.error, data.code, t));
       }
       setLoadingStep("rendering");
       setDstOptions(null);
@@ -685,29 +685,13 @@ function planetByIdGlyph(chart: ComputedChart, id: string): string {
 function friendlyError(
   message: string | undefined,
   code: string | undefined,
-  locale: Locale
+  t: (key: string) => string
 ): string {
-  if (code === "FUTURE_BIRTH_DATE") {
-    return locale === "zh" ? "出生日期不能晚于出生地当地今天。" : "Birth date cannot be later than today at the birthplace.";
-  }
-  if (code === "NONEXISTENT_LOCAL_TIME") {
-    return locale === "zh"
-      ? "该日期因夏令时跳时不存在这个当地时间，请更换时间。"
-      : "This local time does not exist on that date because of the daylight saving time jump.";
-  }
-  if (code === "AMBIGUOUS_LOCAL_TIME") {
-    return locale === "zh" ? "夏令时回拨使该当地时间出现两次，请选择对应的一次。" : "This local time occurs twice because clocks fall back.";
-  }
-  if (!message) return locale === "zh" ? "星盘计算失败，请检查输入信息。" : "Could not calculate your chart.";
-  if (message === "Unknown city") {
-    return locale === "zh"
-      ? "未找到该城市，请从列表中选择或展开高级选项手动输入经纬度。"
-      : "City not found. Select a city from the list or enter coordinates manually.";
-  }
-  if (message === "Validation failed") {
-    return locale === "zh"
-      ? "出生资料格式有误，请检查日期、时间与城市。"
-      : "Invalid birth details. Please check the date, time and place.";
-  }
+  if (code === "FUTURE_BIRTH_DATE") return t("errorFutureDate");
+  if (code === "NONEXISTENT_LOCAL_TIME") return t("errorNonexistentTime");
+  if (code === "AMBIGUOUS_LOCAL_TIME") return t("errorAmbiguousTime");
+  if (!message) return t("errorGeneric");
+  if (message === "Unknown city") return t("noCityFound");
+  if (message === "Validation failed") return t("errorValidation");
   return message;
 }
