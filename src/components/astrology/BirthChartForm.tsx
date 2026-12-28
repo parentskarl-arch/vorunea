@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { City } from "@/features/birth-chart/cities";
 import {
   ASPECT_GLYPHS,
@@ -477,6 +478,20 @@ export function BirthChartForm() {
           </div>
 
           <p className="mt-7 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              href="/ai-astrologer"
+              className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+            >
+              {t("continueAstrologer")}
+            </Link>
+            <Link
+              href="/compatibility"
+              className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+            >
+              {t("continueCompatibility")}
+            </Link>
+          </div>
         </div>
       </div>
     );

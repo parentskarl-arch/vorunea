@@ -154,9 +154,11 @@ const nyUnambiguousWithChoice = await post({
   birthDate: "1975-04-04", birthTime: "13:15", cityId: "guiyang", locale: "zh", dstChoice: "second",
 });
 const routeSource = readFileSync(new URL("src/app/api/birth-chart/route.ts", ROOT), "utf8");
+const validationSource = readFileSync(new URL("src/features/birth-chart/validation.ts", ROOT), "utf8");
 
 check("3. API forwards dstChoice to computeBirthChart and never guesses silently", () => {
-  assert.ok(routeSource.includes("dstChoice: data.dstChoice"));
+  assert.ok(routeSource.includes("computeBirthChart(validated.input)"));
+  assert.ok(validationSource.includes("dstChoice: data.dstChoice"));
   assert.ok(formSource.includes("JSON.stringify(dstChoice ? { ...payload, dstChoice } : payload)"));
   assert.equal(nyFirst.chart.dstChoice, "first");
   assert.equal(nySecond.chart.dstChoice, "second");

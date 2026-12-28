@@ -1,6 +1,6 @@
 # ASTRA — Your Cosmic Guide
 
-面向全球市场的中英双语 AI 占星 Web App（Phase 1：出生星盘、十二星座内容系统与每日运势已上线）。
+面向全球市场的中英双语 AI 占星 Web App（Phase 1：出生星盘、十二星座内容系统与每日运势；Phase 2：AI 占星师与爱情合盘已上线）。
 
 - 路由：`/en`、`/zh`（`localePrefix: always`）
 - 技术栈：Next.js 16 + React 19 + TypeScript + Tailwind CSS 4 + next-intl 4 + zod + astronomy-engine + tz-lookup
@@ -46,20 +46,23 @@ astra/
 │   │       ├── page.tsx          # 品牌首页
 │   │       ├── horoscope/        # 每日运势（真实天象 + 固定规则，支持日期查询）
 │   │       ├── birth-chart/      # 出生星盘（Day 4-7）
+│   │       ├── ai-astrologer/    # AI 占星师深度解读与主题问答（Phase 2）
+│   │       ├── compatibility/    # 爱情合盘（Phase 2）
 │   │       └── zodiac/           # 十二星座列表与 [sign] 详情页
 │   ├── components/
 │   │   ├── layout/               # SiteHeader / SiteFooter / LocaleSwitcher / PlaceholderPage
 │   │   ├── ui/                   # 通用基础组件
-│   │   └── astrology/            # ChartWheel / ZodiacStrip / BirthChartForm / ShareChartButtons
+│   │   └── astrology/            # ChartWheel / ZodiacStrip / BirthChartForm / Share*Buttons / BirthProfileFields
 │   ├── features/
 │   │   ├── horoscope/            # 每日天象计算、固定规则与双语文案
 │   │   ├── zodiac/               # 十二星座双语内容资料
 │   │   ├── birth-chart/          # 出生资料与星盘计算
+│   │   │   ├── validation.ts     # 全部 API 共用的出生资料校验与 DST 分类
 │   │   │   ├── share-card.ts     # 1080x1920 自包含分享卡 SVG 生成器
 │   │   │   ├── share-image.ts    # SVG→PNG、下载与 Web Share API 适配
 │   │   │   └── data/             # GeoNames 离线城市库与旧 slug 别名
-│   │   ├── compatibility/        # 爱情合盘（Phase 2）
-│   │   └── ai-reading/           # AI 解读与 Prompt（Day 6）
+│   │   ├── ai-reading/           # 知识库、深度解读、主题问答与可选 LLM 润色层
+│   │   └── compatibility/        # 双人交叉相位、共振指数、双语解读与分享卡
 │   ├── i18n/
 │   │   ├── routing.ts            # locales / defaultLocale / localePrefix
 │   │   ├── request.ts            # 读取 locale 并加载 messages
@@ -75,6 +78,7 @@ astra/
 │   ├── verify-share-card.mjs     # 分享卡 SVG 确定性验收脚本（9 项）
 │   ├── verify-acceptance.mjs     # 五项目标端到端验收脚本（7 项）
 │   ├── verify-day3.mjs           # 十二星座与每日运势验收脚本（19 项）
+│   ├── verify-phase2.mjs         # AI 占星师与爱情合盘验收脚本（21 项）
 │   └── build-cities.py           # GeoNames 离线城市库构建脚本
 ├── .env.example                  # 可入库，仅空值
 ├── .gitignore                    # 忽略 .env* 但放行 .env.example
@@ -110,6 +114,15 @@ astra/
 - 每日运势：`/horoscope` 与 `/api/horoscope`，默认显示 UTC 今天，可查询过去 30 天，未来与超范围日期返回 400（`FUTURE_DATE` / `DATE_OUT_OF_RANGE` / `INVALID_DATE`）。所选日期 **12:00 UTC** 的太阳、月亮、七颗行星黄经与月相照明率由 `astronomy-engine` 计算，全站访客同日结果完全一致。
 - 透明规则：`focus = clamp(3 + 月亮与星座中点角度权重 + 守护星体相位权重, 1, 5)`。月亮与星座中点按一个星座宽度（±15°）判定合/六合/刑/三合/对分，和谐 +1/+2、紧张 −1；守护星体在当日天象中的托勒密相位加 ±1。1–5 颗星是「星象聚焦」强度指标，不是运气预测；页面完整披露计算口径与娱乐免责声明，未接入 LLM，不生成任何虚构星象数据。
 - 文案分层：36 组主题解读（`THEME_NOTES`）与 12 条每日小动作（`DAILY_TIPS`）按日期确定性轮换，均为双语独立撰写；界面文案位于 `messages/{en,zh}.json` 的 `HoroscopePage` / `ZodiacPage`，键集 225/225 一致。
+
+## AI 占星师与爱情合盘（Phase 2）
+
+- 三层架构落地：`calculator.ts`（天文事实）→ `ai-reading/knowledge.ts` + `interpretation.ts` / `questions.ts` + `compatibility/`（固定占星知识规则与双语解读）→ `ai-reading/llm.ts`（可选 LLM 文字润色层）。所有 API 都接收出生资料后**在服务端重新计算星盘**，不信任客户端传来的星盘 JSON。共用 `birth-chart/validation.ts` 做城市/坐标互斥、出生地当地今天拦截未来日期、DST 不存在/重复时间分类。
+- `/ai-astrologer` 与 `/api/ai-astrologer`：五段式个性化深度解读（核心身份 / 情绪底层 / 亲密吸引 / 行动边界 / 成长方向），附关键行星落点、个人相位与「本次引用的计算事实」折叠面板；支持 5 类主题快捷提问与自由提问。涉及明确人生结果、彩票、投资、婚期、医疗法律判断的问题固定拒答，不预测、不给出确定性承诺。
+- 可选 LLM：服务端设置 `ASTRA_AI_API_KEY`（或 `OPENAI_API_KEY`）后，可选用 OpenAI 兼容接口对已验证事实与规则草稿做文字润色；输出必须通过事实校验（不新增星盘度数、不虚构上升/中天/宫位、不含确定性承诺），否则自动回退规则解读。未配置密钥时界面明确标注「规则解读」，不冒充 AI 生成。
+- `/compatibility` 与 `/api/compatibility`：基于两人 `ComputedChart` 计算交叉相位（太阳/月亮/水星/金星/火星 + 已知上升，托勒密五相位容许度 7°/5°/6°/6°/7°），输出情绪默契、吸引与火花、沟通节奏、生活节拍四维分数与共振指数。公式公开：`50 + 和谐相位加权 − 紧张相位加权 + 合相加权 + 太阳元素关系修正`，限制 30–95；它是关系观察指标，**不是匹配成功率或关系寿命预测**。任一方出生时间未知时按当地中午 12:00 估算，明确标注并排除该方上升交叉相位。
+- 隐私安全的合盘分享卡：`compatibility/share-card.ts` 生成 1080×1920 自包含 SVG（共振指数、四维条、交叉相位与估算标记），不含双方出生年月日、时间、地点、坐标或姓名；下载文件名固定 `ASTRA-爱情合盘.png` / `ASTRA-compatibility.png`。
+- `node scripts/verify-phase2.mjs` 提供 **21 项**端到端验收（双语键集、页面渲染、深度解读结构与天文独立核对、未知时间安全、确定性、主题问答、拒答边界、DST 二选一与跳时、输入校验、共振几何与边界、独立 A/B 报错、分享卡隐私结构）。
 
 ## Day 1 验收清单
 

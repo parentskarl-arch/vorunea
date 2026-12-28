@@ -4,6 +4,8 @@
     "home": "首页",
     "horoscope": "每日运势",
     "birthChart": "出生星盘",
+    "aiAstrologer": "AI 占星师",
+    "compatibility": "爱情合盘",
     "zodiac": "十二星座",
     "languageLabel": "语言",
     "english": "English",
@@ -32,13 +34,13 @@
       },
       "love": {
         "title": "爱情与关系",
-        "description": "双人合盘与关系分析，下一阶段上线。",
-        "badge": "敬请期待"
+        "description": "双人星盘交叉相位、情绪与吸引维度及透明共振指数。",
+        "badge": "Phase 2"
       },
       "ai": {
         "title": "AI 占星师",
-        "description": "中英双语个性化解读，下一阶段上线。",
-        "badge": "敬请期待"
+        "description": "基于真实计算星盘的个性化深度解读与主题问答。",
+        "badge": "Phase 2"
       }
     },
     "zodiacTitle": "十二星座",
@@ -142,6 +144,8 @@
     "noRisingNote": "出生时间未知：上升星座、中天与十二宫位未计算；行星位置按当地中午 12:00 估算，月亮星座可能随实际出生时间而变化。",
     "disclaimer": "以上为占星文化娱乐与自我探索内容，不构成科学、医疗、财务或法律建议，也不保证任何人生结果。",
     "newChart": "重新填写",
+    "continueAstrologer": "进入 AI 占星师深度解读 →",
+    "continueCompatibility": "体验爱情合盘 →",
     "productName": "My Birth Chart · 我的出生星盘",
     "timeHint": "不填写则视为出生时间未知，不计算上升星座与宫位。",
     "advancedOptions": "高级选项：手动输入经纬度",
@@ -264,5 +268,55 @@
     "fallback": "当前浏览器不支持直接分享图片，请保存后手动发布。",
     "cancelled": "已取消分享。",
     "error": "分享图生成失败，请重试。"
+  },
+  "AstrologerPage": {
+    "title": "AI 占星师",
+    "subtitle": "基于你已算出的出生星盘，提供深度解读与主题问答。事实由天文计算决定，文字不编造任何星盘位置。",
+    "profileTitle": "填写出生资料",
+    "profileHint": "与出生星盘使用同一套资料即可。不填出生时间时，上升、中天与宫位不计算，月亮等位置按当地中午 12:00 估算并明确标注。",
+    "loading": "正在解读你的星盘…",
+    "generateReading": "生成我的个性解读",
+    "refreshReading": "重新生成解读",
+    "errorGeneric": "解读生成失败，请重试。",
+    "readingEyebrow": "个性化深度解读",
+    "modeAi": "AI 辅助润色",
+    "modeRule": "规则解读",
+    "strengthsTitle": "自然优势",
+    "blindSpotsTitle": "需要留意的盲点",
+    "growthTitle": "成长课题",
+    "placementsTitle": "关键行星落点",
+    "aspectsTitle": "主要个人相位",
+    "noAspects": "本盘个人行星间没有紧密的托勒密主要相位。",
+    "factsTitle": "本次解读引用的计算事实",
+    "goCompatibility": "体验爱情合盘 →",
+    "goChart": "返回出生星盘 →",
+    "chatTitle": "向占星师提问",
+    "chatHint": "点选主题或用你自己的话提问。回答严格基于已算出的星盘；涉及明确人生结果、财务、医疗或法律判断的问题会被拒答。",
+    "questionPlaceholder": "问问你的感情模式、事业方向或成长课题…",
+    "ask": "提问",
+    "scopeBadge": "超出范围"
+  },
+  "CompatibilityPage": {
+    "title": "爱情合盘",
+    "subtitle": "用两份真实计算星盘的交叉相位、情绪与吸引维度观察关系。共振指数是透明规则指标，不是对感情下结论。",
+    "personA": "一方",
+    "personB": "另一方",
+    "personHint": "出生时间可选；未填时该方行星按当地中午 12:00 估算，且不纳入上升交叉相位。",
+    "submit": "开始合盘分析",
+    "loading": "正在计算交叉相位…",
+    "errorGeneric": "合盘计算失败，请重试。",
+    "resultEyebrow": "双人合盘 · 星盘交叉",
+    "scoreLabel": "共振指数",
+    "strengthsTitle": "天然契合处",
+    "watchOutsTitle": "容易拉扯处",
+    "adviceTitle": "相处建议",
+    "aspectsTitle": "交叉相位",
+    "estimatedNote": "未填出生时间的一方按当地中午 12:00 估算，且不含上升交叉相位。",
+    "harmonySupportive": "顺流",
+    "harmonyTension": "张力",
+    "harmonyIntense": "聚焦",
+    "methodTitle": "指数计算口径",
+    "goAstrologer": "进入 AI 占星师个人解读 →",
+    "disclaimer": "仅供娱乐与自我探索，不预测关系能否长久、是否结婚或分手。"
   }
 }

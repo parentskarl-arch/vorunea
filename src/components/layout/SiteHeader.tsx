@@ -16,10 +16,12 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm text-[var(--muted)] md:flex">
+        <nav className="hidden items-center gap-6 text-sm text-[var(--muted)] lg:flex">
           <Link href="/" className="hover:text-[var(--accent)] transition-colors">{t("home")}</Link>
           <Link href="/horoscope" className="hover:text-[var(--accent)] transition-colors">{t("horoscope")}</Link>
           <Link href="/birth-chart" className="hover:text-[var(--accent)] transition-colors">{t("birthChart")}</Link>
+          <Link href="/ai-astrologer" className="hover:text-[var(--accent)] transition-colors">{t("aiAstrologer")}</Link>
+          <Link href="/compatibility" className="hover:text-[var(--accent)] transition-colors">{t("compatibility")}</Link>
           <Link href="/zodiac" className="hover:text-[var(--accent)] transition-colors">{t("zodiac")}</Link>
         </nav>
 

@@ -4,6 +4,8 @@
     "home": "Home",
     "horoscope": "Daily",
     "birthChart": "Birth Chart",
+    "aiAstrologer": "AI Astrologer",
+    "compatibility": "Love Match",
     "zodiac": "Zodiac",
     "languageLabel": "Language",
     "english": "English",
@@ -32,13 +34,13 @@
       },
       "love": {
         "title": "Love & Relationships",
-        "description": "Synastry and relationship dynamics, coming next.",
-        "badge": "Next"
+        "description": "Two-chart synastry, cross-aspects and a transparent resonance index.",
+        "badge": "Phase 2"
       },
       "ai": {
         "title": "AI Astrologer",
-        "description": "Personalized readings in your language, coming next.",
-        "badge": "Next"
+        "description": "Personal readings and guided questions grounded in your calculated chart.",
+        "badge": "Phase 2"
       }
     },
     "zodiacTitle": "The twelve signs",
@@ -142,6 +144,8 @@
     "noRisingNote": "Birth time unknown: Ascendant, Midheaven and the twelve houses are not calculated. Planetary positions are estimated for local noon (12:00); the Moon's sign may differ with the actual birth time.",
     "disclaimer": "Astrology-inspired content for entertainment and self-exploration only. Not scientific, medical, financial or legal advice.",
     "newChart": "Start over",
+    "continueAstrologer": "Deep reading with AI Astrologer →",
+    "continueCompatibility": "Explore love compatibility →",
     "productName": "My Birth Chart",
     "timeHint": "Leave blank if unknown — Ascendant and houses will not be calculated.",
     "advancedOptions": "Advanced: enter coordinates manually",
@@ -264,5 +268,55 @@
     "fallback": "Direct sharing isn't supported in this browser. Save the image and share it manually.",
     "cancelled": "Sharing cancelled.",
     "error": "Could not create the share image. Please try again."
+  },
+  "AstrologerPage": {
+    "title": "AI Astrologer",
+    "subtitle": "A deeper reading and a guided conversation, grounded entirely in your calculated birth chart. Facts come from astronomical computation; language never invents positions.",
+    "profileTitle": "Your birth details",
+    "profileHint": "Enter the same details you used for your birth chart. Leaving birth time blank keeps the Ascendant, Midheaven and houses uncalculated and marks noon estimates clearly.",
+    "loading": "Reading your chart…",
+    "generateReading": "Generate my personal reading",
+    "refreshReading": "Regenerate reading",
+    "errorGeneric": "Could not generate the reading. Please try again.",
+    "readingEyebrow": "PERSONAL READING",
+    "modeAi": "AI-assisted wording",
+    "modeRule": "Rule-based reading",
+    "strengthsTitle": "Natural strengths",
+    "blindSpotsTitle": "Watch-outs",
+    "growthTitle": "Your growth edge",
+    "placementsTitle": "Key placements",
+    "aspectsTitle": "Key personal aspects",
+    "noAspects": "No close Ptolemaic aspects among the personal planets in this chart.",
+    "factsTitle": "Computed facts used for this reading",
+    "goCompatibility": "Explore love compatibility →",
+    "goChart": "Back to birth chart →",
+    "chatTitle": "Ask your astrologer",
+    "chatHint": "Choose a theme or ask a question in your own words. Answers stay within your calculated chart; definite life, financial, medical or legal predictions are declined.",
+    "questionPlaceholder": "Ask about your love style, work direction, or growth…",
+    "ask": "Ask",
+    "scopeBadge": "Outside scope"
+  },
+  "CompatibilityPage": {
+    "title": "Love & Compatibility",
+    "subtitle": "Compare two calculated charts through cross-aspects, emotional and attraction dimensions. A transparent rule index — not a verdict on your relationship.",
+    "personA": "Person A",
+    "personB": "Person B",
+    "personHint": "Birth time is optional; without it, that person's planets are estimated for local noon (12:00) and Ascendant cross-aspects are excluded.",
+    "submit": "Compare both charts",
+    "loading": "Calculating synastry…",
+    "errorGeneric": "Could not calculate compatibility. Please try again.",
+    "resultEyebrow": "SYNASTRY · TWO CHARTS",
+    "scoreLabel": "Resonance",
+    "strengthsTitle": "Where you naturally meet",
+    "watchOutsTitle": "Where friction tends to appear",
+    "adviceTitle": "How to work with it",
+    "aspectsTitle": "Cross-aspects",
+    "estimatedNote": "Estimated for local noon (12:00) where birth time is unknown; Ascendant cross-aspects omitted.",
+    "harmonySupportive": "Supportive",
+    "harmonyTension": "Tension",
+    "harmonyIntense": "Intense",
+    "methodTitle": "How the index is calculated",
+    "goAstrologer": "Personal reading with AI Astrologer →",
+    "disclaimer": "For entertainment and self-exploration only. This reading does not predict whether a relationship will last, lead to marriage, or end."
   }
 }

@@ -1,0 +1,179 @@
+import type { ComputedChart } from "../birth-chart/calculator";
+import type { Locale } from "../../types";
+import type { DeepReading, ReadingSection } from "./interpreter";
+import { SIGN_NAMES } from "./labels";
+
+/**
+ * Optional Layer 3: LLM wording layer.
+ * The LLM never calculates or invents chart facts. It only rewrites the verified
+ * fact sheet + rule-based draft into natural prose, and its output is checked
+ * against the computed facts before being used. Without an API key the app
+ * stays in explicit "rule" mode — never pretending to be AI-generated.
+ */
+
+const SECTION_IDS: ReadingSection["id"][] = [
+  "identity", "emotions", "connection", "drive", "direction",
+];
+
+export function isLlmConfigured(): boolean {
+  return Boolean(process.env.ASTRA_AI_API_KEY || process.env.OPENAI_API_KEY);
+}
+
+function endpoint(): string {
+  const base = (process.env.ASTRA_AI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
+  return `${base}/chat/completions`;
+}
+
+function model(): string {
+  return process.env.ASTRA_AI_MODEL || "gpt-4o-mini";
+}
+
+async function requestJson(system: string, user: string): Promise<unknown | null> {
+  const apiKey = process.env.ASTRA_AI_API_KEY || process.env.OPENAI_API_KEY;
+  if (!apiKey) return null;
+  try {
+    const response = await fetch(endpoint(), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: model(),
+        temperature: 0.5,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) return null;
+    const payload = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const content = payload.choices?.[0]?.message?.content;
+    return content ? JSON.parse(content) : null;
+  } catch {
+    return null;
+  }
+}
+
+const FORBIDDEN_CERTAINTY = /保证|一定会|注定|必然|guaranteed|will definitely|certain to|must happen/i;
+const DEGREE_PATTERN = /\d{1,2}°\d{0,2}′?/;
+
+function safeProse(text: string, facts: string[], chart: ComputedChart, locale: Locale): boolean {
+  if (!text || text.length < 20 || FORBIDDEN_CERTAINTY.test(text)) return false;
+  // No invented degrees: every degree-minute token must already exist in the fact sheet.
+  const factDegrees = new Set(
+    facts.join(" ").match(/\d{1,2}°\d{2}′/g) ?? []
+  );
+  const textDegrees = text.match(/\d{1,2}°\d{2}′/g) ?? [];
+  if (textDegrees.some((d) => !factDegrees.has(d))) return false;
+  if (DEGREE_PATTERN.test(text.replace(/\d{1,2}°\d{2}′/g, ""))) return false;
+  // Never fabricate houses or angles when birth time is unknown.
+  if (chart.timeUnknown) {
+    if (/第\s*\d+\s*宫|house\s*\d+|上升|中天|Ascendant|Midheaven/i.test(text)) return false;
+  }
+  const sunName = SIGN_NAMES[locale][chart.sunSign];
+  const moonName = SIGN_NAMES[locale][chart.moonSign];
+  if (locale === "zh") {
+    return text.includes(sunName) || text.includes(moonName) || text.includes("太阳") || text.includes("月亮");
+  }
+  return text.toLowerCase().includes(sunName.toLowerCase()) || text.toLowerCase().includes(moonName.toLowerCase());
+}
+
+const SYSTEM_PROMPT = `You are ASTRA's editorial astrology writer. You receive (1) canonical computed astronomical facts and (2) a rule-based bilingual draft.
+Rules you must never break:
+- Never invent, change or add any sign, degree, house, aspect, retrograde flag, Ascendant or Midheaven.
+- If the birth time is unknown, never mention an Ascendant, Midheaven or house number; the Moon and personal planets are estimates for local noon 12:00 only.
+- Write as self-exploration and entertainment, warm and precise, never predictive or deterministic. Never promise money, love, health, legal or life outcomes.
+- Preserve the exact JSON keys requested. Do not add new keys.`;
+
+export async function generateAiReading(
+  chart: ComputedChart,
+  ruleReading: DeepReading,
+  facts: string[]
+): Promise<DeepReading> {
+  if (!isLlmConfigured()) return ruleReading;
+  const locale = ruleReading.locale;
+  const language = locale === "zh" ? "Simplified Chinese" : "English";
+  const user = [
+    `Language: ${language}`,
+    `Birth time known: ${!chart.timeUnknown}`,
+    `Canonical computed facts (do not alter):`,
+    ...facts,
+    `Rule-based draft to rewrite:`,
+    JSON.stringify({
+      headline: ruleReading.headline,
+      sections: ruleReading.sections,
+      strengths: ruleReading.strengths,
+      blindSpots: ruleReading.blindSpots,
+      growth: ruleReading.growth,
+    }),
+    `Return JSON only with keys: headline (string), sections (array of 5 objects with exactly these ids in order: identity, emotions, connection, drive, direction, each with title and body strings), strengths (array of 3 strings), blindSpots (array of 3 strings), growth (string).`,
+  ].join("\n");
+
+  const raw = await requestJson(SYSTEM_PROMPT, user);
+  if (!raw || typeof raw !== "object") return ruleReading;
+  const obj = raw as Record<string, unknown>;
+  const sectionsRaw = obj.sections;
+  if (!Array.isArray(sectionsRaw) || sectionsRaw.length !== SECTION_IDS.length) return ruleReading;
+  const sections: ReadingSection[] = [];
+  for (let i = 0; i < SECTION_IDS.length; i += 1) {
+    const item = sectionsRaw[i] as Record<string, unknown>;
+    if (!item || item.id !== SECTION_IDS[i]) return ruleReading;
+    const title = typeof item.title === "string" ? item.title.trim() : "";
+    const body = typeof item.body === "string" ? item.body.trim() : "";
+    if (!title || !safeProse(body, facts, chart, locale)) return ruleReading;
+    sections.push({ id: SECTION_IDS[i], title, body });
+  }
+  const stringArray = (value: unknown, expected: number) => {
+    if (!Array.isArray(value) || value.length !== expected) return null;
+    const out = value.map((x) => (typeof x === "string" ? x.trim() : ""));
+    return out.every((x) => safeProse(x, facts, chart, locale)) ? out : null;
+  };
+  const strengths = stringArray(obj.strengths, 3);
+  const blindSpots = stringArray(obj.blindSpots, 3);
+  const growth = typeof obj.growth === "string" && safeProse(obj.growth, facts, chart, locale)
+    ? obj.growth.trim()
+    : "";
+  const headline = typeof obj.headline === "string" && obj.headline.trim().length > 0
+    ? obj.headline.trim()
+    : "";
+  if (!strengths || !blindSpots || !growth || !headline) return ruleReading;
+
+  return {
+    ...ruleReading,
+    mode: "ai",
+    headline,
+    sections,
+    strengths,
+    blindSpots,
+    growth,
+  };
+}
+
+export async function polishAnswerWithLlm(
+  chart: ComputedChart,
+  ruleAnswer: string,
+  facts: string[],
+  locale: Locale
+): Promise<string> {
+  if (!isLlmConfigured()) return ruleAnswer;
+  const language = locale === "zh" ? "Simplified Chinese" : "English";
+  const user = [
+    `Language: ${language}`,
+    `Canonical computed facts (do not alter):`,
+    ...facts,
+    `Rule-based answer to rewrite in 2-4 concise paragraphs:`,
+    ruleAnswer,
+    `Return JSON only with keys: answer (string).`,
+  ].join("\n");
+  const raw = await requestJson(SYSTEM_PROMPT, user);
+  const answer = (raw as Record<string, unknown> | null)?.answer;
+  return typeof answer === "string" && safeProse(answer, facts, chart, locale)
+    ? answer.trim()
+    : ruleAnswer;
+}

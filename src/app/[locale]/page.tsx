@@ -3,10 +3,10 @@ import { Link } from "@/i18n/navigation";
 import { ZodiacStrip } from "@/components/astrology/ZodiacStrip";
 
 const FEATURES = [
-  { key: "daily", glyph: "✦" },
-  { key: "chart", glyph: "☉" },
-  { key: "love", glyph: "♡" },
-  { key: "ai", glyph: "✧" },
+  { key: "daily", glyph: "✦", href: "/horoscope" },
+  { key: "chart", glyph: "☉", href: "/birth-chart" },
+  { key: "love", glyph: "♡", href: "/compatibility" },
+  { key: "ai", glyph: "✧", href: "/ai-astrologer" },
 ] as const;
 
 export default async function HomePage() {
@@ -59,8 +59,9 @@ export default async function HomePage() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((feature) => (
-            <div
+            <Link
               key={feature.key}
+              href={feature.href}
               className="card-hover rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6"
             >
               <div className="flex items-center justify-between">
@@ -75,7 +76,7 @@ export default async function HomePage() {
               <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
                 {t(`features.${feature.key}.description`)}
               </p>
-            </div>
+            </Link>
           ))}
         </div>
       </section>

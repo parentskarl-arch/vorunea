@@ -32,6 +32,10 @@ export function shareFileName(locale: "en" | "zh"): string {
   return locale === "zh" ? "ASTRA-出生星盘.png" : "ASTRA-birth-chart.png";
 }
 
+export function compatibilityFileName(locale: "en" | "zh"): string {
+  return locale === "zh" ? "ASTRA-爱情合盘.png" : "ASTRA-compatibility.png";
+}
+
 export function triggerPngDownload(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

@@ -1,0 +1,309 @@
+"use client";
+
+import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import type { DeepReading } from "@/features/ai-reading/interpreter";
+import { TOPIC_IDS, TOPIC_LABELS, type TopicId } from "@/features/ai-reading/questions";
+import type { Locale } from "@/types";
+import {
+  BirthProfileFields,
+  buildBirthPayload,
+  emptyBirthProfile,
+  type BirthProfileState,
+  type DstOption,
+} from "./BirthProfileFields";
+
+interface AnswerItem {
+  question: string;
+  answer: string;
+  topic: TopicId;
+  outOfScope: boolean;
+  mode: "rule" | "ai";
+}
+
+export function AstrologerPanel() {
+  const t = useTranslations("AstrologerPage");
+  const tBirth = useTranslations("BirthChart");
+  const locale = useLocale() as Locale;
+  const planetNames = tBirth.raw("planetNames") as Record<string, string>;
+
+  const [profile, setProfile] = useState<BirthProfileState>(emptyBirthProfile);
+  const [dstOptions, setDstOptions] = useState<DstOption[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reading, setReading] = useState<DeepReading | null>(null);
+  const [facts, setFacts] = useState<string[]>([]);
+  const [question, setQuestion] = useState("");
+  const [answers, setAnswers] = useState<AnswerItem[]>([]);
+
+  async function run(extra: Record<string, unknown> = {}, choice?: "first" | "second") {
+    const { payload, errorKey } = buildBirthPayload(
+      choice ? { ...profile, dstChoice: choice } : profile,
+      locale
+    );
+    if (!payload) {
+      setError(errorKey ? tBirth(errorKey as never) : tBirth("errorValidation"));
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/ai-astrologer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, ...extra }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        if (data.code === "AMBIGUOUS_LOCAL_TIME" && Array.isArray(data.options)) {
+          setDstOptions(data.options as DstOption[]);
+          return;
+        }
+        if (data.code === "NONEXISTENT_LOCAL_TIME") {
+          setError(tBirth("errorNonexistentTime"));
+          return;
+        }
+        throw new Error(data.error === "Validation failed" ? tBirth("errorValidation") : t("errorGeneric"));
+      }
+      setDstOptions(null);
+      if (data.kind === "reading") {
+        setReading(data.reading as DeepReading);
+        setFacts(Array.isArray(data.facts) ? data.facts : []);
+        setAnswers([]);
+      } else {
+        setFacts(Array.isArray(data.facts) ? data.facts : []);
+        setAnswers((prev) => [
+          {
+            question: (data.question as string) || "",
+            answer: data.answer as string,
+            topic: data.topic as TopicId,
+            outOfScope: Boolean(data.outOfScope),
+            mode: data.mode === "ai" ? "ai" : "rule",
+          },
+          ...prev,
+        ]);
+      }
+    } catch (err) {
+      setError(err instanceof TypeError ? tBirth("errorNetwork") : (err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function askTopic(topic: TopicId) {
+    void run({ topic, question: TOPIC_LABELS[locale][topic] });
+  }
+
+  function askQuestion(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const q = question.trim();
+    if (!q) return;
+    void run({ question: q });
+    setQuestion("");
+  }
+
+  const panelClass = "rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]";
+  const titleClass = "text-sm font-semibold tracking-wider text-[var(--accent)]";
+
+  return (
+    <div className="space-y-8">
+      <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-9">
+        <h2 className="text-lg font-semibold text-[var(--accent-soft)]">{t("profileTitle")}</h2>
+        <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{t("profileHint")}</p>
+        <div className="mt-6">
+          <BirthProfileFields
+            prefix="astrologer"
+            state={profile}
+            onChange={(next) => { setProfile(next); setDstOptions(null); }}
+            locale={locale}
+            dstOptions={dstOptions}
+            onDstChoice={(choice) => void run({}, choice)}
+          />
+        </div>
+        {error && <p className="mt-4 text-sm text-rose-300" role="alert">{error}</p>}
+        <button
+          type="submit"
+          disabled={busy}
+          onClick={() => void run()}
+          className="mt-7 w-full rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60"
+        >
+          {busy ? t("loading") : reading ? t("refreshReading") : t("generateReading")}
+        </button>
+        <p className="mt-4 text-center text-[11px] leading-5 text-[var(--muted)]">
+          {tBirth("privacyNote")} {tBirth("disclaimer")}
+        </p>
+      </div>
+
+      {reading && (
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs tracking-[0.25em] text-[var(--accent)]">
+                  {t("readingEyebrow")}
+                </p>
+                <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">{reading.headline}</h2>
+              </div>
+              <span className="rounded-full border border-[var(--accent)]/40 px-3 py-1 text-[11px] text-[var(--accent-soft)]">
+                {reading.mode === "ai" ? t("modeAi") : t("modeRule")}
+              </span>
+            </div>
+
+            <div className="mt-7 grid gap-6 md:grid-cols-2">
+              {reading.sections.map((section) => (
+                <section key={section.id} className={panelClass + " p-5"}>
+                  <h3 className={titleClass}>{section.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
+                </section>
+              ))}
+            </div>
+
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              <div className={panelClass + " p-5"}>
+                <h3 className={titleClass}>{t("strengthsTitle")}</h3>
+                <ul className="mt-3 space-y-2 text-sm leading-6 text-[var(--muted)]">
+                  {reading.strengths.map((item, i) => <li key={i}>✦ {item}</li>)}
+                </ul>
+              </div>
+              <div className={panelClass + " p-5"}>
+                <h3 className={titleClass}>{t("blindSpotsTitle")}</h3>
+                <ul className="mt-3 space-y-2 text-sm leading-6 text-[var(--muted)]">
+                  {reading.blindSpots.map((item, i) => <li key={i}>✧ {item}</li>)}
+                </ul>
+              </div>
+            </div>
+
+            <div className={panelClass + " mt-6 p-5"}>
+              <h3 className={titleClass}>{t("growthTitle")}</h3>
+              <p className="mt-3 text-sm leading-7 text-[var(--accent-soft)]">{reading.growth}</p>
+            </div>
+
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              <div className={panelClass + " p-5"}>
+                <h3 className={titleClass}>{t("placementsTitle")}</h3>
+                <div className="mt-3 space-y-2">
+                  {reading.keyPlacements.map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
+                    >
+                      <span className="text-[var(--foreground)]">
+                        <span className="mr-2 text-sm text-[var(--accent)]">{p.glyph}</span>
+                        {planetNames[p.id] ?? p.planet} · {p.sign}
+                      </span>
+                      <span className="shrink-0 text-[var(--muted)]">
+                        {p.estimated && <span className="mr-1 text-[var(--accent)]">≈</span>}
+                        {p.position}{p.house !== null ? ` · H${p.house}` : ""}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className={panelClass + " p-5"}>
+                <h3 className={titleClass}>{t("aspectsTitle")}</h3>
+                {reading.keyAspects.length === 0 ? (
+                  <p className="mt-3 text-sm text-[var(--muted)]">{t("noAspects")}</p>
+                ) : (
+                  <div className="mt-3 space-y-2">
+                    {reading.keyAspects.map((a, i) => (
+                      <div
+                        key={`${a.label}-${i}`}
+                        className="rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[var(--accent-soft)]">{a.label}</span>
+                          <span className="text-[var(--muted)]">
+                            {a.estimated && <span className="mr-1 text-[var(--accent)]">≈</span>}
+                            {a.orb}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[var(--muted)]">{a.interpretation}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <details className="mt-6 rounded-2xl border border-[var(--border-subtle)] px-5 py-4">
+              <summary className="cursor-pointer text-xs text-[var(--accent)]">{t("factsTitle")}</summary>
+              <ul className="mt-3 grid gap-1 text-xs text-[var(--muted)] sm:grid-cols-2">
+                {facts.map((fact) => <li key={fact}>{fact}</li>)}
+              </ul>
+            </details>
+
+            <p className="mt-6 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                href="/compatibility"
+                className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+              >
+                {t("goCompatibility")}
+              </Link>
+              <Link
+                href="/birth-chart"
+                className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+              >
+                {t("goChart")}
+              </Link>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
+            <h3 className="text-lg font-semibold text-[var(--accent-soft)]">{t("chatTitle")}</h3>
+            <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{t("chatHint")}</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {TOPIC_IDS.map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => askTopic(topic)}
+                  className="rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--accent-soft)] transition-colors hover:border-[var(--accent)] disabled:opacity-50"
+                >
+                  {TOPIC_LABELS[locale][topic]}
+                </button>
+              ))}
+            </div>
+            <form onSubmit={askQuestion} className="mt-5 flex flex-wrap gap-2">
+              <input
+                type="text"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                maxLength={500}
+                placeholder={t("questionPlaceholder")}
+                className="min-w-[220px] flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-4 py-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--accent)]"
+              />
+              <button
+                type="submit"
+                disabled={busy || !question.trim()}
+                className="rounded-full bg-[var(--accent)] px-6 py-3 text-xs font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-50"
+              >
+                {t("ask")}
+              </button>
+            </form>
+
+            {answers.length > 0 && (
+              <div className="mt-6 space-y-4">
+                {answers.map((item, i) => (
+                  <div key={i} className={panelClass + " p-5"}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-medium text-[var(--accent-soft)]">
+                        {item.question || TOPIC_LABELS[locale][item.topic]}
+                      </p>
+                      <span className="text-[11px] text-[var(--muted)]">
+                        {item.outOfScope ? t("scopeBadge") : item.mode === "ai" ? t("modeAi") : t("modeRule")}
+                      </span>
+                    </div>
+                    <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{item.answer}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
