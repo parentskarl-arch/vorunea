@@ -61,6 +61,49 @@
       "pisces": "Pisces"
     }
   },
+  "ZodiacPage": {
+    "title": "The twelve signs",
+    "subtitle": "Explore the archetype, strengths and blind spots of each tropical sign. Pick yours to begin.",
+    "viewProfile": "Explore sign",
+    "backToZodiac": "All twelve signs",
+    "symbolLabel": "Symbol",
+    "elementLabel": "Element",
+    "modalityLabel": "Modality",
+    "rulerLabel": "Ruling body",
+    "strengthsTitle": "Natural strengths",
+    "challengesTitle": "Watch-outs",
+    "loveTitle": "In love",
+    "careerTitle": "In work",
+    "luckyTitle": "Playful correspondences",
+    "luckyColorLabel": "Color",
+    "luckyNumberLabel": "Number",
+    "dailyLink": "Today's horoscope",
+    "chartLink": "Calculate your birth chart",
+    "disclaimer": "Sign profiles are astrology-inspired portraits for entertainment and self-reflection. Sun-sign dates are approximate: the Sun changes sign at a different moment each year, so your exact birthday may fall on a cusp.",
+    "elementNames": {
+      "fire": "Fire",
+      "earth": "Earth",
+      "air": "Air",
+      "water": "Water"
+    },
+    "modalityNames": {
+      "cardinal": "Cardinal",
+      "fixed": "Fixed",
+      "mutable": "Mutable"
+    },
+    "planetNames": {
+      "Sun": "Sun",
+      "Moon": "Moon",
+      "Mercury": "Mercury",
+      "Venus": "Venus",
+      "Mars": "Mars",
+      "Jupiter": "Jupiter",
+      "Saturn": "Saturn",
+      "Uranus": "Uranus",
+      "Neptune": "Neptune",
+      "Pluto": "Pluto"
+    }
+  },
   "BirthChart": {
     "title": "Your Birth Chart",
     "subtitle": "Explore where the planets stood at the moment you were born, and discover your personality and potential.",
@@ -152,6 +195,52 @@
       "Neptune": "Neptune",
       "Pluto": "Pluto"
     }
+  },
+  "HoroscopePage": {
+    "title": "Today's Horoscope",
+    "subtitle": "A daily cosmic note for all twelve signs, built from real Moon and planetary positions — not a generic horoscope generator.",
+    "dateLabel": "Date",
+    "dateSubmit": "View",
+    "dateInvalid": "That date is outside the available range (last 30 days). Showing today instead.",
+    "skyTitle": "Today's sky",
+    "skyReference": "Calculated for",
+    "moonSignLabel": "Moon in",
+    "moonPhaseLabel": "Moon phase",
+    "illuminationLabel": "Illuminated",
+    "sunPositionLabel": "Sun in",
+    "notableAspectsLabel": "Major lunar aspects",
+    "noAspects": "No major lunar aspects within orb today.",
+    "signsTitle": "All twelve signs",
+    "signsSubtitle": "Focus is a 1–5 emphasis indicator derived from fixed rules, not a prediction of luck.",
+    "focusLabel": "Focus",
+    "relationLabel": "Moon to sign",
+    "tipLabel": "Small step",
+    "themeNames": {
+      "flow": "Momentum",
+      "steady": "Steady pace",
+      "reset": "Slow down"
+    },
+    "relationNames": {
+      "conjunction": "Conjunction",
+      "sextile": "Sextile",
+      "square": "Square",
+      "trine": "Trine",
+      "opposition": "Opposition",
+      "none": "No major angle"
+    },
+    "phaseNames": {
+      "new": "New Moon",
+      "waxingCrescent": "Waxing Crescent",
+      "firstQuarter": "First Quarter",
+      "waxingGibbous": "Waxing Gibbous",
+      "full": "Full Moon",
+      "waningGibbous": "Waning Gibbous",
+      "lastQuarter": "Last Quarter",
+      "waningCrescent": "Waning Crescent"
+    },
+    "methodTitle": "How this is calculated",
+    "methodText": "Sun, Moon and planetary longitudes plus the Moon phase are computed by astronomy-engine at 12:00 UTC of the selected date. The 1–5 focus indicator starts at 3 and adds +1 or +2 for a harmonious Moon-to-sign angle (within one sign width) or ±1 for the sign's ruling body forming a Ptolemaic aspect, then is clamped to 1–5. The note matches the resulting theme; the small step rotates deterministically by date. Results are identical for every visitor on the same date.",
+    "disclaimer": "ASTRA daily horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
   },
   "PlaceholderPage": {
     "comingSoon": "Coming in the next sprint",

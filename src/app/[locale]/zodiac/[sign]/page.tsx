@@ -1,0 +1,129 @@
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { ZODIAC_ELEMENTS, ZODIAC_MODALITIES, ZODIAC_ORDER } from "@/features/birth-chart/calculator";
+import { ZODIAC_PROFILES } from "@/features/zodiac/data";
+import { routing } from "@/i18n/routing";
+import type { Locale, ZodiacSignId } from "@/types";
+
+export function generateStaticParams() {
+  return routing.locales.flatMap((locale) =>
+    ZODIAC_ORDER.map((sign) => ({ locale, sign }))
+  );
+}
+
+export default async function ZodiacSignPage({
+  params,
+}: {
+  params: Promise<{ locale: string; sign: string }>;
+}) {
+  const { locale, sign } = await params;
+  if (!(sign in ZODIAC_PROFILES)) {
+    notFound();
+  }
+
+  const id = sign as ZodiacSignId;
+  const profile = ZODIAC_PROFILES[id];
+  const lang: Locale = locale === "zh" ? "zh" : "en";
+  const t = await getTranslations("ZodiacPage");
+  const names = await getTranslations("Zodiac.names");
+
+  return (
+    <main className="mx-auto max-w-4xl px-5 py-12">
+      <Link href="/zodiac" className="text-xs text-[var(--accent)] hover:underline">
+        ← {t("backToZodiac")}
+      </Link>
+
+      <section className="mt-8 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-7 sm:p-10">
+        <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+          <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-raised)] text-5xl text-[var(--accent)]">
+            {profile.glyph}
+          </div>
+          <div>
+            <p className="text-xs tracking-[0.3em] text-[var(--accent)]">
+              {profile.dateRange[lang]}
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{names(id)}</h1>
+            <p className="mt-2 text-sm text-[var(--muted)]">
+              {t("symbolLabel")}: {profile.symbol[lang]}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2 sm:justify-start">
+              <span className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs text-[var(--accent-soft)]">
+                {t(`elementNames.${ZODIAC_ELEMENTS[id]}`)}
+              </span>
+              <span className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs text-[var(--accent-soft)]">
+                {t(`modalityNames.${ZODIAC_MODALITIES[id]}`)}
+              </span>
+              <span className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs text-[var(--accent-soft)]">
+                {t("rulerLabel")}: {t(`planetNames.${profile.ruler}`)}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-2 sm:justify-start">
+          {profile.keywords[lang].map((keyword) => (
+            <span
+              key={keyword}
+              className="rounded-full bg-[var(--surface-raised)] px-3 py-1 text-xs text-[var(--muted)]"
+            >
+              {keyword}
+            </span>
+          ))}
+        </div>
+
+        <p className="mt-7 text-sm leading-8 text-[var(--foreground)]">{profile.overview[lang]}</p>
+      </section>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
+          <h2 className="text-base font-semibold text-[var(--accent)]">{t("strengthsTitle")}</h2>
+          <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{profile.strengths[lang]}</p>
+        </section>
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
+          <h2 className="text-base font-semibold text-[var(--accent)]">{t("challengesTitle")}</h2>
+          <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{profile.challenges[lang]}</p>
+        </section>
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
+          <h2 className="text-base font-semibold text-[var(--accent)]">{t("loveTitle")}</h2>
+          <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{profile.love[lang]}</p>
+        </section>
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
+          <h2 className="text-base font-semibold text-[var(--accent)]">{t("careerTitle")}</h2>
+          <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{profile.career[lang]}</p>
+        </section>
+      </div>
+
+      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
+        <h2 className="text-base font-semibold text-[var(--accent)]">{t("luckyTitle")}</h2>
+        <div className="mt-4 flex flex-wrap gap-6 text-sm">
+          <span className="text-[var(--muted)]">
+            {t("luckyColorLabel")}: <strong className="font-medium text-[var(--foreground)]">{profile.lucky.color[lang]}</strong>
+          </span>
+          <span className="text-[var(--muted)]">
+            {t("luckyNumberLabel")}: <strong className="font-medium text-[var(--foreground)]">{profile.lucky.number}</strong>
+          </span>
+        </div>
+      </section>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link
+          href={`/horoscope#${id}`}
+          className="rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)]"
+        >
+          {t("dailyLink")}
+        </Link>
+        <Link
+          href="/birth-chart"
+          className="rounded-full border border-[var(--border-subtle)] px-6 py-3 text-sm text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+        >
+          {t("chartLink")}
+        </Link>
+      </div>
+
+      <p className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 text-xs leading-6 text-[var(--muted)]">
+        {t("disclaimer")}
+      </p>
+    </main>
+  );
+}

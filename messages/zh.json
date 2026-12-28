@@ -61,6 +61,49 @@
       "pisces": "双鱼座"
     }
   },
+  "ZodiacPage": {
+    "title": "十二星座",
+    "subtitle": "逐一了解每个星座的原型、长处与盲点，从属于你的那一个开始。",
+    "viewProfile": "查看星座详情",
+    "backToZodiac": "返回十二星座",
+    "symbolLabel": "象征",
+    "elementLabel": "元素",
+    "modalityLabel": "模式",
+    "rulerLabel": "守护星体",
+    "strengthsTitle": "天然优势",
+    "challengesTitle": "需要留意",
+    "loveTitle": "感情倾向",
+    "careerTitle": "事业倾向",
+    "luckyTitle": "趣味对应",
+    "luckyColorLabel": "幸运色",
+    "luckyNumberLabel": "幸运数字",
+    "dailyLink": "查看今日运势",
+    "chartLink": "计算我的出生星盘",
+    "disclaimer": "星座描述属于占星文化娱乐与自我探索内容，不构成科学判断。太阳星座日期为近似区间：太阳换座的具体时刻每年不同，生日恰在交界日时应以出生星盘计算为准。",
+    "elementNames": {
+      "fire": "火象",
+      "earth": "土象",
+      "air": "风象",
+      "water": "水象"
+    },
+    "modalityNames": {
+      "cardinal": "开创",
+      "fixed": "固定",
+      "mutable": "变动"
+    },
+    "planetNames": {
+      "Sun": "太阳",
+      "Moon": "月亮",
+      "Mercury": "水星",
+      "Venus": "金星",
+      "Mars": "火星",
+      "Jupiter": "木星",
+      "Saturn": "土星",
+      "Uranus": "天王星",
+      "Neptune": "海王星",
+      "Pluto": "冥王星"
+    }
+  },
   "BirthChart": {
     "title": "你的出生星盘",
     "subtitle": "探索星体在你出生那一刻的位置，了解你的个性与潜在特质。",
@@ -152,6 +195,52 @@
       "Neptune": "海王星",
       "Pluto": "冥王星"
     }
+  },
+  "HoroscopePage": {
+    "title": "每日运势",
+    "subtitle": "依据真实月亮与行星位置，为十二星座生成当日星象提醒——不是随机套模板的运势生成器。",
+    "dateLabel": "日期",
+    "dateSubmit": "查看",
+    "dateInvalid": "所选日期超出可查询范围（近 30 天），已显示今日内容。",
+    "skyTitle": "今日天象",
+    "skyReference": "计算基准",
+    "moonSignLabel": "月亮落在",
+    "moonPhaseLabel": "月相",
+    "illuminationLabel": "照明率",
+    "sunPositionLabel": "太阳落在",
+    "notableAspectsLabel": "月亮主要相位",
+    "noAspects": "今日月亮在容许度内无主要相位。",
+    "signsTitle": "十二星座",
+    "signsSubtitle": "「星象聚焦」1–5 颗星是按固定规则得出的关注强度，不是运气预测。",
+    "focusLabel": "聚焦",
+    "relationLabel": "月亮与星座",
+    "tipLabel": "今日小动作",
+    "themeNames": {
+      "flow": "顺势推进",
+      "steady": "稳住节奏",
+      "reset": "放慢回血"
+    },
+    "relationNames": {
+      "conjunction": "合相",
+      "sextile": "六合",
+      "square": "刑相",
+      "trine": "三合",
+      "opposition": "对分",
+      "none": "无主要角度"
+    },
+    "phaseNames": {
+      "new": "新月",
+      "waxingCrescent": "峨眉月",
+      "firstQuarter": "上弦月",
+      "waxingGibbous": "盈凸月",
+      "full": "满月",
+      "waningGibbous": "亏凸月",
+      "lastQuarter": "下弦月",
+      "waningCrescent": "残月"
+    },
+    "methodTitle": "计算口径",
+    "methodText": "所选日期 12:00 UTC 的太阳、月亮、行星黄经与月相均由 astronomy-engine 计算。「聚焦」从 3 起算：月亮与星座中点的和谐角度（容许一个星座宽度）加 1 或 2 分，该星座守护星体形成托勒密主要相位则加 1 或减 1 分，最后限制在 1–5 之间。解读文案按所得主题匹配，今日小动作按日期确定性轮换。同一天所有访客看到的结果完全一致。",
+    "disclaimer": "ASTRA 每日运势属于太阳星座占星文化娱乐与自我探索内容，不构成科学预测，也不对爱情、财富、事业或人生结果作出任何保证。"
   },
   "PlaceholderPage": {
     "comingSoon": "下一阶段开发",

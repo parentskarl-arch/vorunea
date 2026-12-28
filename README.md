@@ -1,6 +1,6 @@
 # ASTRA — Your Cosmic Guide
 
-面向全球市场的中英双语 AI 占星 Web App（Phase 1：出生星盘已上线）。
+面向全球市场的中英双语 AI 占星 Web App（Phase 1：出生星盘、十二星座内容系统与每日运势已上线）。
 
 - 路由：`/en`、`/zh`（`localePrefix: always`）
 - 技术栈：Next.js 16 + React 19 + TypeScript + Tailwind CSS 4 + next-intl 4 + zod + astronomy-engine + tz-lookup
@@ -44,15 +44,16 @@ astra/
 │   │   └── [locale]/
 │   │       ├── layout.tsx        # 根布局（html/body、i18n Provider、Header/Footer）
 │   │       ├── page.tsx          # 品牌首页
-│   │       ├── horoscope/        # 每日运势（Day 2-3）
+│   │       ├── horoscope/        # 每日运势（真实天象 + 固定规则，支持日期查询）
 │   │       ├── birth-chart/      # 出生星盘（Day 4-7）
-│   │       └── zodiac/           # 十二星座（Day 3）
+│   │       └── zodiac/           # 十二星座列表与 [sign] 详情页
 │   ├── components/
 │   │   ├── layout/               # SiteHeader / SiteFooter / LocaleSwitcher / PlaceholderPage
 │   │   ├── ui/                   # 通用基础组件
 │   │   └── astrology/            # ChartWheel / ZodiacStrip / BirthChartForm / ShareChartButtons
 │   ├── features/
-│   │   ├── horoscope/            # 每日星座业务模块
+│   │   ├── horoscope/            # 每日天象计算、固定规则与双语文案
+│   │   ├── zodiac/               # 十二星座双语内容资料
 │   │   ├── birth-chart/          # 出生资料与星盘计算
 │   │   │   ├── share-card.ts     # 1080x1920 自包含分享卡 SVG 生成器
 │   │   │   ├── share-image.ts    # SVG→PNG、下载与 Web Share API 适配
@@ -72,7 +73,8 @@ astra/
 ├── scripts/
 │   ├── verify-chart.mjs          # 星盘与城市搜索确定性验收脚本（21 项）
 │   ├── verify-share-card.mjs     # 分享卡 SVG 确定性验收脚本（9 项）
-│   └── verify-acceptance.mjs     # 五项目标端到端验收脚本（7 项）
+│   ├── verify-acceptance.mjs     # 五项目标端到端验收脚本（7 项）
+│   ├── verify-day3.mjs           # 十二星座与每日运势验收脚本（19 项）
 │   └── build-cities.py           # GeoNames 离线城市库构建脚本
 ├── .env.example                  # 可入库，仅空值
 ├── .gitignore                    # 忽略 .env* 但放行 .env.example
@@ -94,13 +96,20 @@ astra/
 - 夏令时歧义策略：`resolveLocalWallTime()` 通过往返偏移校验区分正常 / 不存在（春季跳时）/ 重复（秋季回拨）三类当地时间。不存在的时间直接拒绝并返回 `NONEXISTENT_LOCAL_TIME`；重复时间返回 `AMBIGUOUS_LOCAL_TIME` 与两个 UTC 候选，由用户在界面明确选择「第一次（夏令时）/ 第二次（标准时）」，绝不默默猜测。
 - 逆行：`PlanetPlacement.retrograde` 由天文计算层用 1 日地心黄经有限差分确定，太阳与月亮恒为 false，不交给 AI 推断。回归样本：水星 2026-11-10 00:00Z `216.3231°` → 2026-11-11 00:00Z `215.7134°`（`−0.6097°/天`，逆行）。
 - 视觉方向：深空金色星盘圆盘（星座环 + 5° 刻度 + 宫位编号 + 相位连线 + 行星度分 + ASC/MC 轴线），对齐竞品参考图的「深空金」与可读数据面板风格；原生日期/时间选择图标通过 `color-scheme: dark` 显示为浅色。
-- 确定性验证：`node scripts/verify-chart.mjs`（需先启动 dev/start 服务），共 **21 项**检查：春分太阳边界、十星一致性、纽约夏令时、上升点随时间变化、未知时间、南半球闰日、非法输入、等宫制宫头、相位容许度、未知时间宫位/相位、贵阳出生、未来日期（按出生地当地今天）、手动坐标与互斥、水星逆行回归样本、DST 不存在时间、DST 重复时间二选一、未知时间估算标记、GeoNames 全球城市搜索、太阳换座日估算标记、元素数量统计与平局并列。`node scripts/verify-share-card.mjs` 另做 **9 项**分享卡检查（画布尺寸、双语文案、隐私字段零泄露、星盘几何一致性、未知时间估算标记与虚线相位、太阳换座日标记、中英 12:00 一致性、中英折行、XML 合法性、下载文件名不含出生资料）。`node scripts/verify-acceptance.mjs` 再做 **7 项**五目标端到端验收（DST 重复时间第一次/第二次选择、不存在时间明确提示、API `dstChoice` 透传、分享卡估算状态保留、跨时区城市与手动坐标的时区/当地日期往返一致与按出生地当地今天拦截未来日期）。
+- 确定性验证：`node scripts/verify-chart.mjs`（需先启动 dev/start 服务），共 **21 项**检查：春分太阳边界、十星一致性、纽约夏令时、上升点随时间变化、未知时间、南半球闰日、非法输入、等宫制宫头、相位容许度、未知时间宫位/相位、贵阳出生、未来日期（按出生地当地今天）、手动坐标与互斥、水星逆行回归样本、DST 不存在时间、DST 重复时间二选一、未知时间估算标记、GeoNames 全球城市搜索、太阳换座日估算标记、元素数量统计与平局并列。`node scripts/verify-share-card.mjs` 另做 **9 项**分享卡检查（画布尺寸、双语文案、隐私字段零泄露、星盘几何一致性、未知时间估算标记与虚线相位、太阳换座日标记、中英 12:00 一致性、中英折行、XML 合法性、下载文件名不含出生资料）。`node scripts/verify-acceptance.mjs` 再做 **7 项**五目标端到端验收（DST 重复时间第一次/第二次选择、不存在时间明确提示、API `dstChoice` 透传、分享卡估算状态保留、跨时区城市与手动坐标的时区/当地日期往返一致与按出生地当地今天拦截未来日期）。`node scripts/verify-day3.mjs` 另做 **19 项**十二星座与每日运势验收（双语资料完整性、键集一致、API 确定性与天文独立核对、已知满月/新月分类、日期边界、24 个星座详情页、双语运势页与首页链接）。
 
 ## 分享图导出（手机保存 / 社媒分享）
 
 - 结果页提供「保存星盘图片」与「分享到社媒」两个按钮，全部在浏览器本地完成，出生资料不上传第三方。
 - `share-card.ts` 生成 **1080×1920（9:16）** 自包含深空金色 SVG：完整星盘、太阳/月亮/上升、解读摘要、四元素分布、免责声明与 ASTRA 品牌水印；**不显示出生年月日、出生时间、出生地点、经纬度或时区**，下载文件名也不含出生资料，避免分享到社媒时泄露个人隐私。未知出生时间时显式标注「≈ 按当地中午 12:00 估算 · 虚线相位为估算」且不画 ASC/MC/宫位；太阳换座日在太阳字段加 `≈`。本地开发地址（`127.0.0.1` / `localhost`）不会印在分享图上，仅部署到正式域名后显示域名水印。
 - `share-image.ts` 将 SVG 栅格化为 PNG，并分层处理分享：支持 Web Share API 文件分享的设备（iOS Safari 15+ / Android Chrome 等）可直接把图片发到微信、朋友圈、小红书、Instagram；不支持的浏览器自动降级为「保存图片 + 长按预览图保存」弹层，适配微信内置浏览器。
+
+## 十二星座内容系统与每日运势（Day 3）
+
+- 十二星座：`/zodiac` 列表 + `/zodiac/[sign]` 24 个双语详情页（静态生成），内容存于 `src/features/zodiac/data.ts`；中英文各自独立撰写，涵盖日期区间、象征、元素/模式/守护星、性格概述、优势、盲点、感情与事业倾向、趣味对应；首页星座条指向各自详情页，星座详情可跳当日运势与出生星盘。明确说明太阳星座日期为近似区间，交界日以出生星盘计算为准。
+- 每日运势：`/horoscope` 与 `/api/horoscope`，默认显示 UTC 今天，可查询过去 30 天，未来与超范围日期返回 400（`FUTURE_DATE` / `DATE_OUT_OF_RANGE` / `INVALID_DATE`）。所选日期 **12:00 UTC** 的太阳、月亮、七颗行星黄经与月相照明率由 `astronomy-engine` 计算，全站访客同日结果完全一致。
+- 透明规则：`focus = clamp(3 + 月亮与星座中点角度权重 + 守护星体相位权重, 1, 5)`。月亮与星座中点按一个星座宽度（±15°）判定合/六合/刑/三合/对分，和谐 +1/+2、紧张 −1；守护星体在当日天象中的托勒密相位加 ±1。1–5 颗星是「星象聚焦」强度指标，不是运气预测；页面完整披露计算口径与娱乐免责声明，未接入 LLM，不生成任何虚构星象数据。
+- 文案分层：36 组主题解读（`THEME_NOTES`）与 12 条每日小动作（`DAILY_TIPS`）按日期确定性轮换，均为双语独立撰写；界面文案位于 `messages/{en,zh}.json` 的 `HoroscopePage` / `ZodiacPage`，键集 225/225 一致。
 
 ## Day 1 验收清单
 
