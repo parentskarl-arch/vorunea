@@ -164,6 +164,8 @@ export interface ComputedChart {
   lat: number;
   lon: number;
   sunSign: ZodiacSignId;
+  /** True when birth time is unknown and the Sun changes sign during the local birth day. */
+  sunSignEstimated: boolean;
   moonSign: ZodiacSignId;
   risingSign: ZodiacSignId | null;
   midheavenSign: ZodiacSignId | null;
@@ -440,6 +442,17 @@ export function computeBirthChart(input: ChartInput): ComputedChart {
         };
       });
 
+  // When the birth time is unknown, check whether the Sun crosses a sign boundary
+  // between local 00:00 and 23:59 of the birth date; if so, the Sun sign is uncertain.
+  let sunSignEstimated = false;
+  if (timeUnknown) {
+    const dayStartUtc = resolveLocalWallTime(input.birthDate, "00:00", timezone).utc;
+    const dayEndUtc = resolveLocalWallTime(input.birthDate, "23:59", timezone).utc;
+    sunSignEstimated =
+      signFromLongitude(Astronomy.SunPosition(Astronomy.MakeTime(dayStartUtc)).elon) !==
+      signFromLongitude(Astronomy.SunPosition(Astronomy.MakeTime(dayEndUtc)).elon);
+  }
+
   return {
     timezone,
     utcIso: utcDate.toISOString(),
@@ -452,6 +465,7 @@ export function computeBirthChart(input: ChartInput): ComputedChart {
     lat: input.lat,
     lon: input.lon,
     sunSign: signFromLongitude(sunLon),
+    sunSignEstimated,
     moonSign: signFromLongitude(moonLon),
     risingSign: ascendantLongitude === null ? null : signFromLongitude(ascendantLongitude),
     midheavenSign:

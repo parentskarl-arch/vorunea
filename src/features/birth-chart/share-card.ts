@@ -59,7 +59,7 @@ const COPY = {
     moon: "月亮",
     rising: "上升",
     unknown: "未计算",
-    estimated: "≈ 按当地中午估算",
+    estimated: "≈ 按当地中午 12:00 估算 · 虚线相位为估算",
     readingTitle: "星象摘要",
     elementsTitle: "四元素分布",
     elements: { fire: "火", earth: "土", air: "风", water: "水" },
@@ -74,7 +74,7 @@ const COPY = {
     moon: "Moon",
     rising: "Ascendant",
     unknown: "Not calculated",
-    estimated: "≈ estimated for local noon",
+    estimated: "≈ estimated for local noon (12:00) · dashed aspects are estimates",
     readingTitle: "Reading highlights",
     elementsTitle: "Element balance",
     elements: { fire: "Fire", earth: "Earth", air: "Air", water: "Water" },
@@ -83,7 +83,7 @@ const COPY = {
   },
 } as const;
 
-const SIGN_NAMES: Record<Locale, Record<ZodiacSignId, string>> = {
+export const SIGN_NAMES: Record<Locale, Record<ZodiacSignId, string>> = {
   zh: {
     aries: "白羊座", taurus: "金牛座", gemini: "双子座", cancer: "巨蟹座",
     leo: "狮子座", virgo: "处女座", libra: "天秤座", scorpio: "天蝎座",
@@ -218,7 +218,7 @@ function renderWheel(chart: ComputedChart, locale: Locale): string {
     const p1 = polar(a.longitude, ra);
     const p2 = polar(b.longitude, rb);
     parts.push(
-      `<line x1="${p1.x.toFixed(2)}" y1="${p1.y.toFixed(2)}" x2="${p2.x.toFixed(2)}" y2="${p2.y.toFixed(2)}" stroke="${ASPECT_COLORS[aspect.type]}" stroke-width="${aspect.type === "conjunction" || aspect.type === "opposition" ? 1 : 0.75}" opacity="0.5"/>`
+      `<line x1="${p1.x.toFixed(2)}" y1="${p1.y.toFixed(2)}" x2="${p2.x.toFixed(2)}" y2="${p2.y.toFixed(2)}" stroke="${ASPECT_COLORS[aspect.type]}" stroke-width="${aspect.type === "conjunction" || aspect.type === "opposition" ? 1 : 0.75}" opacity="0.5"${aspect.estimated ? ' stroke-dasharray="4 3"' : ""}/>`
     );
   }
 
@@ -287,7 +287,7 @@ export function buildShareCardSvg({ chart, reading, locale, siteOrigin }: ShareC
   const c = COPY[locale];
   const signName = (sign: ZodiacSignId) => SIGN_NAMES[locale][sign];
   const bigThree = [
-    cardField(72, c.sun, signName(chart.sunSign), SIGN_GLYPHS[chart.sunSign]),
+    cardField(72, c.sun, signName(chart.sunSign) + (chart.sunSignEstimated ? " ≈" : ""), SIGN_GLYPHS[chart.sunSign]),
     cardField(388, c.moon, signName(chart.moonSign) + (chart.timeUnknown ? " ≈" : ""), SIGN_GLYPHS[chart.moonSign]),
     cardField(704, c.rising, chart.risingSign ? signName(chart.risingSign) : c.unknown, chart.risingSign ? SIGN_GLYPHS[chart.risingSign] : "—"),
   ].join("");
@@ -318,7 +318,7 @@ export function buildShareCardSvg({ chart, reading, locale, siteOrigin }: ShareC
     ? siteOrigin.replace(/^https?:\/\//, "").replace(/\/.*$/, "")
     : "";
 
-  const watermarkY = chart.timeUnknown ? 1280 : 1310;
+  const watermarkY = 1000;
   const wheelScale = 1.62;
   const wheelX = (SHARE_CARD_WIDTH - 480 * wheelScale) / 2;
   const wheelY = 188;

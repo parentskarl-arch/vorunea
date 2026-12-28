@@ -291,7 +291,10 @@ export function BirthChartForm() {
               <h3 className={sectionTitle}>{t("coreTitle")}</h3>
               <div className="mt-3 grid grid-cols-3 gap-3">
                 {[
-                  { label: t("sun"), value: signName(chart.sunSign) },
+                  {
+                    label: t("sun"),
+                    value: signName(chart.sunSign) + (chart.sunSignEstimated ? " ≈" : ""),
+                  },
                   {
                     label: t("moon"),
                     value: signName(chart.moonSign) + (chart.timeUnknown ? " ≈" : ""),
@@ -309,6 +312,9 @@ export function BirthChartForm() {
               </div>
               {chart.timeUnknown && (
                 <p className="mt-3 text-xs text-[var(--muted)]">{t("noRisingNote")}</p>
+              )}
+              {chart.sunSignEstimated && (
+                <p className="mt-2 text-xs text-[var(--accent-soft)]">{t("sunCuspNote")}</p>
               )}
             </div>
 
@@ -440,9 +446,12 @@ export function BirthChartForm() {
           <div className="mt-8 border-t border-[var(--border-subtle)] pt-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-semibold text-[var(--accent)]">{t("elementsTitle")}</h4>
-              {chart.timeUnknown && (
-                <span className="text-[11px] text-[var(--muted)]">{t("elementEstimatedNote")}</span>
-              )}
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--muted)]">
+                <span>{t("elementCountNote")}</span>
+                {chart.timeUnknown && (
+                  <span>{t("elementEstimatedNote")}</span>
+                )}
+              </div>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {(Object.keys(reading.elementBalance) as Array<keyof typeof reading.elementBalance>).map(

@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { buildShareCardSvg, wrapShareText } from "../src/features/birth-chart/share-card.ts";
+import { SIGN_NAMES, buildShareCardSvg, wrapShareText } from "../src/features/birth-chart/share-card.ts";
 
 const BASE = process.env.ASTRA_BASE_URL ?? "http://127.0.0.1:3000";
 
@@ -36,6 +36,9 @@ const en = await post({
 const unknown = await post({
   birthDate: "1995-08-12", birthTime: null, cityId: "new-york", locale: "zh",
 });
+const cusp = await post({
+  birthDate: "1990-03-21", birthTime: null, cityId: "guiyang", locale: "zh",
+});
 
 const zhSvg = buildShareCardSvg({
   chart: zh.chart, reading: zh.reading, locale: "zh", siteOrigin: "http://127.0.0.1:3000",
@@ -45,6 +48,9 @@ const enSvg = buildShareCardSvg({
 });
 const unknownSvg = buildShareCardSvg({
   chart: unknown.chart, reading: unknown.reading, locale: "zh", siteOrigin: "http://localhost:3000",
+});
+const cuspSvg = buildShareCardSvg({
+  chart: cusp.chart, reading: cusp.reading, locale: "zh", siteOrigin: "http://127.0.0.1:3000",
 });
 
 check("SVG canvas is 1080x1920 (9:16 mobile social format)", () => {
@@ -88,7 +94,8 @@ check("Wheel matches computed positions (10 planets, correct scale, ASC/MC)", ()
 });
 
 check("Unknown birth time card marks estimates and omits ASC/MC/houses", () => {
-  assert.ok(unknownSvg.includes("≈ 按当地中午估算"));
+  assert.ok(unknownSvg.includes("≈ 按当地中午 12:00 估算 · 虚线相位为估算"));
+  assert.ok(unknownSvg.includes('stroke-dasharray="4 3"'));
   assert.ok(unknownSvg.includes("未计算"));
   assert.ok(!unknownSvg.includes(">ASC<") && !unknownSvg.includes(">MC<"));
   assert.ok(!unknownSvg.includes("localhost"));
@@ -122,6 +129,23 @@ check("Downloaded PNG filename carries no birth date, time or place", () => {
   const fn = src.slice(src.indexOf("export function shareFileName"), src.indexOf("export function triggerPngDownload"));
   assert.ok(!/birthDate|placeLabel|birthTime/.test(fn));
   assert.ok(fn.includes("ASTRA-出生星盘.png") && fn.includes("ASTRA-birth-chart.png"));
+});
+
+check("Sun sign-change day and bilingual 12:00 consistency", () => {
+  assert.equal(cusp.chart.sunSignEstimated, true);
+  // Sun field uses the same value + " ≈" pattern as the Moon field.
+  assert.ok(cuspSvg.includes(`${SIGN_NAMES.zh[cusp.chart.sunSign]} ≈`));
+  assert.equal(unknownSvg.includes("≈ 按当地中午 12:00 估算 · 虚线相位为估算"), true);
+  const en = JSON.parse(readFileSync(new URL("../messages/en.json", import.meta.url), "utf8"));
+  const zh = JSON.parse(readFileSync(new URL("../messages/zh.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.keys(en.BirthChart).sort(), Object.keys(zh.BirthChart).sort());
+  for (const key of ["noRisingNote", "aspectsEstimatedNote", "sunCuspNote", "elementCountNote"]) {
+    assert.ok(en.BirthChart[key] && zh.BirthChart[key], `Missing bilingual key: ${key}`);
+  }
+  assert.ok(en.BirthChart.noRisingNote.includes("12:00"));
+  assert.ok(zh.BirthChart.noRisingNote.includes("12:00"));
+  assert.ok(en.BirthChart.aspectsEstimatedNote.includes("12:00"));
+  assert.ok(zh.BirthChart.aspectsEstimatedNote.includes("12:00"));
 });
 
 console.log(`\nShare card: ${passed}/${passed} checks passed.`);

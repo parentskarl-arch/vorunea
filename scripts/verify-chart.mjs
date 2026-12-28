@@ -336,4 +336,51 @@ check("GeoNames global search: Chinese/English names, homonyms, geonameid lookup
   assert.equal(geonameCity.data.chart.placeLabel, "New York City");
 });
 
+// 20. Sun sign-change day is flagged as estimated only when birth time is unknown.
+const sunCuspUnknown = await post({
+  birthDate: "1990-03-21", birthTime: null, cityId: "guiyang", locale: "zh",
+});
+const sunCuspKnown = await post({
+  birthDate: "1990-03-21", birthTime: "08:00", cityId: "guiyang", locale: "zh",
+});
+const nonCuspUnknown = await post({
+  birthDate: "1990-03-10", birthTime: null, cityId: "guiyang", locale: "zh",
+});
+const sunCuspEn = await post({
+  birthDate: "1990-03-21", birthTime: null, cityId: "guiyang", locale: "en",
+});
+check("Sun sign-change day flagged as estimated when birth time is unknown", () => {
+  assert.equal(sunCuspUnknown.status, 200);
+  assert.equal(sunCuspUnknown.data.chart.sunSignEstimated, true);
+  assert.ok(sunCuspUnknown.data.reading.summary.includes("当天可能换座"));
+  assert.ok(sunCuspUnknown.data.reading.personality.includes("当天可能换座"));
+  assert.ok(sunCuspUnknown.data.reading.disclaimer.includes("太阳星座"));
+  assert.ok(sunCuspEn.data.reading.summary.includes("Sun changes sign on this date"));
+  assert.equal(sunCuspKnown.data.chart.sunSignEstimated, false);
+  assert.ok(!sunCuspKnown.data.reading.summary.includes("当天可能换座"));
+  assert.equal(nonCuspUnknown.data.chart.sunSignEstimated, false);
+  assert.ok(!nonCuspUnknown.data.reading.summary.includes("当天可能换座"));
+});
+
+// 21. Element balance is a count out of 10; ties are reported explicitly.
+const elementTie = await post({
+  birthDate: "1995-06-01", birthTime: "10:30", cityId: "guiyang", locale: "zh",
+});
+const elementTieEn = await post({
+  birthDate: "1995-06-01", birthTime: "10:30", cityId: "guiyang", locale: "en",
+});
+check("Element count ties report all dominant elements and explicit count wording", () => {
+  assert.equal(elementTie.status, 200);
+  assert.deepEqual(elementTie.data.reading.dominantElements, ["earth", "air", "water"]);
+  assert.equal(elementTie.data.reading.elementBalance.fire, 1);
+  assert.equal(
+    Object.values(elementTie.data.reading.elementBalance).reduce((a, b) => a + b, 0),
+    10
+  );
+  assert.ok(elementTie.data.reading.career.includes("并列最多（各 3/10 颗行星）"));
+  assert.ok(!elementTie.data.reading.career.includes("占比最高"));
+  assert.ok(elementTieEn.data.reading.career.includes("tie for the most planets (3/10 each)"));
+  assert.ok(!elementTieEn.data.reading.career.includes("strongest element"));
+});
+
 console.log(`\nAll ${passed} checks passed against ${BASE}/api/birth-chart`);

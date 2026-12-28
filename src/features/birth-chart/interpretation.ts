@@ -126,6 +126,8 @@ export interface ChartInterpretation {
   career: string;
   elementBalance: Record<Element, number>;
   dominantElement: Element;
+  /** All elements tied for the highest count; length > 1 means a tie. */
+  dominantElements: Element[];
   disclaimer: string;
 }
 
@@ -148,24 +150,48 @@ export function interpretChart(
   for (const planet of chart.planets) {
     elementBalance[SIGN_PROFILES[planet.sign].element] += 1;
   }
-  const dominantElement = (
-    Object.keys(elementBalance) as Element[]
-  ).reduce((best, current) =>
-    elementBalance[current] > elementBalance[best] ? current : best
+  // Count-based balance across the ten planets (no weighting). Ties are reported
+  // explicitly rather than resolved by object key order.
+  const maxCount = Math.max(...Object.values(elementBalance));
+  const dominantElements = (Object.keys(elementBalance) as Element[]).filter(
+    (el) => elementBalance[el] === maxCount
   );
+  const dominantElement = dominantElements[0];
+  const isTie = dominantElements.length > 1;
+  const dominantLabel = (loc: Locale) =>
+    dominantElements.map((el) => ELEMENT_LABELS[el][loc]).join(loc === "zh" ? "、" : " and ");
+  const balancePhrase = (loc: Locale) => {
+    if (loc === "zh") {
+      return isTie
+        ? `${dominantLabel(loc)}元素并列最多（各 ${maxCount}/10 颗行星）`
+        : `${dominantLabel(loc)}元素数量最多（${maxCount}/10 颗行星）`;
+    }
+    return isTie
+      ? `${dominantLabel(loc)} tie for the most planets (${maxCount}/10 each)`
+      : `${dominantLabel(loc)} has the most planets (${maxCount}/10 planets)`;
+  };
+  const summaryNote = (loc: Locale) => {
+    if (!isTie) return ELEMENT_NOTE[dominantElement][loc];
+    if (loc === "zh") {
+      return `星盘在${dominantElements.map((el) => ELEMENT_NOTE[el].zh.replace(/^你的星盘偏重/, "")).join("、")}之间保持平衡`;
+    }
+    return `your chart balances ${dominantElements.map((el) => ELEMENT_NOTE[el].en.replace(/^your chart leans toward /, "")).join(" and ")}`;
+  };
 
   if (locale === "zh") {
+    const sunCusp = chart.sunSignEstimated ? "（当天可能换座，需精确出生时间确认）" : "";
     if (chart.timeUnknown) {
       return {
         locale,
-        summary: `太阳${p("name", sun)} · 月亮${p("name", moon)}（按出生地当地中午 12:00 估算）。出生时间未知，本次未计算上升星座与宫位；${ELEMENT_NOTE[dominantElement][locale]}，该分布同为估算。`,
-        personality: `你的太阳落在${p("name", sun)}，核心特质是${p("personality", sun)}。按出生地当地中午 12:00 估算，月亮在${p("name", moon)}，你在私人空间里可能更${p("personality", moon)}；实际月亮位置会随出生时刻变化。当太阳与月亮的表达方式不同，成长往往发生在学会同时容纳这两面。`,
+        summary: `太阳${p("name", sun)}${sunCusp} · 月亮${p("name", moon)}（按当地中午 12:00 估算）。出生时间未知，未计算上升与宫位；${summaryNote(locale)}，元素分布同为估算。`,
+        personality: `你的太阳落在${p("name", sun)}${sunCusp}，核心特质是${p("personality", sun)}。按出生地当地中午 12:00 估算，月亮在${p("name", moon)}，你在私人空间里可能更${p("personality", moon)}；实际月亮位置会随出生时刻变化。当太阳与月亮的表达方式不同，成长往往发生在学会同时容纳这两面。`,
         love: `按出生地当地中午 12:00 估算，月亮落在${p("name", moon)}，在亲密关系里可能${p("love", moon)}。补充精确出生时间后，才能进一步确认月亮星座与上升点给亲密关系带来的互动风格。`,
-        career: `太阳${p("name", sun)}与中天（需精确出生时间）提示：${p("career", sun)}。按当地中午估算，十颗行星中${ELEMENT_LABELS[dominantElement].zh}元素占比最高（${elementBalance[dominantElement]}/10），${ELEMENT_NOTE[dominantElement][locale]}；实际元素分布可能随出生时刻变化。`,
+        career: `太阳${p("name", sun)}与中天（需精确出生时间）提示：${p("career", sun)}。按当地中午估算，十颗行星中${balancePhrase(locale)}，${summaryNote(locale)}；实际元素分布可能随出生时刻变化。`,
         elementBalance,
         dominantElement,
+        dominantElements,
         disclaimer:
-          "以上为基于星历计算结果的规则化占星解读；出生时间未知时，月亮、相位与元素分布按当地中午估算，仅供娱乐与自我探索，不构成科学、医疗、财务或法律建议，也不保证任何人生结果。",
+          "以上为基于星历计算结果的规则化占星解读；出生时间未知时，月亮、相位与元素分布按当地中午 12:00 估算，出生当天若逢太阳换座则太阳星座亦需精确时间确认，仅供娱乐与自我探索，不构成科学、医疗、财务或法律建议，也不保证任何人生结果。",
       };
     }
     const risingLine = rising
@@ -175,28 +201,33 @@ export function interpretChart(
       locale,
       summary: `太阳${p("name", sun)} · 月亮${p("name", moon)}${
         chart.risingSign ? ` · 上升${p("name", rising)}` : ""
-      }。${risingLine}${ELEMENT_NOTE[dominantElement][locale]}。`,
+      }。${risingLine}${summaryNote(locale)}。`,
       personality: `你的太阳落在${p("name", sun)}，核心特质是${p("personality", sun)}。月亮在${p("name", moon)}，说明你在私人空间里更${p("personality", moon)}；当太阳与月亮的表达方式不同，成长往往发生在学会同时容纳这两面。`,
       love: `从月亮星座看，在亲密关系里${p("love", moon)}。${rising ? `上升${p("name", rising)}的互动风格则会让关系初期更带一点${p("personality", rising)}的气息。` : "补充精确出生时间后，可进一步看到上升点给亲密关系带来的互动风格。"}`,
-      career: `太阳${p("name", sun)}与中天${chart.midheavenSign ? p("name", SIGN_PROFILES[chart.midheavenSign]) : "（需精确出生时间）"}提示：${p("career", sun)}。十颗行星中${ELEMENT_LABELS[dominantElement].zh}元素占比最高（${elementBalance[dominantElement]}/10），${ELEMENT_NOTE[dominantElement][locale]}。`,
+      career: `太阳${p("name", sun)}与中天${chart.midheavenSign ? p("name", SIGN_PROFILES[chart.midheavenSign]) : "（需精确出生时间）"}提示：${p("career", sun)}。十颗行星中${balancePhrase(locale)}，${summaryNote(locale)}。`,
       elementBalance,
       dominantElement,
+      dominantElements,
       disclaimer:
         "以上为基于星历计算结果的规则化占星解读，仅供娱乐与自我探索，不构成科学、医疗、财务或法律建议，也不保证任何人生结果。",
     };
   }
 
+  const sunCusp = chart.sunSignEstimated
+    ? " (the Sun changes sign on this date, so an exact birth time is needed to confirm it)"
+    : "";
   if (chart.timeUnknown) {
     return {
       locale,
-      summary: `Sun in ${p("name", sun)} · Moon in ${p("name", moon)} (estimated for local noon). Birth time was not provided, so the Ascendant and houses are not calculated, and ${ELEMENT_NOTE[dominantElement][locale]} — both the Moon and element balance are estimates.`,
-      personality: `With the Sun in ${p("name", sun)}, your core style is ${p("personality", sun)}. Estimated for local noon, the Moon is in ${p("name", moon)}, suggesting a private layer that is ${p("personality", moon)}; the actual Moon sign can change with your birth time. Growth often comes from making room for both expressions.`,
-      love: `Estimated for local noon, with your Moon in ${p("name", moon)}, in close relationships ${p("love", moon)}. An exact birth time would confirm your Moon sign and reveal how your Ascendant colors the way you connect.`,
-      career: `Your ${p("name", sun)} Sun points toward work where ${p("career", sun)} (the Midheaven needs an exact birth time). Estimated for local noon, ${ELEMENT_LABELS[dominantElement].en} is the strongest element (${elementBalance[dominantElement]}/10 planets), so ${ELEMENT_NOTE[dominantElement][locale]}; the balance may shift with the actual birth time.`,
+      summary: `Sun in ${p("name", sun)}${sunCusp} · Moon in ${p("name", moon)} (estimated for local noon, 12:00). Birth time was not provided, so the Ascendant and houses are not calculated, and ${summaryNote(locale)} — the Moon, aspects and planet-count element balance are estimates.`,
+      personality: `With the Sun in ${p("name", sun)}${sunCusp}, your core style is ${p("personality", sun)}. Estimated for local noon (12:00), the Moon is in ${p("name", moon)}, suggesting a private layer that is ${p("personality", moon)}; the actual Moon sign can change with your birth time. Growth often comes from making room for both expressions.`,
+      love: `Estimated for local noon (12:00), with your Moon in ${p("name", moon)}, in close relationships ${p("love", moon)}. An exact birth time would confirm your Moon sign and reveal how your Ascendant colors the way you connect.`,
+      career: `Your ${p("name", sun)} Sun points toward work where ${p("career", sun)} (the Midheaven needs an exact birth time). Estimated for local noon (12:00), ${balancePhrase(locale)}, so ${summaryNote(locale)}; the balance may shift with the actual birth time.`,
       elementBalance,
       dominantElement,
+      dominantElements,
       disclaimer:
-        "This is a rule-based astrological reading derived from calculated ephemeris data. When birth time is unknown, the Moon, aspects and element balance are estimated for local noon. For entertainment and self-exploration only; not scientific, medical, financial or legal advice, and no life outcomes are guaranteed.",
+        "This is a rule-based astrological reading derived from calculated ephemeris data. When birth time is unknown, the Moon, aspects and element balance are estimated for local noon (12:00), and the Sun sign may be uncertain on a sign-change day. For entertainment and self-exploration only; not scientific, medical, financial or legal advice, and no life outcomes are guaranteed.",
     };
   }
 
@@ -207,7 +238,7 @@ export function interpretChart(
     locale,
     summary: `Sun in ${p("name", sun)} · Moon in ${p("name", moon)}${
       chart.risingSign ? ` · Ascendant in ${p("name", rising)}` : ""
-    }. ${risingLine}${ELEMENT_NOTE[dominantElement][locale]}.`,
+    }. ${risingLine}${summaryNote(locale)}.`,
     personality: `With the Sun in ${p("name", sun)}, your core style is ${p("personality", sun)}. Your Moon in ${p("name", moon)} adds a private layer that is ${p("personality", moon)}. Growth often comes from making room for both expressions.`,
     love: `With your Moon in ${p("name", moon)}, in close relationships ${p("love", moon).replace(/^./, (c) => c.toUpperCase())}. ${
       rising
@@ -216,9 +247,10 @@ export function interpretChart(
     }`,
     career: `Your ${p("name", sun)} Sun${
       chart.midheavenSign ? ` and ${p("name", SIGN_PROFILES[chart.midheavenSign])} Midheaven` : ""
-    } point toward work where ${p("career", sun)}. ${ELEMENT_LABELS[dominantElement].en} is your strongest element (${elementBalance[dominantElement]}/10 planets), so ${ELEMENT_NOTE[dominantElement][locale]}.`,
+    } point toward work where ${p("career", sun)}. ${balancePhrase(locale)}, so ${summaryNote(locale)}.`,
     elementBalance,
     dominantElement,
+    dominantElements,
     disclaimer:
       "This is a rule-based astrological reading derived from calculated ephemeris data. For entertainment and self-exploration only; not scientific, medical, financial or legal advice, and no life outcomes are guaranteed.",
   };
