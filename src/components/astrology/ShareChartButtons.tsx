@@ -30,7 +30,7 @@ export function ShareChartButtons({
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const fileName = shareFileName(chart.birthDate, locale);
+  const fileName = shareFileName(locale);
   const shareText = locale === "zh"
     ? `我的 ASTRA 出生星盘：太阳${tZodiac(chart.sunSign)} · 月亮${tZodiac(chart.moonSign)}${chart.risingSign ? ` · 上升${tZodiac(chart.risingSign)}` : ""}。${reading.summary}`
     : `My ASTRA birth chart: Sun in ${tZodiac(chart.sunSign)} · Moon in ${tZodiac(chart.moonSign)}${chart.risingSign ? ` · Ascendant in ${tZodiac(chart.risingSign)}` : ""}. ${reading.summary}`;

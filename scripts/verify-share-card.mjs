@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { buildShareCardSvg, wrapShareText } from "../src/features/birth-chart/share-card.ts";
 
 const BASE = process.env.ASTRA_BASE_URL ?? "http://127.0.0.1:3000";
@@ -52,14 +52,17 @@ check("SVG canvas is 1080x1920 (9:16 mobile social format)", () => {
   assert.match(enSvg, /width="1080" height="1920"/);
 });
 
-check("Chinese card includes birth details, big three, reading and brand", () => {
+check("Chinese card includes big three, reading and brand, no birth details", () => {
   assert.ok(zhSvg.includes("你的星象速览"));
-  assert.ok(zhSvg.includes("贵阳 · 1975-04-04 · 13:15"));
+  assert.ok(zhSvg.includes("太阳 · 月亮 · 上升 · 四元素"));
   assert.ok(zhSvg.includes("太阳") && zhSvg.includes("月亮") && zhSvg.includes("上升"));
   assert.ok(zhSvg.includes(zh.reading.summary.slice(0, 8)));
   assert.ok(zhSvg.includes("✦ ASTRA"));
   assert.ok(zhSvg.includes("仅供娱乐与自我探索"));
   assert.ok(!zhSvg.includes("127.0.0.1") && !zhSvg.includes("localhost"));
+  for (const secret of ["贵阳", "1975-04-04", "13:15", "05:15", "Asia/Shanghai", "26.5833", "106.7167"]) {
+    assert.ok(!zhSvg.includes(secret), `Chinese card leaked private data: ${secret}`);
+  }
 });
 
 check("English card is fully English and shows public domain watermark", () => {
@@ -67,6 +70,9 @@ check("English card is fully English and shows public domain watermark", () => {
   assert.ok(enSvg.includes("Sun") && enSvg.includes("Moon") && enSvg.includes("Ascendant"));
   assert.ok(enSvg.includes("astra.example.com"));
   assert.ok(!/[\u4e00-\u9fff]/.test(enSvg), "English card must not contain Chinese characters");
+  for (const secret of ["Guiyang", "1975-04-04", "13:15", "05:15", "Asia/Shanghai"]) {
+    assert.ok(!enSvg.includes(secret), `English card leaked private data: ${secret}`);
+  }
 });
 
 check("Wheel matches computed positions (10 planets, correct scale, ASC/MC)", () => {
@@ -86,6 +92,9 @@ check("Unknown birth time card marks estimates and omits ASC/MC/houses", () => {
   assert.ok(unknownSvg.includes("未计算"));
   assert.ok(!unknownSvg.includes(">ASC<") && !unknownSvg.includes(">MC<"));
   assert.ok(!unknownSvg.includes("localhost"));
+  for (const secret of ["1995-08-12", "New York", "America/New_York"]) {
+    assert.ok(!unknownSvg.includes(secret), `Unknown-time card leaked private data: ${secret}`);
+  }
 });
 
 check("Text wrapping respects line limits and CJK/Latin widths", () => {
@@ -106,6 +115,13 @@ check("Generated SVGs are well-formed XML", () => {
     writeFileSync(path, svg, "utf8");
     execFileSync("python3", ["-c", "import sys,xml.etree.ElementTree as ET; ET.parse(sys.argv[1])", path]);
   }
+});
+
+check("Downloaded PNG filename carries no birth date, time or place", () => {
+  const src = readFileSync(new URL("../src/features/birth-chart/share-image.ts", import.meta.url), "utf8");
+  const fn = src.slice(src.indexOf("export function shareFileName"), src.indexOf("export function triggerPngDownload"));
+  assert.ok(!/birthDate|placeLabel|birthTime/.test(fn));
+  assert.ok(fn.includes("ASTRA-出生星盘.png") && fn.includes("ASTRA-birth-chart.png"));
 });
 
 console.log(`\nShare card: ${passed}/${passed} checks passed.`);

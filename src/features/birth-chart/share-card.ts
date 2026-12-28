@@ -54,7 +54,7 @@ const COPY = {
   zh: {
     eyebrow: "ASTRA · MY BIRTH CHART",
     title: "你的星象速览",
-    timeUnknown: "出生时间未知",
+    subtitle: "太阳 · 月亮 · 上升 · 四元素",
     sun: "太阳",
     moon: "月亮",
     rising: "上升",
@@ -69,7 +69,7 @@ const COPY = {
   en: {
     eyebrow: "ASTRA · MY BIRTH CHART",
     title: "Your Cosmic Snapshot",
-    timeUnknown: "Birth time unknown",
+    subtitle: "Sun · Moon · Ascendant · Elements",
     sun: "Sun",
     moon: "Moon",
     rising: "Ascendant",
@@ -286,11 +286,6 @@ export interface ShareCardInput {
 export function buildShareCardSvg({ chart, reading, locale, siteOrigin }: ShareCardInput): string {
   const c = COPY[locale];
   const signName = (sign: ZodiacSignId) => SIGN_NAMES[locale][sign];
-  const detailLine = [
-    chart.placeLabel,
-    chart.birthDate,
-    chart.birthTime || c.timeUnknown,
-  ].join(" · ");
   const bigThree = [
     cardField(72, c.sun, signName(chart.sunSign), SIGN_GLYPHS[chart.sunSign]),
     cardField(388, c.moon, signName(chart.moonSign) + (chart.timeUnknown ? " ≈" : ""), SIGN_GLYPHS[chart.moonSign]),
@@ -326,7 +321,7 @@ export function buildShareCardSvg({ chart, reading, locale, siteOrigin }: ShareC
   const watermarkY = chart.timeUnknown ? 1280 : 1310;
   const wheelScale = 1.62;
   const wheelX = (SHARE_CARD_WIDTH - 480 * wheelScale) / 2;
-  const wheelY = 212;
+  const wheelY = 188;
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${SHARE_CARD_WIDTH}" height="${SHARE_CARD_HEIGHT}" viewBox="0 0 ${SHARE_CARD_WIDTH} ${SHARE_CARD_HEIGHT}">`,
@@ -341,7 +336,7 @@ export function buildShareCardSvg({ chart, reading, locale, siteOrigin }: ShareC
     `<circle cx="980" cy="1460" r="1.2" fill="#E8D5A8" opacity="0.35"/>`,
     `<text x="72" y="84" font-family="${FONT}" font-size="22" letter-spacing="6" fill="#C9A96A">${escapeXml(c.eyebrow)}</text>`,
     `<text x="72" y="152" font-family="${FONT}" font-size="56" font-weight="600" fill="#F5EAD5">${escapeXml(c.title)}</text>`,
-    `<text x="72" y="198" font-family="${FONT}" font-size="26" fill="#9AA6C4">${escapeXml(detailLine)}</text>`,
+    `<text x="72" y="198" font-family="${FONT}" font-size="26" fill="#9AA6C4">${escapeXml(c.subtitle)}</text>`,
     `<g transform="translate(${wheelX.toFixed(2)},${wheelY}) scale(${wheelScale})">${renderWheel(chart, locale)}</g>`,
     chart.timeUnknown
       ? `<text x="540" y="${watermarkY}" text-anchor="middle" font-family="${FONT}" font-size="22" fill="#E9CC92">${escapeXml(c.estimated)}</text>`

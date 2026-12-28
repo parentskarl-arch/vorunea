@@ -27,9 +27,9 @@ export async function svgToPngBlob(svg: string): Promise<Blob> {
   }
 }
 
-export function shareFileName(birthDate: string, locale: "en" | "zh"): string {
-  const prefix = locale === "zh" ? "ASTRA-出生星盘" : "ASTRA-birth-chart";
-  return `${prefix}-${birthDate}.png`;
+/** Privacy-safe filename: never includes birth date, time or place. */
+export function shareFileName(locale: "en" | "zh"): string {
+  return locale === "zh" ? "ASTRA-出生星盘.png" : "ASTRA-birth-chart.png";
 }
 
 export function triggerPngDownload(blob: Blob, fileName: string): void {
