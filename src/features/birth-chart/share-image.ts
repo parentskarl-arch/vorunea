@@ -1,0 +1,85 @@
+import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from "./share-card";
+
+/** Rasterize a self-contained SVG string to a 1080x1920 PNG Blob in the browser. */
+export async function svgToPngBlob(svg: string): Promise<Blob> {
+  const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  try {
+    const img = new Image();
+    img.decoding = "sync";
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("SVG image failed to load"));
+      img.src = svgUrl;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = SHARE_CARD_WIDTH;
+    canvas.height = SHARE_CARD_HEIGHT;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D context unavailable");
+    ctx.drawImage(img, 0, 0, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/png")
+    );
+    if (!blob) throw new Error("PNG encoding failed");
+    return blob;
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
+}
+
+export function shareFileName(birthDate: string, locale: "en" | "zh"): string {
+  const prefix = locale === "zh" ? "ASTRA-出生星盘" : "ASTRA-birth-chart";
+  return `${prefix}-${birthDate}.png`;
+}
+
+export function triggerPngDownload(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  // Keep the object URL alive long enough for iOS Safari / WeChat to start the save.
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export interface ShareSupport {
+  canShareFiles: boolean;
+  canShareText: boolean;
+}
+
+export function detectShareSupport(fileName: string): ShareSupport {
+  const nav = navigator as Navigator & { canShare?: (data?: ShareData) => boolean };
+  if (typeof nav.share !== "function") return { canShareFiles: false, canShareText: false };
+  try {
+    const file = new File([new Uint8Array([0])], fileName, { type: "image/png" });
+    const canShareFiles = typeof nav.canShare === "function" && nav.canShare({ files: [file] });
+    return { canShareFiles, canShareText: true };
+  } catch {
+    return { canShareFiles: false, canShareText: true };
+  }
+}
+
+/** Share the PNG via Web Share API when supported; otherwise fall back to text/URL or false. */
+export async function sharePng(
+  blob: Blob,
+  fileName: string,
+  title: string,
+  text: string,
+  url: string
+): Promise<"files" | "text" | "unsupported" | "cancelled"> {
+  const support = detectShareSupport(fileName);
+  if (!support.canShareText) return "unsupported";
+  try {
+    if (support.canShareFiles) {
+      await navigator.share({ files: [new File([blob], fileName, { type: "image/png" })], title, text });
+      return "files";
+    }
+    await navigator.share({ title, text, url });
+    return "text";
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") return "cancelled";
+    return "unsupported";
+  }
+}

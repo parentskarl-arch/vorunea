@@ -50,10 +50,12 @@ astra/
 │   ├── components/
 │   │   ├── layout/               # SiteHeader / SiteFooter / LocaleSwitcher / PlaceholderPage
 │   │   ├── ui/                   # 通用基础组件
-│   │   └── astrology/            # ZodiacStrip 等占星展示组件
+│   │   └── astrology/            # ChartWheel / ZodiacStrip / BirthChartForm / ShareChartButtons
 │   ├── features/
 │   │   ├── horoscope/            # 每日星座业务模块
 │   │   ├── birth-chart/          # 出生资料与星盘计算
+│   │   │   ├── share-card.ts     # 1080x1920 自包含分享卡 SVG 生成器
+│   │   │   ├── share-image.ts    # SVG→PNG、下载与 Web Share API 适配
 │   │   │   └── data/             # GeoNames 离线城市库与旧 slug 别名
 │   │   ├── compatibility/        # 爱情合盘（Phase 2）
 │   │   └── ai-reading/           # AI 解读与 Prompt（Day 6）
@@ -69,6 +71,7 @@ astra/
 │   └── proxy.ts                  # next-intl 语言路由（Next.js 16 的 middleware 新约定）
 ├── scripts/
 │   ├── verify-chart.mjs          # 星盘与城市搜索确定性验收脚本（19 项）
+│   ├── verify-share-card.mjs     # 分享卡 SVG 确定性验收脚本（7 项）
 │   └── build-cities.py           # GeoNames 离线城市库构建脚本
 ├── .env.example                  # 可入库，仅空值
 ├── .gitignore                    # 忽略 .env* 但放行 .env.example
@@ -90,7 +93,13 @@ astra/
 - 夏令时歧义策略：`resolveLocalWallTime()` 通过往返偏移校验区分正常 / 不存在（春季跳时）/ 重复（秋季回拨）三类当地时间。不存在的时间直接拒绝并返回 `NONEXISTENT_LOCAL_TIME`；重复时间返回 `AMBIGUOUS_LOCAL_TIME` 与两个 UTC 候选，由用户在界面明确选择「第一次（夏令时）/ 第二次（标准时）」，绝不默默猜测。
 - 逆行：`PlanetPlacement.retrograde` 由天文计算层用 1 日地心黄经有限差分确定，太阳与月亮恒为 false，不交给 AI 推断。回归样本：水星 2026-11-10 00:00Z `216.3231°` → 2026-11-11 00:00Z `215.7134°`（`−0.6097°/天`，逆行）。
 - 视觉方向：深空金色星盘圆盘（星座环 + 5° 刻度 + 宫位编号 + 相位连线 + 行星度分 + ASC/MC 轴线），对齐竞品参考图的「深空金」与可读数据面板风格；原生日期/时间选择图标通过 `color-scheme: dark` 显示为浅色。
-- 确定性验证：`node scripts/verify-chart.mjs`（需先启动 dev/start 服务），共 **19 项**检查：春分太阳边界、十星一致性、纽约夏令时、上升点随时间变化、未知时间、南半球闰日、非法输入、等宫制宫头、相位容许度、未知时间宫位/相位、贵阳出生、未来日期（按出生地当地今天）、手动坐标与互斥、水星逆行回归样本、DST 不存在时间、DST 重复时间二选一、未知时间估算标记、GeoNames 全球城市搜索。
+- 确定性验证：`node scripts/verify-chart.mjs`（需先启动 dev/start 服务），共 **19 项**检查：春分太阳边界、十星一致性、纽约夏令时、上升点随时间变化、未知时间、南半球闰日、非法输入、等宫制宫头、相位容许度、未知时间宫位/相位、贵阳出生、未来日期（按出生地当地今天）、手动坐标与互斥、水星逆行回归样本、DST 不存在时间、DST 重复时间二选一、未知时间估算标记、GeoNames 全球城市搜索。`node scripts/verify-share-card.mjs` 另做 **7 项**分享卡检查（画布尺寸、双语文案、星盘几何一致性、未知时间估算标记、中英折行、XML 合法性）。
+
+## 分享图导出（手机保存 / 社媒分享）
+
+- 结果页提供「保存星盘图片」与「分享到社媒」两个按钮，全部在浏览器本地完成，出生资料不上传第三方。
+- `share-card.ts` 生成 **1080×1920（9:16）** 自包含深空金色 SVG：完整星盘、出生资料、太阳/月亮/上升、解读摘要、四元素分布、免责声明与 ASTRA 品牌水印；未知出生时间时显式标注「≈ 按当地中午估算」且不画 ASC/MC/宫位。本地开发地址（`127.0.0.1` / `localhost`）不会印在分享图上，仅部署到正式域名后显示域名水印。
+- `share-image.ts` 将 SVG 栅格化为 PNG，并分层处理分享：支持 Web Share API 文件分享的设备（iOS Safari 15+ / Android Chrome 等）可直接把图片发到微信、朋友圈、小红书、Instagram；不支持的浏览器自动降级为「保存图片 + 长按预览图保存」弹层，适配微信内置浏览器。
 
 ## Day 1 验收清单
 

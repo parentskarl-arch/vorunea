@@ -14,6 +14,7 @@ import {
 import type { ChartInterpretation } from "@/features/birth-chart/interpretation";
 import type { Locale, ZodiacSignId } from "@/types";
 import { ChartWheel } from "./ChartWheel";
+import { ShareChartButtons } from "./ShareChartButtons";
 
 interface BirthChartResult {
   chart: ComputedChart;
@@ -257,13 +258,16 @@ export function BirthChartForm() {
               </p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={reset}
-            className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
-          >
-            {t("newChart")}
-          </button>
+          <div className="flex flex-col items-start gap-3 sm:items-end">
+            <ShareChartButtons chart={chart} reading={reading} locale={locale} />
+            <button
+              type="button"
+              onClick={reset}
+              className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+            >
+              {t("newChart")}
+            </button>
+          </div>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,460px)_1fr] lg:items-start">

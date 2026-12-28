@@ -158,5 +158,19 @@
     "tagline": "为好奇的人而作，支持中文与 English。",
     "disclaimer": "仅供娱乐与自我探索。",
     "rights": "ASTRA · 项目预览版"
+  },
+  "Share": {
+    "save": "保存星盘图片",
+    "share": "分享到社媒",
+    "title": "分享你的出生星盘",
+    "previewHint": "手机上可长按图片保存到相册，再发到微信朋友圈、小红书等平台。",
+    "download": "下载 PNG",
+    "shareNative": "调用系统分享",
+    "close": "关闭",
+    "preparing": "生成中…",
+    "done": "图片已生成并开始下载；手机端也可长按预览图保存到相册。",
+    "fallback": "当前浏览器不支持直接分享图片，请保存后手动发布。",
+    "cancelled": "已取消分享。",
+    "error": "分享图生成失败，请重试。"
   }
 }
