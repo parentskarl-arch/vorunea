@@ -1,9 +1,9 @@
 # ASTRA — Your Cosmic Guide
 
-面向全球市场的中英双语 AI 占星 Web App（第一阶段 Day 1 骨架）。
+面向全球市场的中英双语 AI 占星 Web App（Phase 1：出生星盘已上线）。
 
 - 路由：`/en`、`/zh`（`localePrefix: always`）
-- 技术栈：Next.js 16 + React 19 + TypeScript + Tailwind CSS 4 + next-intl 4 + zod
+- 技术栈：Next.js 16 + React 19 + TypeScript + Tailwind CSS 4 + next-intl 4 + zod + astronomy-engine + tz-lookup
 - 原则：星盘计算与 AI 文本生成严格分离；密钥只在服务端；第一版不强制注册；占星内容仅用于娱乐与自我探索。
 
 ## 开发环境
@@ -66,6 +66,7 @@ astra/
 │   │   └── supabase/             # Supabase 客户端（Day 8）
 │   ├── types/index.ts            # BirthProfile / NatalChartCore / AiReading
 │   └── proxy.ts                  # next-intl 语言路由（Next.js 16 的 middleware 新约定）
+├── scripts/verify-chart.mjs      # 星盘计算确定性验收脚本
 ├── .env.example                  # 可入库，仅空值
 ├── .gitignore                    # 忽略 .env* 但放行 .env.example
 ├── AGENTS.md
@@ -73,6 +74,14 @@ astra/
 ├── package.json
 └── tsconfig.json
 ```
+
+## 出生星盘（Birth Chart）计算引擎与授权决策
+
+- 计算库：`astronomy-engine` 2.1.19（**MIT**）负责太阳、月亮与十颗行星的地心黄经；`tz-lookup` 6.1.25（**CC0-1.0**）按经纬度解析 IANA 时区；上升点与中天由局部恒星时 + 纬度 + 真黄赤交角显式公式计算。
+- 未采用 Swiss Ephemeris：其双许可为 AGPL（需整个 ASTRA 开源）或 Professional 商业授权 700 CHF / 6 年，与 lean 预算及闭源商业定位冲突。
+- 严格分层：`calculator.ts`（纯天文计算）→ `interpretation.ts`（双语规则解读）→ `/api/birth-chart`（zod 校验与服务端编排）→ `ChartWheel.tsx`（SVG 可视化）。AI 解读尚未接入；接入后也只能基于已计算 JSON 生成文字，不得推断星盘位置。
+- 城市表内置 58 个常用城市，另支持自定义经纬度；出生时间未知时不计算上升与中天，并明确提示。
+- 确定性验证：`node scripts/verify-chart.mjs`（需先启动 dev/start 服务），覆盖春分太阳边界、十星一致性、纽约夏令时、上升点随时间变化、未知时间、南半球闰日、非法输入共 8 项。
 
 ## Day 1 验收清单
 

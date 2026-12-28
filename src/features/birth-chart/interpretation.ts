@@ -1,0 +1,198 @@
+import type { Locale, ZodiacSignId } from "../../types";
+import type { ComputedChart } from "./calculator";
+
+/**
+ * Rule-based bilingual interpretation layer.
+ * Every input is a computed astronomical placement; no positions are inferred by AI.
+ * This is the deterministic baseline before the AI Astrologer (Phase 2) is connected.
+ */
+
+type Element = "fire" | "earth" | "air" | "water";
+
+interface SignProfile {
+  element: Element;
+  name: { en: string; zh: string };
+  personality: { en: string; zh: string };
+  love: { en: string; zh: string };
+  career: { en: string; zh: string };
+}
+
+const SIGN_PROFILES: Record<ZodiacSignId, SignProfile> = {
+  aries: {
+    element: "fire",
+    name: { en: "Aries", zh: "白羊座" },
+    personality: { en: "direct, energetic and quick to act", zh: "直接、有冲劲、行动快" },
+    love: { en: "you are drawn to honesty and momentum, and prefer clear signals over guessing games", zh: "你偏爱坦诚与推进感，胜过反复试探" },
+    career: { en: "you thrive where initiative matters: founding, pitching, leading a first move", zh: "适合需要主动开局的岗位：开拓、提案、带头发力" },
+  },
+  taurus: {
+    element: "earth",
+    name: { en: "Taurus", zh: "金牛座" },
+    personality: { en: "steady, sensory and value-driven", zh: "稳定、重感受、看重实际价值" },
+    love: { en: "loyalty and consistency matter more to you than dramatic gestures", zh: "比起戏剧化表达，你更在意稳定与兑现" },
+    career: { en: "you build durable results through patience, craft and resource management", zh: "靠耐心、手艺与资源经营积累长期成果" },
+  },
+  gemini: {
+    element: "air",
+    name: { en: "Gemini", zh: "双子座" },
+    personality: { en: "curious, quick-minded and adaptable", zh: "好奇、思维快、适应力强" },
+    love: { en: "conversation is your love language; mental chemistry keeps a bond alive", zh: "对话是你的亲密语言，心智契合最让你心动" },
+    career: { en: "you excel at connecting ideas, people and formats across contexts", zh: "擅长在概念、人与媒介之间搭桥" },
+  },
+  cancer: {
+    element: "water",
+    name: { en: "Cancer", zh: "巨蟹座" },
+    personality: { en: "attentive, protective and emotionally attuned", zh: "细腻、有守护感、情绪敏锐" },
+    love: { en: "you seek emotional safety and remember the small details others overlook", zh: "你寻找情绪上的安全感，记得别人忽略的细节" },
+    career: { en: "you do your best work when you can care for a team, a craft or a community", zh: "在能照顾团队、作品或社群的环境里发挥最好" },
+  },
+  leo: {
+    element: "fire",
+    name: { en: "Leo", zh: "狮子座" },
+    personality: { en: "expressive, generous and naturally visible", zh: "表达力强、大方、自带存在感" },
+    love: { en: "you want to be genuinely seen and appreciated, and you give warmth generously in return", zh: "你希望被真诚看见与欣赏，也会大方回以温度" },
+    career: { en: "you shine in roles that ask for stage presence, creative direction and recognition", zh: "适合需要表现力、创意主导与公众辨识度的角色" },
+  },
+  virgo: {
+    element: "earth",
+    name: { en: "Virgo", zh: "处女座" },
+    personality: { en: "observant, precise and quietly perfectionist", zh: "善于观察、精确、内心有标准" },
+    love: { en: "you show care through usefulness and thoughtful follow-through", zh: "你用靠谱的落实与细致关照表达爱" },
+    career: { en: "systems, editing, analysis and quality control play to your strengths", zh: "体系搭建、编辑、分析与品控是你的强项" },
+  },
+  libra: {
+    element: "air",
+    name: { en: "Libra", zh: "天秤座" },
+    personality: { en: "diplomatic, aesthetic and relationship-minded", zh: "讲究分寸、有审美、重视关系" },
+    love: { en: "you look for partnership, fairness and a shared sense of beauty", zh: "你追求势均力敌、彼此体面与共同审美" },
+    career: { en: "negotiation, curation, brand and client-facing work suit your balance", zh: "谈判、策展、品牌与对外沟通最能发挥平衡感" },
+  },
+  scorpio: {
+    element: "water",
+    name: { en: "Scorpio", zh: "天蝎座" },
+    personality: { en: "intense, perceptive and privately determined", zh: "深刻、洞察力强、内在意志坚定" },
+    love: { en: "you value depth and loyalty, and take trust seriously", zh: "你重视深度与忠诚，对信任看得很重" },
+    career: { en: "research, strategy, investigation and high-stakes decisions draw you in", zh: "研究、策略、尽调与关键决策更能调动你" },
+  },
+  sagittarius: {
+    element: "fire",
+    name: { en: "Sagittarius", zh: "射手座" },
+    personality: { en: "optimistic, exploratory and freedom-loving", zh: "乐观、爱探索、重视自由" },
+    love: { en: "you need room to grow together and a partner who shares your horizon", zh: "你需要共同成长的空间与同频的远方" },
+    career: { en: "you are at your best expanding into new markets, ideas or geographies", zh: "开拓新市场、新观念与新地域时状态最好" },
+  },
+  capricorn: {
+    element: "earth",
+    name: { en: "Capricorn", zh: "摩羯座" },
+    personality: { en: "disciplined, patient and structurally ambitious", zh: "自律、有耐性、目标感强" },
+    love: { en: "you express commitment through long-term reliability rather than constant display", zh: "你用长期可靠兑现承诺，而非高频表态" },
+    career: { en: "long-horizon planning, governance and building institutions are natural territory", zh: "长期规划、治理与体系建设是你的主场" },
+  },
+  aquarius: {
+    element: "air",
+    name: { en: "Aquarius", zh: "水瓶座" },
+    personality: { en: "independent, original and future-oriented", zh: "独立、有原创性、目光向前" },
+    love: { en: "you need intellectual freedom and a relationship that respects individuality", zh: "你需要思想自由，也尊重彼此的独立性" },
+    career: { en: "innovation, product design, technology and unconventional models fit you", zh: "创新、产品设计、技术与非传统模式适合你" },
+  },
+  pisces: {
+    element: "water",
+    name: { en: "Pisces", zh: "双鱼座" },
+    personality: { en: "imaginative, empathetic and fluid", zh: "想象力丰富、共情力强、有弹性" },
+    love: { en: "you are drawn to emotional and artistic resonance, sometimes blurting boundaries", zh: "你被情绪与艺术共鸣吸引，有时会模糊边界" },
+    career: { en: "storytelling, visual creation, healing and adaptive work bring out your best", zh: "叙事、视觉创作、疗愈与弹性岗位最能激发你" },
+  },
+};
+
+const ELEMENT_LABELS: Record<Element, { en: string; zh: string }> = {
+  fire: { en: "Fire", zh: "火" },
+  earth: { en: "Earth", zh: "土" },
+  air: { en: "Air", zh: "风" },
+  water: { en: "Water", zh: "水" },
+};
+
+const ELEMENT_NOTE: Record<Element, { en: string; zh: string }> = {
+  fire: { en: "your chart leans toward action and inspiration", zh: "你的星盘偏重行动与灵感" },
+  earth: { en: "your chart leans toward structure and tangible results", zh: "你的星盘偏重结构与实际成果" },
+  air: { en: "your chart leans toward ideas, dialogue and connection", zh: "你的星盘偏重思考、沟通与联结" },
+  water: { en: "your chart leans toward feeling, intuition and depth", zh: "你的星盘偏重感受、直觉与深度" },
+};
+
+export interface ChartInterpretation {
+  locale: Locale;
+  summary: string;
+  personality: string;
+  love: string;
+  career: string;
+  elementBalance: Record<Element, number>;
+  dominantElement: Element;
+  disclaimer: string;
+}
+
+export function interpretChart(
+  chart: ComputedChart,
+  locale: Locale
+): ChartInterpretation {
+  const sun = SIGN_PROFILES[chart.sunSign];
+  const moon = SIGN_PROFILES[chart.moonSign];
+  const rising = chart.risingSign ? SIGN_PROFILES[chart.risingSign] : null;
+  const p = (key: "name" | "personality" | "love" | "career", profile: SignProfile | null) =>
+    profile ? profile[key][locale] : "";
+
+  const elementBalance: Record<Element, number> = {
+    fire: 0,
+    earth: 0,
+    air: 0,
+    water: 0,
+  };
+  for (const planet of chart.planets) {
+    elementBalance[SIGN_PROFILES[planet.sign].element] += 1;
+  }
+  const dominantElement = (
+    Object.keys(elementBalance) as Element[]
+  ).reduce((best, current) =>
+    elementBalance[current] > elementBalance[best] ? current : best
+  );
+
+  if (locale === "zh") {
+    const risingLine = rising
+      ? `上升${p("name", rising)}为外界认识你的第一印象，`
+      : "出生时间未知，本次未计算上升星座，";
+    return {
+      locale,
+      summary: `太阳${p("name", sun)} · 月亮${p("name", moon)}${
+        chart.risingSign ? ` · 上升${p("name", rising)}` : ""
+      }。${risingLine}${ELEMENT_NOTE[dominantElement][locale]}。`,
+      personality: `你的太阳落在${p("name", sun)}，核心特质是${p("personality", sun)}。月亮在${p("name", moon)}，说明你在私人空间里更${p("personality", moon)}；当太阳与月亮的表达方式不同，成长往往发生在学会同时容纳这两面。`,
+      love: `从月亮星座看，在亲密关系里${p("love", moon)}。${rising ? `上升${p("name", rising)}的互动风格则会让关系初期更带一点${p("personality", rising)}的气息。` : "补充精确出生时间后，可进一步看到上升点给亲密关系带来的互动风格。"}`,
+      career: `太阳${p("name", sun)}与中天${chart.midheavenSign ? p("name", SIGN_PROFILES[chart.midheavenSign]) : "（需精确出生时间）"}提示：${p("career", sun)}。十颗行星中${ELEMENT_LABELS[dominantElement].zh}元素占比最高（${elementBalance[dominantElement]}/10），${ELEMENT_NOTE[dominantElement][locale]}。`,
+      elementBalance,
+      dominantElement,
+      disclaimer:
+        "以上为基于星历计算结果的规则化占星解读，仅供娱乐与自我探索，不构成科学、医疗、财务或法律建议，也不保证任何人生结果。",
+    };
+  }
+
+  const risingLine = rising
+    ? `Your ${p("name", rising)} Ascendant shapes the first impression you make, and `
+    : "Birth time was not provided, so the Ascendant is not calculated, and ";
+  return {
+    locale,
+    summary: `Sun in ${p("name", sun)} · Moon in ${p("name", moon)}${
+      chart.risingSign ? ` · Ascendant in ${p("name", rising)}` : ""
+    }. ${risingLine}${ELEMENT_NOTE[dominantElement][locale]}.`,
+    personality: `With the Sun in ${p("name", sun)}, your core style is ${p("personality", sun)}. Your Moon in ${p("name", moon)} adds a private layer that is ${p("personality", moon)}. Growth often comes from making room for both expressions.`,
+    love: `With your Moon in ${p("name", moon)}, in close relationships ${p("love", moon).replace(/^./, (c) => c.toUpperCase())}. ${
+      rising
+        ? `Your ${p("name", rising)} Ascendant brings a touch of ${p("personality", rising)} to how bonds begin.`
+        : "Adding an exact birth time would reveal how your Ascendant colors the way you connect."
+    }`,
+    career: `Your ${p("name", sun)} Sun${
+      chart.midheavenSign ? ` and ${p("name", SIGN_PROFILES[chart.midheavenSign])} Midheaven` : ""
+    } point toward work where ${p("career", sun)}. ${ELEMENT_LABELS[dominantElement].en} is your strongest element (${elementBalance[dominantElement]}/10 planets), so ${ELEMENT_NOTE[dominantElement][locale]}.`,
+    elementBalance,
+    dominantElement,
+    disclaimer:
+      "This is a rule-based astrological reading derived from calculated ephemeris data. For entertainment and self-exploration only; not scientific, medical, financial or legal advice, and no life outcomes are guaranteed.",
+  };
+}
