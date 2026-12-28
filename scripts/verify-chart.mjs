@@ -166,4 +166,18 @@ check("Unknown birth time: no houses, planetary aspects still computed", () => {
   assert.ok(unknown.data.chart.aspects.length > 0);
 });
 
+// 11. Guiyang (user-reported missing city) is now supported end-to-end.
+const guiyang = await post({
+  birthDate: "1998-08-12", birthTime: "06:30", cityId: "guiyang", locale: "zh",
+});
+check("Guiyang computes with Asia/Shanghai timezone, coordinates and 12 houses", () => {
+  assert.equal(guiyang.status, 200);
+  assert.equal(guiyang.data.chart.placeLabel, "贵阳");
+  assert.equal(guiyang.data.chart.timezone, "Asia/Shanghai");
+  assert.ok(Math.abs(guiyang.data.chart.lat - 26.647) < 0.001);
+  assert.ok(Math.abs(guiyang.data.chart.lon - 106.6302) < 0.001);
+  assert.equal(guiyang.data.chart.houses.length, 12);
+  assert.ok(guiyang.data.reading.summary.includes("太阳"));
+});
+
 console.log(`\nAll ${passed} checks passed against ${BASE}/api/birth-chart`);

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CITIES } from "@/features/birth-chart/cities";
+import { CITIES, searchCities, type City } from "@/features/birth-chart/cities";
 import {
   ASPECT_GLYPHS,
   SIGN_GLYPHS,
@@ -33,14 +33,17 @@ export function BirthChartForm() {
   const locale = useLocale() as Locale;
 
   const [birthDate, setBirthDate] = useState("");
-  const [birthTime, setBirthTime] = useState("12:00");
+  const [birthTime, setBirthTime] = useState("");
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [cityId, setCityId] = useState("");
+  const [cityQuery, setCityQuery] = useState("");
+  const [cityOpen, setCityOpen] = useState(false);
   const [customMode, setCustomMode] = useState(false);
   const [placeLabel, setPlaceLabel] = useState("");
   const [lat, setLat] = useState("");
   const [lon, setLon] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loadingStep, setLoadingStep] = useState<"resolving" | "calculating" | "rendering" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BirthChartResult | null>(null);
 
@@ -63,7 +66,7 @@ export function BirthChartForm() {
 
     const payload: Record<string, unknown> = {
       birthDate,
-      birthTime: timeUnknown ? null : birthTime,
+      birthTime: timeUnknown || !birthTime ? null : birthTime,
       locale,
     };
 
@@ -76,21 +79,26 @@ export function BirthChartForm() {
     }
 
     setBusy(true);
+    setLoadingStep("resolving");
     try {
       const response = await fetch("/api/birth-chart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      setLoadingStep("calculating");
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error ?? "Calculation failed");
+        throw new Error(friendlyError(data.error, locale));
       }
+      setLoadingStep("rendering");
       setResult(data as BirthChartResult);
-    } catch {
-      setError(t("errorGeneric"));
+    } catch (err) {
+      console.error("[birth-chart] request failed", err);
+      setError(err instanceof TypeError ? t("errorNetwork") : (err as Error).message);
     } finally {
       setBusy(false);
+      setLoadingStep(null);
     }
   }
 
@@ -106,6 +114,21 @@ export function BirthChartForm() {
   const panelClass = "rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]";
   const thClass = "px-3 py-2.5 text-left text-[11px] font-medium tracking-wider text-[var(--muted)]";
   const tdClass = "px-3 py-2.5 text-sm text-[var(--foreground)]";
+
+  const selectedCity = CITIES.find((city) => city.id === cityId);
+  const cityMatches = searchCities(cityQuery, locale, 12);
+  const cityDisplay = cityOpen
+    ? cityQuery
+    : selectedCity
+      ? (locale === "zh" ? selectedCity.zh : selectedCity.en)
+      : cityQuery;
+
+  function chooseCity(city: City) {
+    setCityId(city.id);
+    setCityQuery(locale === "zh" ? city.zh : city.en);
+    setCityOpen(false);
+    setError(null);
+  }
 
   if (result) {
     const { chart, reading } = result;
@@ -136,7 +159,10 @@ export function BirthChartForm() {
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4">
             <ChartWheel chart={chart} locale={locale} />
             <p className="mt-2 text-center text-[11px] text-[var(--muted)]">
-              {t("timezoneNote", { timezone: chart.timezone })}
+              {t("timezoneNote", {
+                timezone: chart.timezone,
+                utc: `${chart.utcIso.slice(0, 10)} ${chart.utcIso.slice(11, 16)} UTC`,
+              })}
             </p>
             {asc !== null && (
               <p className="mt-1 text-center text-[11px] text-[var(--muted)]">
@@ -333,7 +359,6 @@ export function BirthChartForm() {
           <input
             id="birthTime"
             type="time"
-            required={!timeUnknown}
             disabled={timeUnknown}
             value={birthTime}
             onChange={(e) => setBirthTime(e.target.value)}
@@ -348,23 +373,61 @@ export function BirthChartForm() {
             />
             {t("timeUnknown")}
           </label>
+          <p className="mt-2 text-[11px] leading-5 text-[var(--muted)]">{t("timeHint")}</p>
         </div>
       </div>
 
       <div className="mt-6">
-        <div className="flex items-center justify-between">
-          <label htmlFor="city" className={labelClass}>{t("placeLabel")}</label>
-          <button
-            type="button"
-            onClick={() => setCustomMode((v) => !v)}
-            className="mb-2 text-xs text-[var(--accent)] hover:underline"
-          >
-            {t("customCoordinates")}
-          </button>
+        <label htmlFor="city" className={labelClass}>{t("placeLabel")}</label>
+        <div className="relative">
+          <input
+            id="city"
+            type="text"
+            autoComplete="off"
+            required={!customMode}
+            placeholder={t("searchPlaceholder")}
+            value={cityDisplay}
+            onFocus={() => setCityOpen(true)}
+            onChange={(e) => {
+              setCityQuery(e.target.value);
+              setCityId("");
+              setCityOpen(true);
+            }}
+            onBlur={() => window.setTimeout(() => setCityOpen(false), 150)}
+            className={inputClass}
+          />
+          {cityOpen && (
+            <div className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[#0B1023] shadow-2xl">
+              {cityMatches.length === 0 ? (
+                <p className="px-4 py-3 text-xs text-[var(--muted)]">{t("noCityFound")}</p>
+              ) : (
+                cityMatches.map((city) => (
+                  <button
+                    key={city.id}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => chooseCity(city)}
+                    className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm text-[var(--foreground)] transition-colors hover:bg-[var(--surface-raised)]"
+                  >
+                    <span>{locale === "zh" ? city.zh : city.en}</span>
+                    <span className="text-xs text-[var(--muted)]">
+                      {locale === "zh" ? city.en : city.zh}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
         </div>
 
-        {customMode ? (
-          <div className="grid gap-3 sm:grid-cols-3">
+        <details
+          className="mt-4 rounded-xl border border-[var(--border-subtle)] px-4 py-3"
+          onToggle={(e) => setCustomMode(e.currentTarget.open)}
+        >
+          <summary className="cursor-pointer text-xs text-[var(--accent)]">
+            {t("advancedOptions")}
+          </summary>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="sm:col-span-3">
               <input
                 type="text"
@@ -379,7 +442,7 @@ export function BirthChartForm() {
               step="any"
               min="-90"
               max="90"
-              required
+              required={customMode}
               placeholder={t("latLabel")}
               value={lat}
               onChange={(e) => setLat(e.target.value)}
@@ -390,29 +453,14 @@ export function BirthChartForm() {
               step="any"
               min="-180"
               max="180"
-              required
+              required={customMode}
               placeholder={t("lonLabel")}
               value={lon}
               onChange={(e) => setLon(e.target.value)}
               className={inputClass}
             />
           </div>
-        ) : (
-          <select
-            id="city"
-            required
-            value={cityId}
-            onChange={(e) => setCityId(e.target.value)}
-            className={inputClass}
-          >
-            <option value="">{t("selectCity")}</option>
-            {CITIES.map((city) => (
-              <option key={city.id} value={city.id}>
-                {locale === "zh" ? `${city.zh} (${city.en})` : `${city.en} (${city.zh})`}
-              </option>
-            ))}
-          </select>
-        )}
+        </details>
       </div>
 
       {error && (
@@ -424,16 +472,48 @@ export function BirthChartForm() {
         disabled={busy}
         className="mt-7 w-full rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60"
       >
-        {busy ? t("submitting") : t("submit")}
+        {busy
+          ? loadingStep === "resolving"
+            ? t("loadingResolving")
+            : loadingStep === "calculating"
+              ? t("loadingCalculating")
+              : t("loadingRendering")
+          : t("submit")}
       </button>
 
-      <p className="mt-4 text-center text-[11px] leading-5 text-[var(--muted)]">
-        {t("disclaimer")}
-      </p>
+      {busy && (
+        <p className="mt-3 text-center text-xs text-[var(--accent-soft)]" role="status">
+          {loadingStep === "resolving"
+            ? t("loadingResolving")
+            : loadingStep === "calculating"
+              ? t("loadingCalculating")
+              : t("loadingRendering")}
+        </p>
+      )}
+
+      <div className="mt-5 space-y-2 text-center text-[11px] leading-5 text-[var(--muted)]">
+        <p>{t("privacyNote")}</p>
+        <p>{t("disclaimer")}</p>
+      </div>
     </form>
   );
 }
 
 function planetByIdGlyph(chart: ComputedChart, id: string): string {
   return chart.planets.find((planet) => planet.id === id)?.glyph ?? "•";
+}
+
+function friendlyError(message: string | undefined, locale: Locale): string {
+  if (!message) return locale === "zh" ? "星盘计算失败，请检查输入信息。" : "Could not calculate your chart.";
+  if (message === "Unknown city") {
+    return locale === "zh"
+      ? "未找到该城市，请从列表中选择或展开高级选项手动输入经纬度。"
+      : "City not found. Select a city from the list or enter coordinates manually.";
+  }
+  if (message === "Validation failed") {
+    return locale === "zh"
+      ? "出生资料格式有误，请检查日期、时间与城市。"
+      : "Invalid birth details. Please check the date, time and place.";
+  }
+  return message;
 }
