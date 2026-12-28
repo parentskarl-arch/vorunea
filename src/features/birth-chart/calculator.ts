@@ -62,6 +62,54 @@ const PLANET_BODIES: Astronomy.Body[] = [
   Astronomy.Body.Pluto,
 ];
 
+export type Element = "fire" | "earth" | "air" | "water";
+export type Modality = "cardinal" | "fixed" | "mutable";
+export type AspectType = "conjunction" | "sextile" | "square" | "trine" | "opposition";
+
+export const ZODIAC_ELEMENTS: Record<ZodiacSignId, Element> = {
+  aries: "fire", taurus: "earth", gemini: "air", cancer: "water",
+  leo: "fire", virgo: "earth", libra: "air", scorpio: "water",
+  sagittarius: "fire", capricorn: "earth", aquarius: "air", pisces: "water",
+};
+
+export const ZODIAC_MODALITIES: Record<ZodiacSignId, Modality> = {
+  aries: "cardinal", taurus: "fixed", gemini: "mutable", cancer: "cardinal",
+  leo: "fixed", virgo: "mutable", libra: "cardinal", scorpio: "fixed",
+  sagittarius: "mutable", capricorn: "cardinal", aquarius: "fixed", pisces: "mutable",
+};
+
+export const ASPECT_GLYPHS: Record<AspectType, string> = {
+  conjunction: "☌",
+  sextile: "⚹",
+  square: "□",
+  trine: "△",
+  opposition: "☍",
+};
+
+const ASPECT_DEFINITIONS: Array<{ type: AspectType; angle: number; orb: number }> = [
+  { type: "conjunction", angle: 0, orb: 8 },
+  { type: "sextile", angle: 60, orb: 6 },
+  { type: "square", angle: 90, orb: 7 },
+  { type: "trine", angle: 120, orb: 7 },
+  { type: "opposition", angle: 180, orb: 8 },
+];
+
+export interface Aspect {
+  a: string;
+  b: string;
+  type: AspectType;
+  angle: number;
+  orb: number;
+}
+
+export interface HouseCusp {
+  house: number;
+  longitude: number;
+  sign: ZodiacSignId;
+  degree: number;
+  minute: number;
+}
+
 export interface ChartInput {
   birthDate: string; // YYYY-MM-DD (local calendar date)
   birthTime: string | null; // HH:mm (local wall time), null when unknown
@@ -94,6 +142,9 @@ export interface ComputedChart {
   midheavenSign: ZodiacSignId | null;
   ascendantLongitude: number | null;
   midheavenLongitude: number | null;
+  houseSystem: "equal";
+  houses: HouseCusp[];
+  aspects: Aspect[];
   planets: PlanetPlacement[];
 }
 
@@ -104,6 +155,32 @@ export function normalizeDeg(deg: number): number {
 export function signFromLongitude(longitude: number): ZodiacSignId {
   const index = Math.floor(normalizeDeg(longitude) / 30) % 12;
   return ZODIAC_ORDER[index];
+}
+
+/** Equal House system: each of the 12 houses spans exactly 30° from the Ascendant. */
+export function getHouseNumber(longitude: number, ascendantLongitude: number): number {
+  return Math.floor(normalizeDeg(longitude - ascendantLongitude) / 30) + 1;
+}
+
+/** Major Ptolemaic aspects with fixed orbs, computed purely from ecliptic longitudes. */
+export function computeAspects(planets: PlanetPlacement[]): Aspect[] {
+  const aspects: Aspect[] = [];
+  for (let i = 0; i < planets.length; i += 1) {
+    for (let j = i + 1; j < planets.length; j += 1) {
+      const a = planets[i];
+      const b = planets[j];
+      const diff = Math.abs(a.longitude - b.longitude);
+      const separation = Math.min(diff, 360 - diff);
+      for (const def of ASPECT_DEFINITIONS) {
+        const orb = Math.abs(separation - def.angle);
+        if (orb <= def.orb) {
+          aspects.push({ a: a.id, b: b.id, type: def.type, angle: def.angle, orb: Number(orb.toFixed(2)) });
+          break;
+        }
+      }
+    }
+  }
+  return aspects.sort((x, y) => x.orb - y.orb);
 }
 
 function placement(id: string, longitude: number): PlanetPlacement {
@@ -220,9 +297,22 @@ export function computeBirthChart(input: ChartInput): ComputedChart {
     const gmstDeg = Astronomy.SiderealTime(utcDate) * 15;
     const ramcDeg = normalizeDeg(gmstDeg + input.lon);
     const obliquityDeg = Astronomy.e_tilt(time).tobl;
-    ascendantLongitude = computeAscendant(ramcDeg, input.lat, obliquityDeg);
-    midheavenLongitude = computeMidheaven(ramcDeg, obliquityDeg);
+    ascendantLongitude = normalizeDeg(Number(computeAscendant(ramcDeg, input.lat, obliquityDeg).toFixed(4)));
+    midheavenLongitude = normalizeDeg(Number(computeMidheaven(ramcDeg, obliquityDeg).toFixed(4)));
   }
+
+  const houses: HouseCusp[] = ascendantLongitude === null
+    ? []
+    : Array.from({ length: 12 }, (_, i) => {
+        const p = placement(`House${i + 1}`, ascendantLongitude + i * 30);
+        return {
+          house: i + 1,
+          longitude: p.longitude,
+          sign: p.sign,
+          degree: p.degree,
+          minute: p.minute,
+        };
+      });
 
   return {
     timezone,
@@ -240,6 +330,9 @@ export function computeBirthChart(input: ChartInput): ComputedChart {
       midheavenLongitude === null ? null : signFromLongitude(midheavenLongitude),
     ascendantLongitude,
     midheavenLongitude,
+    houseSystem: "equal",
+    houses,
+    aspects: computeAspects(planets),
     planets,
   };
 }

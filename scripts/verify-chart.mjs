@@ -125,4 +125,45 @@ check("Invalid date and unknown city return 400", () => {
   assert.equal(badCity.status, 400);
 });
 
+// 8. Equal House cusps: 12 cusps, 30° apart, house 1 equals the Ascendant.
+check("Equal House: 12 cusps spaced 30° and cusp 1 matches the Ascendant", () => {
+  const { houses, ascendantLongitude, houseSystem } = ny.data.chart;
+  assert.equal(houseSystem, "equal");
+  assert.equal(houses.length, 12);
+  assert.equal(houses[0].longitude, ascendantLongitude);
+  for (let i = 1; i < houses.length; i += 1) {
+    const step = (houses[i].longitude - houses[i - 1].longitude + 360) % 360;
+    assert.ok(Math.abs(step - 30) < 0.001, `house ${i + 1} step ${step}`);
+  }
+  for (const cusp of houses) {
+    assert.equal(cusp.sign, signOf(cusp.longitude));
+  }
+});
+
+// 9. Aspects are symmetric, within orb, and every angle is a major aspect.
+const MAJOR_ANGLES = [0, 60, 90, 120, 180];
+const MAX_ORB = { 0: 8, 60: 6, 90: 7, 120: 7, 180: 8 };
+check("Aspects: all pairs valid, within fixed orbs, sorted by orb", () => {
+  const { aspects, planets } = ny.data.chart;
+  const byId = Object.fromEntries(planets.map((p) => [p.id, p]));
+  assert.ok(aspects.length > 0);
+  for (const aspect of aspects) {
+    assert.ok(byId[aspect.a] && byId[aspect.b] && aspect.a !== aspect.b);
+    assert.ok(MAJOR_ANGLES.includes(aspect.angle));
+    const diff = Math.abs(byId[aspect.a].longitude - byId[aspect.b].longitude);
+    const sep = Math.min(diff, 360 - diff);
+    assert.ok(Math.abs(sep - aspect.angle) <= MAX_ORB[aspect.angle], `orb for ${aspect.a}-${aspect.b}`);
+    assert.ok(Math.abs(Math.abs(sep - aspect.angle) - aspect.orb) < 0.02);
+  }
+  for (let i = 1; i < aspects.length; i += 1) {
+    assert.ok(aspects[i].orb >= aspects[i - 1].orb);
+  }
+});
+
+// 10. Unknown birth time omits houses but keeps planetary aspects.
+check("Unknown birth time: no houses, planetary aspects still computed", () => {
+  assert.deepEqual(unknown.data.chart.houses, []);
+  assert.ok(unknown.data.chart.aspects.length > 0);
+});
+
 console.log(`\nAll ${passed} checks passed against ${BASE}/api/birth-chart`);
