@@ -136,7 +136,7 @@ ok("bilingual message keys match exactly", () => {
     Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && v !== null ? flat(v, p + k + ".") : [p + k]));
   const en = flat(JSON.parse(fs.readFileSync(path.join(ROOT, "messages/en.json"), "utf8")));
   const zh = flat(JSON.parse(fs.readFileSync(path.join(ROOT, "messages/zh.json"), "utf8")));
-  assert.equal(en.length, 422);
+  assert.equal(en.length, 431);
   assert.deepEqual([...en].sort(), [...zh].sort());
 });
 

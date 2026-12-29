@@ -84,6 +84,10 @@ export function CompatibilityForm() {
           setError(tBirth("errorNonexistentTime"));
           return;
         }
+        if (response.status === 429 || data.code === "RATE_LIMITED") {
+          setError(tBirth("errorRateLimited"));
+          return;
+        }
         throw new Error(data.error === "Validation failed" ? tBirth("errorValidation") : t("errorGeneric"));
       }
       setDstA(null);

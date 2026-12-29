@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -27,7 +28,9 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <LocaleSwitcher />
+          <Suspense fallback={<span className="inline-flex min-h-11 items-center text-xs text-[var(--muted)]">EN / 中文</span>}>
+            <LocaleSwitcher />
+          </Suspense>
         </div>
       </div>
     </header>

@@ -163,6 +163,7 @@
     "invalidCoordinates": "Please enter valid latitude (-90 to 90) and longitude (-180 to 180).",
     "errorNonexistentTime": "This local time does not exist on that date because of the daylight saving time jump. Please choose another time.",
     "errorAmbiguousTime": "This local time occurs twice because clocks fall back. Choose which one applies:",
+    "errorRateLimited": "Too many requests right now. Please wait about a minute and try again.",
     "dstFirst": "First occurrence (daylight saving time, {offset})",
     "dstFirstShort": "the first occurrence (daylight saving time)",
     "dstSecondShort": "the second occurrence (standard time)",
@@ -478,7 +479,8 @@
     "rewardToast": "✦ +{amount} Starlight earned",
     "spentToast": "✦ −10 Starlight spent",
     "dateLabel": "Sky date",
-    "viewHoroscope": "See today's horoscope"
+    "viewHoroscope": "See today's horoscope",
+    "errorRateLimited": "Too many requests right now. Please wait about a minute and try again."
   },
   "Terms": {
     "eyebrow": "Terms & copyright",
@@ -519,5 +521,14 @@
         "body": "These terms may be updated as features and compliance requirements evolve; the version date at the top of this page will change. Continued use constitutes acceptance of the version then in effect. Any material change to personal-data handling will first be reflected on the Privacy & data page."
       }
     }
+  },
+  "System": {
+    "errorTitle": "Something went wrong",
+    "errorBody": "This page could not be loaded right now. Your saved birth details on this device are untouched.",
+    "retry": "Try again",
+    "goHome": "Back to home",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page does not exist or has moved. You can start from the home page or explore your birth chart.",
+    "loading": "Reading the sky…"
   }
 }

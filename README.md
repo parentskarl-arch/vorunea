@@ -97,6 +97,7 @@ astra/
 │   ├── simulate-ten-users.mjs      # 十国十星座全流程模拟（326 项）
 │   ├── simulate-social-creators.mjs # 十位达人分享意愿模拟（220 项）
 │   ├── verify-legal.mjs            # 版权条款、许可清单、品牌真源与存证验收（12 项）
+│   ├── verify-experience.mjs       # 双语错误边界、429 提示与结构化数据验收（6 项）
 │   ├── check-mobile-375.py         # 375px 移动端与每日星签交互专项（25 项）
 │   ├── rename-brand.mjs            # 以 src/lib/brand.ts 为真源一键改名
 │   ├── build-evidence-manifest.mjs # 生成原创内容 SHA-256 存证清单
@@ -211,10 +212,11 @@ node scripts/verify-weather.mjs      # 10 项
 node scripts/verify-daily-draw.mjs   # 21 项
 node scripts/verify-content-depth.mjs # 14 项
 node scripts/verify-legal.mjs         # 12 项
+node scripts/verify-experience.mjs    # 6 项
 python3 scripts/check-mobile-375.py  # 25 项
 ```
 
-合计 **171 项**端到端与确定性验收（12 个 `verify-*.mjs`）+ **25 项**375px 移动与每日星签交互专项；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟，总计 **742/742**；中英消息键 422/422 一致。
+合计 **177 项**端到端与确定性验收（13 个 `verify-*.mjs`）+ **25 项**375px 移动与每日星签交互专项；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟，总计 **748/748**；中英消息键 431/431 一致。
 
 ### 内容厚度升级（商业化前置门槛）
 
@@ -224,6 +226,12 @@ python3 scripts/check-mobile-375.py  # 25 项
 - `src/features/ai-reading/llm.ts`：`safeProse()` 增强为拒绝虚构度数、确定性承诺、事实表中不存在的星座名，以及未知出生时间下的宫位/轴点断言；LLM 层默认关闭，仅在配置 `ASTRA_AI_API_KEY` 时启用并强制事实回退。
 - 中英厚度对等按**信息句数**而非原始字符数判定（汉字信息密度约为英文字符的 2.5 倍）；`verify-content-depth.mjs` 同时断言中英结构信号一致、标点规范、未知时间零虚构、跨用户整句复用受控与 `safeProse` 事实回退。
 - 达人模拟中 C09「星盘图解课」专业厚度分由本地 69 / 部署 72 升为 **85 / 88**，越过 75 分分享门槛；本地愿意分享 8/10，正式域名后 10/10。
+
+### 双语容错与搜索可见性
+
+- **双语错误与 404 边界**：`src/app/[locale]/error.tsx`、`not-found.tsx` 提供品牌化重试与返回入口；根级 `src/app/not-found.tsx` 通过 `src/proxy.ts` 注入的 `x-astra-pathname` 请求头识别 `/zh` 前缀，使未匹配路由同样返回中文 404，不落到 Next 默认英文错误页。
+- **429 限流友好提示**：`BirthChart.errorRateLimited` / `DailyDraw.errorRateLimited` 中英双语文案接入出生星盘、AI 占星师与爱情合盘三个主要表单，触发限流时显示等待约一分钟的明确提示而非通用错误。
+- **结构化数据**：`src/lib/structured-data.ts` 在首页输出 `WebApplication` + `FAQPage` JSON-LD（中英各四问，覆盖真实天文计算、未知出生时间处理、免注册与隐私边界），`serializeJsonLd()` 转义 `<` 防止脚本闭合注入；`NEXT_PUBLIC_SITE_URL` 决定绝对 URL。
 
 ### 版权、服务条款与品牌配置
 

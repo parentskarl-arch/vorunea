@@ -791,6 +791,7 @@ function friendlyError(
   if (code === "FUTURE_BIRTH_DATE") return t("errorFutureDate");
   if (code === "NONEXISTENT_LOCAL_TIME") return t("errorNonexistentTime");
   if (code === "AMBIGUOUS_LOCAL_TIME") return t("errorAmbiguousTime");
+  if (code === "RATE_LIMITED") return t("errorRateLimited");
   if (!message) return t("errorGeneric");
   if (message === "Unknown city") return t("noCityFound");
   if (message === "Validation failed") return t("errorValidation");

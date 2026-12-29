@@ -1,8 +1,10 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ZodiacStrip } from "@/components/astrology/ZodiacStrip";
 import { pageMetadata } from "@/lib/seo";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import { homeStructuredData, serializeJsonLd } from "@/lib/structured-data";
+import type { Locale } from "@/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -24,8 +26,15 @@ const FEATURES = [
 
 export default async function HomePage() {
   const t = await getTranslations("HomePage");
+  const locale = await getLocale();
+  const lang: Locale = locale === "zh" ? "zh" : "en";
 
   return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeStructuredData(lang)) }}
+      />
     <main>
       <section className="relative mx-auto flex max-w-6xl flex-col items-center gap-12 px-5 pb-20 pt-16 md:flex-row md:gap-16 md:pt-24">
         <div className="flex-1 text-center md:text-left">
@@ -124,5 +133,6 @@ export default async function HomePage() {
         </p>
       </section>
     </main>
+    </>
   );
 }

@@ -163,6 +163,7 @@
     "invalidCoordinates": "请输入有效纬度（-90 至 90）与经度（-180 至 180）。",
     "errorNonexistentTime": "该日期因夏令时跳时不存在这个当地时间，请更换时间。",
     "errorAmbiguousTime": "夏令时回拨使该当地时间出现两次，请选择对应的一次：",
+    "errorRateLimited": "当前请求较多，请稍等约一分钟后重试。",
     "dstFirst": "第一次出现（夏令时，{offset}）",
     "dstFirstShort": "第一次出现（夏令时）",
     "dstSecondShort": "第二次出现（标准时间）",
@@ -478,7 +479,8 @@
     "rewardToast": "✦ 获得 {amount} 星尘",
     "spentToast": "✦ 消耗 10 星尘",
     "dateLabel": "星象日期",
-    "viewHoroscope": "查看今日运势"
+    "viewHoroscope": "查看今日运势",
+    "errorRateLimited": "当前请求较多，请稍等约一分钟后重试。"
   },
   "Terms": {
     "eyebrow": "条款与版权",
@@ -519,5 +521,14 @@
         "body": "本条款随产品功能与合规要求更新，更新时修改页首版本日期。继续使用即视为接受当时生效的版本；若涉及个人信息处理方式的实质变更，将先在隐私与数据页同步说明。"
       }
     }
+  },
+  "System": {
+    "errorTitle": "页面暂时无法加载",
+    "errorBody": "当前未能完成加载，你保存在本机的出生资料与星尘记录不受影响。",
+    "retry": "重新尝试",
+    "goHome": "返回首页",
+    "notFoundTitle": "页面不存在",
+    "notFoundBody": "这个页面不存在或已移动。你可以从首页重新开始，或直接生成出生星盘。",
+    "loading": "正在读取星象…"
   }
 }
