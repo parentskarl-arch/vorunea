@@ -274,7 +274,7 @@ def main():
         blocked = cdp.call("Runtime.evaluate", {
             "expression": """(() => {
               const btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Draw again'));
-              return Boolean(btn && btn.disabled && document.body.innerText.includes('Not enough Starlight'));
+              return Boolean(btn && btn.disabled && document.body.innerText.includes('Out of stardust'));
             })()""",
             "returnByValue": True,
         })["result"]["value"]

@@ -68,24 +68,24 @@ export function buildPersonalReading(
 
   if (moonToday === natal.moonSign) {
     line = zh
-      ? `今天的月亮走进你的月亮星座（${signNames[natal.moonSign]}）——老朋友来了，情绪比平时更好读，适合听听自己心里那句没说出口的话。`
-      : `Today's Moon walks through your Moon sign (${signNames[natal.moonSign]}) — an old friend. Feelings read easier than usual; listen for the sentence you have not said out loud.`;
+      ? `今天的月亮走进你的月亮星座（${signNames[natal.moonSign]}）——老朋友登门。情绪比平时好读，适合听听心里那句一直没说出口的话。`
+      : `Today's Moon walks through your Moon sign (${signNames[natal.moonSign]}) — an old friend at the door. Feelings read easier than usual; listen for the sentence you haven't said out loud.`;
   } else if (moonToday === natal.sunSign) {
     line = zh
-      ? `今天的月亮和你的太阳同座（${signNames[natal.sunSign]}）——状态容易归位，趁这股劲儿做那件你一直想做的事。`
-      : `Today's Moon sits with your Sun (${signNames[natal.sunSign]}) — you tend to feel like yourself again. Use that momentum on the thing you keep postponing.`;
+      ? `今天的月亮和你的太阳同座（${signNames[natal.sunSign]}）——今天容易找回「这才是我」的状态。趁这股劲儿，把一直拖着的那件事办了。`
+      : `Today's Moon sits with your Sun (${signNames[natal.sunSign]}) — an "actually feels like me" kind of day. Ride that energy and clear the thing you keep postponing.`;
   } else if (elementOf(moonToday) === elementOf(natal.sunSign)) {
     line = zh
-      ? `今天的月亮在${signNames[moonToday]}，和你的太阳（${signNames[natal.sunSign]}）同属一个元素——节拍相近，顺着来比硬扛省力。`
-      : `Today's Moon is in ${signNames[moonToday]}, the same element as your Sun (${signNames[natal.sunSign]}) — the rhythm matches; go with it rather than against it.`;
+      ? `今天的月亮在${signNames[moonToday]}，和你的太阳（${signNames[natal.sunSign]}）同属一个元素——节拍对上了。顺着来，比硬扛省力得多。`
+      : `Today's Moon is in ${signNames[moonToday]}, the same element as your Sun (${signNames[natal.sunSign]}) — the rhythm matches. Going with it beats grinding against it.`;
   } else if (elementOf(moonToday) === elementOf(natal.moonSign)) {
     line = zh
-      ? `今天的月亮在${signNames[moonToday]}，和你的月亮（${signNames[natal.moonSign]}）同一个元素——感觉是熟的，这张卡说的可能正是你最近的心情。`
-      : `Today's Moon is in ${signNames[moonToday]}, the same element as your Moon (${signNames[natal.moonSign]}) — the feeling is familiar; this card may be describing your recent mood.`;
+      ? `今天的月亮在${signNames[moonToday]}，和你的月亮（${signNames[natal.moonSign]}）同一个元素——这种感觉很熟。这张卡说的，可能正是你最近的心情。`
+      : `Today's Moon is in ${signNames[moonToday]}, the same element as your Moon (${signNames[natal.moonSign]}) — a familiar feeling. This card may be describing your recent mood.`;
   } else {
     line = zh
-      ? `今天的月亮在${signNames[moonToday]}，和你的太阳（${signNames[natal.sunSign]}）、月亮（${signNames[natal.moonSign]}）都不同拍——陌生一点也没关系，恰好换个角度照自己。`
-      : `Today's Moon is in ${signNames[moonToday]} — out of phase with both your Sun (${signNames[natal.sunSign]}) and Moon (${signNames[natal.moonSign]}). A little unfamiliar is fine; it is exactly the angle you rarely check.`;
+      ? `今天的月亮在${signNames[moonToday]}，和你的太阳（${signNames[natal.sunSign]}）、月亮（${signNames[natal.moonSign]}）都不同拍——有点陌生也没关系，正好换个角度照照自己。`
+      : `Today's Moon is in ${signNames[moonToday]} — out of phase with both your Sun (${signNames[natal.sunSign]}) and Moon (${signNames[natal.moonSign]}). A little unfamiliar is fine; it's an angle you rarely check, and that's the point.`;
   }
 
   return { line, estimated: natal.timeUnknown };

@@ -118,8 +118,6 @@ export default async function HoroscopePage({
         </p>
       )}
 
-      <WeatherContextCard isToday={dateOrdinal(date) >= dateOrdinal(today)} />
-
       <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-[var(--accent)]">{t("skyTitle")}</h2>
@@ -243,6 +241,11 @@ export default async function HoroscopePage({
           );
         })}
       </div>
+
+      {/* Weather context is deliberately placed after the main horoscope
+          content: it is a nice-to-have and must never compete with (or block)
+          the primary reading if the upstream provider is slow or unavailable. */}
+      <WeatherContextCard isToday={dateOrdinal(date) >= dateOrdinal(today)} />
 
       <section className="mt-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
         <h2 className="text-sm font-semibold text-[var(--accent)]">{t("methodTitle")}</h2>

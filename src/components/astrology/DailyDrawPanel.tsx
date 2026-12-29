@@ -295,7 +295,7 @@ export function DailyDrawPanel() {
             {!personal && (
               <p className="mt-4 text-xs leading-6 text-[var(--muted)]">
                 {t("personalTeaser")}{" "}
-                <Link href="/birth-chart" className="text-[var(--accent)] underline-offset-2 hover:underline">
+                <Link href="/birth-chart" className="inline-flex min-h-[44px] items-center text-[var(--accent)] underline-offset-2 hover:underline">
                   {t("personalTeaserLink")}
                 </Link>
               </p>

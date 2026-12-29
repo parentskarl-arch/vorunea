@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-29T17:53:24.338Z",
-  "gitHead": "6613b18fa202b3255c1e5399330aaaa5aff0210c",
+  "generatedAt": "2026-12-29T18:05:44.467Z",
+  "gitHead": "a568ac4dd0a003efafca23b9f28c20a73683cddb",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 25,
-  "aggregateSha256": "ae69983460b0528732b049187fa17a6707c43eca03c3bcc463a5bad56bf12c44",
+  "aggregateSha256": "1c11402867e74cc31e70baf748d5d2752e26ebec3f29caf897380240319d79d0",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -78,8 +78,8 @@
     },
     {
       "path": "src/features/daily-draw/copy.ts",
-      "bytes": 14585,
-      "sha256": "5173463c86f5cbb51cb1809fc929c5bd02646d543a60249f714b7cf615667d98"
+      "bytes": 16544,
+      "sha256": "2e98ce5130c061464e8b2c637afd138d3e784969eb7bfb532c0731464b4388e7"
     },
     {
       "path": "src/features/daily-draw/ledger.ts",
@@ -113,13 +113,13 @@
     },
     {
       "path": "messages/en.json",
-      "bytes": 37376,
-      "sha256": "5119b94da171e1be33b0058f809fddbb2daab153b8fbc325873315244afd1f8e"
+      "bytes": 37585,
+      "sha256": "22e265486f43ae8bab48b0b0e6dce3d374580b7be6aea2c006b944655c19baad"
     },
     {
       "path": "messages/zh.json",
-      "bytes": 35284,
-      "sha256": "f68774a1eb6834af23da3af012a4294ad95c85baace998fc6ed48565b8155afb"
+      "bytes": 35394,
+      "sha256": "1c1781d7df77ab03af06ce2dc8bf5f3f891cb1a0a317a4d665849924c47a7bdd"
     },
     {
       "path": "src/lib/brand.ts",
