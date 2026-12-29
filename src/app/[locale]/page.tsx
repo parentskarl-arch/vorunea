@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ZodiacStrip } from "@/components/astrology/ZodiacStrip";
 import { pageMetadata } from "@/lib/seo";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -9,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return pageMetadata({
     locale,
     path: "",
-    title: "ASTRA — Your Cosmic Guide",
+    title: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
     description: t("description"),
   });
 }

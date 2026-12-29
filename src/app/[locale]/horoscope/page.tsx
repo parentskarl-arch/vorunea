@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import {
@@ -40,6 +41,7 @@ export default async function HoroscopePage({
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ date?: string }>;
 }) {
+  await connection();
   const { locale } = await params;
   const lang: Locale = locale === "zh" ? "zh" : "en";
   const { date: requestedDate } = await searchParams;

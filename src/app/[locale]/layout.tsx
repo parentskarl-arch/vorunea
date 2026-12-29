@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { InstallPrompt } from "@/components/layout/InstallPrompt";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -42,7 +43,7 @@ export async function generateMetadata({
   return {
     metadataBase: new URL(siteUrl),
     manifest: "/manifest.webmanifest",
-    applicationName: "ASTRA",
+    applicationName: BRAND_NAME,
     icons: {
       icon: [
         { url: "/brand/favicon.svg", type: "image/svg+xml" },
@@ -54,26 +55,26 @@ export async function generateMetadata({
     appleWebApp: {
       capable: true,
       statusBarStyle: "black-translucent",
-      title: "ASTRA",
+      title: BRAND_NAME,
     },
     title: {
-      default: "ASTRA — Your Cosmic Guide",
+      default: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
       template: "%s",
     },
     description:
       "AI-powered astrology for self-discovery. Explore your birth chart, daily horoscope and relationships in English and 中文.",
     openGraph: {
       type: "website",
-      siteName: "ASTRA",
-      title: "ASTRA — Your Cosmic Guide",
+      siteName: BRAND_NAME,
+      title: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
       description: "Real astronomical birth charts, bilingual AI readings and privacy-safe share cards.",
       locale: lang === "zh" ? "zh_CN" : "en_US",
       alternateLocale: [lang === "zh" ? "en_US" : "zh_CN"],
-      images: [{ url: "/brand/logo.svg", width: 512, height: 512, alt: "ASTRA" }],
+      images: [{ url: "/brand/logo.svg", width: 512, height: 512, alt: BRAND_NAME }],
     },
     twitter: {
       card: "summary",
-      title: "ASTRA — Your Cosmic Guide",
+      title: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
       description: "Real astronomical birth charts and bilingual AI readings.",
     },
     robots: { index: true, follow: true },

@@ -76,7 +76,8 @@ astra/
 │   │   ├── profile-store.ts      # 浏览器本地档案/同意/导出/清除
 │   │   ├── analytics.ts          # 匿名转化事件与 UTM 来源归一
 │   │   ├── rate-limit.ts         # 内存令牌桶限流
-│   │   ├── seo.ts                # canonical / hreflang 元数据构造
+│   │   ├── brand.ts              # 品牌名单一真源（BRAND_NAME）
+│   ├── seo.ts                # canonical / hreflang 元数据构造
 │   │   ├── utils.ts
 │   │   └── supabase/             # 预留目录（当前 lean 模式未连接）
 │   ├── types/index.ts            # BirthProfile / NatalChartCore / AiReading
@@ -95,11 +96,18 @@ astra/
 │   ├── verify-weather.mjs          # 天气情境层独立性与双语验收（10 项）
 │   ├── simulate-ten-users.mjs      # 十国十星座全流程模拟（326 项）
 │   ├── simulate-social-creators.mjs # 十位达人分享意愿模拟（220 项）
+│   ├── verify-legal.mjs            # 版权条款、许可清单、品牌真源与存证验收（12 项）
+│   ├── check-mobile-375.py         # 375px 移动端与每日星签交互专项（25 项）
+│   ├── rename-brand.mjs            # 以 src/lib/brand.ts 为真源一键改名
+│   ├── build-evidence-manifest.mjs # 生成原创内容 SHA-256 存证清单
 │   ├── render-*-report.mjs         # 模拟报告 HTML 渲染
 │   └── build-cities.py           # GeoNames 离线城市库构建脚本
+├── evidence/
+│   └── content-hashes.json         # 22 项原创内容资产 SHA-256 与整体指纹
 ├── .env.example                  # 可入库，仅空值
 ├── .gitignore                    # 忽略 .env* 但放行 .env.example
 ├── AGENTS.md
+├── THIRD_PARTY_NOTICES.md         # 461 个依赖包与 GeoNames 数据许可清单
 ├── next.config.ts                # next-intl 插件
 ├── package.json
 └── tsconfig.json
@@ -202,10 +210,11 @@ node scripts/verify-interaction-flow.mjs  # 3 项
 node scripts/verify-weather.mjs      # 10 项
 node scripts/verify-daily-draw.mjs   # 21 项
 node scripts/verify-content-depth.mjs # 14 项
-python3 scripts/check-mobile-375.py  # 23 项
+node scripts/verify-legal.mjs         # 12 项
+python3 scripts/check-mobile-375.py  # 25 项
 ```
 
-合计 **159 项**端到端与确定性验收（11 个 `verify-*.mjs`）+ **23 项**375px 移动与每日星签交互专项；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟，总计 **728/728**；中英消息键 401/401 一致。
+合计 **171 项**端到端与确定性验收（12 个 `verify-*.mjs`）+ **25 项**375px 移动与每日星签交互专项；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟，总计 **742/742**；中英消息键 422/422 一致。
 
 ### 内容厚度升级（商业化前置门槛）
 
@@ -215,6 +224,13 @@ python3 scripts/check-mobile-375.py  # 23 项
 - `src/features/ai-reading/llm.ts`：`safeProse()` 增强为拒绝虚构度数、确定性承诺、事实表中不存在的星座名，以及未知出生时间下的宫位/轴点断言；LLM 层默认关闭，仅在配置 `ASTRA_AI_API_KEY` 时启用并强制事实回退。
 - 中英厚度对等按**信息句数**而非原始字符数判定（汉字信息密度约为英文字符的 2.5 倍）；`verify-content-depth.mjs` 同时断言中英结构信号一致、标点规范、未知时间零虚构、跨用户整句复用受控与 `safeProse` 事实回退。
 - 达人模拟中 C09「星盘图解课」专业厚度分由本地 69 / 部署 72 升为 **85 / 88**，越过 75 分分享门槛；本地愿意分享 8/10，正式域名后 10/10。
+
+### 版权、服务条款与品牌配置
+
+- **服务条款与版权页**：`/[locale]/terms` 中英双语八节，覆盖服务性质（娱乐与自我探索、非科学预测）、平台知识产权归属、用户输入与分享卡授权、AI 生成内容边界、第三方数据与许可署名、商标性使用、禁止行为与条款更新；已接入页脚、sitemap 与 canonical / hreflang。
+- **第三方许可清单**：`THIRD_PARTY_NOTICES.md` 逐项核对 `package-lock.json` 的 461 个包，列明核心运行时依赖、GeoNames `cities15000`（CC BY 4.0）署名义务、MIT / ISC / BSD / Apache-2.0 / CC0-1.0 的保留声明义务，以及 `sharp` 传递依赖 LGPL-3.0、`lightningcss` MPL-2.0 的合规边界。
+- **品牌单一真源**：`src/lib/brand.ts` 的 `BRAND_NAME` 为对外品牌名唯一配置入口；`node scripts/rename-brand.mjs <NewName> [--dry-run]` 同步替换源码、双语消息、PWA manifest、脚本与文档中的独立品牌词，不触碰 `ASTRA_AI_API_KEY` / `ASTRA_BASE_URL` 等环境变量键。布局元数据、首页标题与页脚直接引用该常量。
+- **原创内容存证清单**：`node scripts/build-evidence-manifest.mjs` 生成 `evidence/content-hashes.json`，记录 22 项原创文案、规则、SVG 模板与许可声明的 SHA-256 及整体指纹 `aggregateSha256`，供提交可信时间戳或作品登记时作为时间证据；不宣称 AI 生成文字的独家版权。
 
 ## Day 1 验收清单
 

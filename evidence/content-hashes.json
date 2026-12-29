@@ -1,0 +1,120 @@
+{
+  "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
+  "generatedAt": "2026-12-29T07:42:32.305Z",
+  "gitHead": "08016e62ed1d9e595a07ff0454a6919cca5d71e0",
+  "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
+  "assetCount": 22,
+  "aggregateSha256": "85a401a91c1dbe541b7735e62c4743329b6270d94512ced8350fb2e4ee48817c",
+  "items": [
+    {
+      "path": "src/features/zodiac/data.ts",
+      "bytes": 36084,
+      "sha256": "3622d83ef55287b4a3e117cf82b411d3a8386fac98c3a3c13a53dd369ccca578"
+    },
+    {
+      "path": "src/features/horoscope/copy.ts",
+      "bytes": 9328,
+      "sha256": "335f746b9ccfb8a58df69bfed55c3480e7b665812230afa3bde2801666fb399c"
+    },
+    {
+      "path": "src/features/ai-reading/knowledge.ts",
+      "bytes": 17577,
+      "sha256": "413c7d6bd1e1a1e8624698021b4bfa72d1b7bc712639ce81b1ba1105fb54b50f"
+    },
+    {
+      "path": "src/features/ai-reading/labels.ts",
+      "bytes": 1266,
+      "sha256": "d8b9838518c33642c1123134f75d7a7575c6801ae33f52f995e333b19b0d29d6"
+    },
+    {
+      "path": "src/features/ai-reading/interpreter.ts",
+      "bytes": 17700,
+      "sha256": "2bf21e50e73e06c6c06f7ddc07c6c219a90745b654278735f9d0eea47c9afcbd"
+    },
+    {
+      "path": "src/features/ai-reading/questions.ts",
+      "bytes": 18549,
+      "sha256": "ce7228bc39a6417b73f04bbe6289d6e8ba6fb94004c4ada43335dc6150ea37bf"
+    },
+    {
+      "path": "src/features/ai-reading/free-question.ts",
+      "bytes": 18730,
+      "sha256": "ac285bbe798e70e0c43e8e4535ac3060a29d1bb1dfe74d388fed0fd7c83300a5"
+    },
+    {
+      "path": "src/features/ai-reading/aspect-prose.ts",
+      "bytes": 8567,
+      "sha256": "93d71c68c971a28568f8dc1b9760e7644c96f25cf175633a89e349fabe031949"
+    },
+    {
+      "path": "src/features/ai-reading/synthesis.ts",
+      "bytes": 13467,
+      "sha256": "cbe7479afc5f3d632b04a2e7a4fb370338c7b24c1e50d5fedc7439530db4aaa7"
+    },
+    {
+      "path": "src/features/ai-reading/llm.ts",
+      "bytes": 8224,
+      "sha256": "8cf820156d889650b6d143698ec81844b2e5414da01e037e5d2ad7c1f8938320"
+    },
+    {
+      "path": "src/features/daily-draw/fortune.ts",
+      "bytes": 4610,
+      "sha256": "332ab1b771878912c1b3b991daf14957a1b5b2a9fc9199bb0d2e0822d20eb2ae"
+    },
+    {
+      "path": "src/features/daily-draw/copy.ts",
+      "bytes": 7931,
+      "sha256": "f84fc6e2aa6dd4de98cfe3bf8ca6d9379cc6260055d2b91910cd159328024a0b"
+    },
+    {
+      "path": "src/features/daily-draw/ledger.ts",
+      "bytes": 12229,
+      "sha256": "29067d1caac6c64bb9acf55d0b26ef5e2d58fde76a238091725fa0086f6b13dd"
+    },
+    {
+      "path": "src/features/birth-chart/share-card.ts",
+      "bytes": 18358,
+      "sha256": "d9e72ab3f1967b741e7a6c6f64287165ccf396a769429383cef9e6dfeb279378"
+    },
+    {
+      "path": "src/features/compatibility/share-card.ts",
+      "bytes": 6222,
+      "sha256": "e3ba7a52e6d29fdb19b4a5ea267bc5399a9e1f58cf39c22f7fa2d76c20086e98"
+    },
+    {
+      "path": "src/components/astrology/ChartWheel.tsx",
+      "bytes": 9641,
+      "sha256": "c07a3d699562c5fab32d3fba76df03a04c18cc8ebd270459d13b086dbe4f4906"
+    },
+    {
+      "path": "public/brand/logo.svg",
+      "bytes": 402,
+      "sha256": "a8dd3427f871b0ae643b6ab53cd6657cdd3de22c20184f67b88d481b58b46abc"
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "bytes": 1298,
+      "sha256": "77cbe2250809ead41751de916ce3eaebe5e4de495bcf0d887f84540574e2fe34"
+    },
+    {
+      "path": "messages/en.json",
+      "bytes": 29888,
+      "sha256": "393be4d9fb37705d9291123b4843a99d117867215eaea990bb13d1038ac2d5cd"
+    },
+    {
+      "path": "messages/zh.json",
+      "bytes": 28173,
+      "sha256": "b61bd70aaae01d57b7453b3f76117070af617f38f407b318c4c25b3a2f7294a1"
+    },
+    {
+      "path": "src/lib/brand.ts",
+      "bytes": 543,
+      "sha256": "4f411c1955bf994ff7c0207e5bcb5938dd2f4321836910daf003c0ad63b87a34"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 4847,
+      "sha256": "85952b6bc1a8f94fcfa146acd143cd3531fb0fabe23476bf626d7a95f973537b"
+    }
+  ]
+}

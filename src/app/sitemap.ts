@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/zodiac",
     "/start",
     "/privacy",
+    "/terms",
     ...ZODIAC_ORDER.map((sign) => `/zodiac/${sign}`),
   ];
   const now = new Date();

@@ -32,6 +32,8 @@ PAGES = [
     ("en-compatibility", "/en/compatibility"),
     ("zh-compatibility", "/zh/compatibility"),
     ("en-privacy", "/en/privacy"),
+    ("en-terms", "/en/terms"),
+    ("zh-terms", "/zh/terms"),
     ("en-start", "/en/start"),
     ("en-zodiac-aries", "/en/zodiac/aries"),
 ]
