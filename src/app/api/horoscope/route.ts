@@ -9,10 +9,13 @@ import {
   isValidDateStr,
   utcToday,
 } from "@/features/horoscope/calculator";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const MAX_LOOKBACK_DAYS = 30;
 
 export async function GET(request: Request) {
+  const limit = checkRateLimit(request, "/api/horoscope");
+  if (limit.blocked) return limit.blocked;
   const { searchParams } = new URL(request.url);
   const dateParam = searchParams.get("date");
   const today = utcToday();
@@ -41,5 +44,5 @@ export async function GET(request: Request) {
   const sky = computeDailySky(date);
   const forecasts = ZODIAC_ORDER.map((sign) => computeSignForecast(sky, sign));
 
-  return NextResponse.json({ sky, forecasts });
+  return NextResponse.json({ sky, forecasts }, { headers: limit.headers });
 }

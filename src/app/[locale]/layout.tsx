@@ -18,14 +18,43 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "ASTRA — Your Cosmic Guide",
-  description:
-    "AI-powered astrology for self-discovery. Explore your birth chart, daily horoscope and relationships in English and 中文.",
-};
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const lang = locale === "zh" ? "zh" : "en";
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: "ASTRA — Your Cosmic Guide",
+      template: "%s",
+    },
+    description:
+      "AI-powered astrology for self-discovery. Explore your birth chart, daily horoscope and relationships in English and 中文.",
+    openGraph: {
+      type: "website",
+      siteName: "ASTRA",
+      title: "ASTRA — Your Cosmic Guide",
+      description: "Real astronomical birth charts, bilingual AI readings and privacy-safe share cards.",
+      locale: lang === "zh" ? "zh_CN" : "en_US",
+      alternateLocale: [lang === "zh" ? "en_US" : "zh_CN"],
+      images: [{ url: "/brand/logo.svg", width: 512, height: 512, alt: "ASTRA" }],
+    },
+    twitter: {
+      card: "summary",
+      title: "ASTRA — Your Cosmic Guide",
+      description: "Real astronomical birth charts and bilingual AI readings.",
+    },
+    robots: { index: true, follow: true },
+  };
 }
 
 export default async function LocaleLayout({

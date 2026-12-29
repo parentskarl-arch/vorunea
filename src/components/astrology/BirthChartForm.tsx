@@ -16,6 +16,8 @@ import type { ChartInterpretation } from "@/features/birth-chart/interpretation"
 import type { Locale, ZodiacSignId } from "@/types";
 import { ChartWheel } from "./ChartWheel";
 import { ShareChartButtons } from "./ShareChartButtons";
+import { SaveProfileButton } from "./SaveProfileButton";
+import { trackEvent } from "@/lib/analytics";
 
 interface BirthChartResult {
   chart: ComputedChart;
@@ -151,6 +153,7 @@ export function BirthChartForm() {
       setDstOptions(null);
       setPendingPayload(null);
       setResult(data as BirthChartResult);
+      trackEvent("chart_generated");
     } catch (err) {
       console.error("[birth-chart] request failed", err);
       setError(err instanceof TypeError ? t("errorNetwork") : (err as Error).message);
@@ -270,6 +273,17 @@ export function BirthChartForm() {
             </button>
           </div>
         </div>
+
+        <SaveProfileButton
+          profile={{
+            label: `${chart.birthDate} · ${chart.placeLabel}`,
+            birthDate: chart.birthDate,
+            birthTime: chart.birthTime,
+            placeLabel: chart.placeLabel,
+            lat: chart.lat,
+            lon: chart.lon,
+          }}
+        />
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,460px)_1fr] lg:items-start">
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4">

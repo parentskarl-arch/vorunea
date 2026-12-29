@@ -12,6 +12,7 @@ import {
   triggerPngDownload,
 } from "@/features/birth-chart/share-image";
 import type { Locale } from "@/types";
+import { trackEvent } from "@/lib/analytics";
 
 /** Privacy-safe download/share for compatibility results: no birth dates, times or places. */
 export function ShareCompatibilityButtons({
@@ -56,6 +57,7 @@ export function ShareCompatibilityButtons({
         if (old) URL.revokeObjectURL(old);
         return URL.createObjectURL(blob);
       });
+      trackEvent("share_created");
       setNotice(t("done"));
     } catch {
       setError(t("error"));

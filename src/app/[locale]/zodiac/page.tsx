@@ -3,6 +3,13 @@ import { Link } from "@/i18n/navigation";
 import { ZODIAC_ORDER, ZODIAC_ELEMENTS, ZODIAC_MODALITIES } from "@/features/birth-chart/calculator";
 import { ZODIAC_PROFILES } from "@/features/zodiac/data";
 import type { Locale } from "@/types";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations("ZodiacPage");
+  return pageMetadata({ locale, path: "/zodiac", title: t("title"), description: t("subtitle") });
+}
 
 export default async function ZodiacPage({
   params,

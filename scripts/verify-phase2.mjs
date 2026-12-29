@@ -22,7 +22,7 @@ async function checkAsync(name, fn) {
 async function post(path, body) {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-forwarded-for": "198.51.100.25" },
     body: JSON.stringify(body),
   });
   return { status: res.status, data: await res.json() };

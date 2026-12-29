@@ -5,11 +5,29 @@ import { ZODIAC_ELEMENTS, ZODIAC_MODALITIES, ZODIAC_ORDER } from "@/features/bir
 import { ZODIAC_PROFILES } from "@/features/zodiac/data";
 import { routing } from "@/i18n/routing";
 import type { Locale, ZodiacSignId } from "@/types";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
     ZODIAC_ORDER.map((sign) => ({ locale, sign }))
   );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; sign: string }>;
+}) {
+  const { locale, sign } = await params;
+  if (!(sign in ZODIAC_PROFILES)) return {};
+  const names = await getTranslations("Zodiac.names");
+  const name = names(sign as ZodiacSignId);
+  return pageMetadata({
+    locale,
+    path: `/zodiac/${sign}`,
+    title: `${name} · ASTRA`,
+    description: ZODIAC_PROFILES[sign as ZodiacSignId].overview[locale === "zh" ? "zh" : "en"],
+  });
 }
 
 export default async function ZodiacSignPage({

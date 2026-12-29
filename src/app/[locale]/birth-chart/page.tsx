@@ -1,5 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { BirthChartForm } from "@/components/astrology/BirthChartForm";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations("BirthChart");
+  return pageMetadata({ locale, path: "/birth-chart", title: t("title"), description: t("subtitle") });
+}
 
 export default async function BirthChartPage() {
   const t = await getTranslations("BirthChart");

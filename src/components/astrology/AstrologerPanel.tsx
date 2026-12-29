@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { DeepReading } from "@/features/ai-reading/interpreter";
 import { TOPIC_IDS, TOPIC_LABELS, type TopicId } from "@/features/ai-reading/questions";
 import type { Locale } from "@/types";
+import { trackEvent } from "@/lib/analytics";
 import {
   BirthProfileFields,
   buildBirthPayload,
@@ -68,6 +69,7 @@ export function AstrologerPanel() {
       }
       setDstOptions(null);
       if (data.kind === "reading") {
+        trackEvent("reading_generated");
         setReading(data.reading as DeepReading);
         setFacts(Array.isArray(data.facts) ? data.facts : []);
         setAnswers([]);

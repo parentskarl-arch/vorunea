@@ -12,7 +12,7 @@ const BASE = process.env.ASTRA_BASE_URL ?? "http://127.0.0.1:3000";
 async function post(body) {
   const res = await fetch(`${BASE}/api/birth-chart`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-forwarded-for": "198.51.100.22" },
     body: JSON.stringify(body),
   });
   const text = await res.text();

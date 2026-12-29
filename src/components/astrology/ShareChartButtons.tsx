@@ -12,6 +12,7 @@ import {
   triggerPngDownload,
 } from "@/features/birth-chart/share-image";
 import type { Locale } from "@/types";
+import { trackEvent } from "@/lib/analytics";
 
 export function ShareChartButtons({
   chart,
@@ -71,6 +72,7 @@ export function ShareChartButtons({
       const blob = await ensurePng();
       triggerPngDownload(blob, fileName);
       openPreview(blob);
+      trackEvent("share_created");
       setNotice(t("done"));
     } catch {
       setError(t("error"));

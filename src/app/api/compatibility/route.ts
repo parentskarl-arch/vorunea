@@ -3,8 +3,11 @@ import { computeBirthChart, NonexistentLocalTimeError } from "@/features/birth-c
 import { validateBirthInput } from "@/features/birth-chart/validation";
 import { computeSynastry } from "@/features/compatibility/calculator";
 import { interpretCompatibility } from "@/features/compatibility/interpretation";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const limit = checkRateLimit(request, "/api/compatibility");
+  if (limit.blocked) return limit.blocked;
   let body: unknown;
   try {
     body = await request.json();
@@ -34,7 +37,7 @@ export async function POST(request: Request) {
         metrics,
         reading,
       },
-      { headers: { "Cache-Control": "no-store" } }
+      { headers: { ...limit.headers, "Cache-Control": "no-store" } }
     );
   } catch (error) {
     if (error instanceof NonexistentLocalTimeError) {

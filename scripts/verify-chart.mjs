@@ -13,7 +13,7 @@ const SIGNS = [
 async function post(body) {
   const res = await fetch(`${BASE}/api/birth-chart`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-forwarded-for": "198.51.100.21" },
     body: JSON.stringify(body),
   });
   return { status: res.status, data: await res.json() };

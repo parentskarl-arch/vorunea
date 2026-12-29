@@ -1,5 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { AstrologerPanel } from "@/components/astrology/AstrologerPanel";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations("AstrologerPage");
+  return pageMetadata({ locale, path: "/ai-astrologer", title: t("title"), description: t("subtitle") });
+}
 
 export default async function AstrologerPage() {
   const t = await getTranslations("AstrologerPage");

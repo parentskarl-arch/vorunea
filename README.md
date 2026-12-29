@@ -1,6 +1,6 @@
 # ASTRA — Your Cosmic Guide
 
-面向全球市场的中英双语 AI 占星 Web App（Phase 1：出生星盘、十二星座内容系统与每日运势；Phase 2：AI 占星师与爱情合盘已上线）。
+面向全球市场的中英双语 AI 占星 Web App（Phase 1：出生星盘、十二星座、每日运势、隐私与数据安全、SEO 与内测准备；Phase 2：AI 占星师与爱情合盘已上线）。
 
 - 路由：`/en`、`/zh`（`localePrefix: always`）
 - 技术栈：Next.js 16 + React 19 + TypeScript + Tailwind CSS 4 + next-intl 4 + zod + astronomy-engine + tz-lookup
@@ -48,11 +48,15 @@ astra/
 │   │       ├── birth-chart/      # 出生星盘（Day 4-7）
 │   │       ├── ai-astrologer/    # AI 占星师深度解读与主题问答（Phase 2）
 │   │       ├── compatibility/    # 爱情合盘（Phase 2）
-│   │       └── zodiac/           # 十二星座列表与 [sign] 详情页
+│   │       ├── zodiac/           # 十二星座列表与 [sign] 详情页
+│   │       ├── privacy/          # 隐私政策与本机数据管理（Day 8）
+│   │       └── start/            # YouTube 引流落地页（Day 10）
+│   │   ├── robots.ts             # 搜索引擎抓取规则
+│   │   └── sitemap.ts            # 双语站点地图（含 hreflang）
 │   ├── components/
 │   │   ├── layout/               # SiteHeader / SiteFooter / LocaleSwitcher / PlaceholderPage
 │   │   ├── ui/                   # 通用基础组件
-│   │   └── astrology/            # ChartWheel / ZodiacStrip / BirthChartForm / Share*Buttons / BirthProfileFields
+│   │   └── astrology/            # ChartWheel / ZodiacStrip / BirthChartForm / Share*Buttons / BirthProfileFields / SaveProfileButton / PrivacyControls / StartSourceTracker
 │   ├── features/
 │   │   ├── horoscope/            # 每日天象计算、固定规则与双语文案
 │   │   ├── zodiac/               # 十二星座双语内容资料
@@ -69,16 +73,23 @@ astra/
 │   │   └── navigation.ts         # 带 locale 的 Link/router
 │   ├── lib/
 │   │   ├── env.ts                # 环境变量 zod 校验
+│   │   ├── profile-store.ts      # 浏览器本地档案/同意/导出/清除
+│   │   ├── analytics.ts          # 匿名转化事件与 UTM 来源归一
+│   │   ├── rate-limit.ts         # 内存令牌桶限流
+│   │   ├── seo.ts                # canonical / hreflang 元数据构造
 │   │   ├── utils.ts
-│   │   └── supabase/             # Supabase 客户端（Day 8）
+│   │   └── supabase/             # 预留目录（当前 lean 模式未连接）
 │   ├── types/index.ts            # BirthProfile / NatalChartCore / AiReading
 │   └── proxy.ts                  # next-intl 语言路由（Next.js 16 的 middleware 新约定）
+├── supabase/
+│   └── schema.sql                # 可选商业化建表与 RLS 策略（当前未启用）
 ├── scripts/
 │   ├── verify-chart.mjs          # 星盘与城市搜索确定性验收脚本（21 项）
 │   ├── verify-share-card.mjs     # 分享卡 SVG 确定性验收脚本（9 项）
 │   ├── verify-acceptance.mjs     # 五项目标端到端验收脚本（7 项）
 │   ├── verify-day3.mjs           # 十二星座与每日运势验收脚本（19 项）
 │   ├── verify-phase2.mjs         # AI 占星师与爱情合盘验收脚本（21 项）
+│   ├── verify-day8-10.mjs        # 隐私、限流、SEO、引流与事件统计验收脚本（25 项）
 │   └── build-cities.py           # GeoNames 离线城市库构建脚本
 ├── .env.example                  # 可入库，仅空值
 ├── .gitignore                    # 忽略 .env* 但放行 .env.example
@@ -124,6 +135,36 @@ astra/
 - 隐私安全的合盘分享卡：`compatibility/share-card.ts` 生成 1080×1920 自包含 SVG（共振指数、四维条、交叉相位与估算标记），不含双方出生年月日、时间、地点、坐标或姓名；下载文件名固定 `ASTRA-爱情合盘.png` / `ASTRA-compatibility.png`。
 - `node scripts/verify-phase2.mjs` 提供 **21 项**端到端验收（双语键集、页面渲染、深度解读结构与天文独立核对、未知时间安全、确定性、主题问答、拒答边界、DST 二选一与跳时、输入校验、共振几何与边界、独立 A/B 报错、分享卡隐私结构）。
 
+## 隐私、安全、SEO 与内测准备（Day 8–10）
+
+- **免注册与本地档案**：出生资料默认不保存；星盘/占星师/合盘结果页提供显式勾选的「保存到本机」按钮（`SaveProfileButton`），勾选后才写入浏览器 `localStorage`，最多 10 条并自动去重。`src/lib/profile-store.ts` 提供同意标记、读取、单条删除、JSON 导出与一键清除。任何保存动作都不向服务器上传出生档案。
+- **隐私政策与删除入口**：`/[locale]/privacy` 用中英双语说明收集范围、服务端单次计算、可选 AI 处理边界、分享卡脱敏、匿名统计与用户权利；页面内置 `PrivacyControls`，可查看本机档案/事件计数、逐条删除、导出 JSON、二次确认后清空全部 ASTRA 本机键。
+- **API 限流与安全头**：`src/lib/rate-limit.ts` 以每 IP + 路由的内存令牌桶保护全部 6 个 API（星盘 60 次/分、AI 占星师 40 次/分、合盘 20 次/分、城市与运势 120 次/分、事件 60 次/分），超限返回 `429` + `Retry-After` + `X-RateLimit-*`；`next.config.ts` 统一注入 CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`。
+- **SEO 与 YouTube 引流**：`sitemap.ts` 生成 2 种语言 × 20 条路径（含 24 个星座详情页）及 hreflang；`robots.txt` 放行页面、屏蔽 `/api/`；每个页面生成 locale 准确的 canonical 与 hreflang；`/[locale]/start` 为视频引流落地页，读取 `utm_source` 归一为 youtube/shorts/organic/direct/referral，三步引导用户进入出生星盘。
+- **匿名转化统计**：`src/lib/analytics.ts` 只记录事件名与粗略来源，不含出生资料、Cookie 或跨站追踪；浏览器本地计数 + `/api/events` 服务端内存聚合（重启清零），`GET /api/events` 返回当日总量、按事件与按来源分布。
+- **后续商业化预留**：`supabase/schema.sql` 已按 RLS 设计 `birth_profiles`、`natal_charts`、`ai_readings`、`purchases`、`subscriptions`、`content_events` 六张表，当前 lean 模式**未执行、未连接**。
+
+### 内测部署步骤（Vercel）
+
+1. 在 Vercel 导入本仓库，Framework Preset 选择 Next.js，Node 版本 22。
+2. 设置 `NEXT_PUBLIC_SITE_URL=https://你的域名`（用于 canonical、Open Graph、robots.txt 与 sitemap.xml）；如需启用 AI 文字润色，再设置服务端 `ASTRA_AI_API_KEY`，绝不添加 `NEXT_PUBLIC_` 前缀。
+3. 部署后访问 `https://你的域名/en`、`/zh`、`/robots.txt`、`/sitemap.xml` 核验。
+4. YouTube 视频描述使用 `https://你的域名/en/start?utm_source=youtube` 或 `...&utm_source=shorts`，在 `/api/events` 查看匿名转化计数。
+5. 如需跨设备同步或支付，再创建 Supabase 项目并执行 `supabase/schema.sql`，接入 Stripe；在此之前保持免注册模式。
+
+### 全量验收
+
+```bash
+node scripts/verify-chart.mjs        # 21 项
+node scripts/verify-share-card.mjs   # 9 项
+node scripts/verify-acceptance.mjs   # 7 项
+node scripts/verify-day3.mjs         # 19 项
+node scripts/verify-phase2.mjs       # 21 项
+node scripts/verify-day8-10.mjs      # 25 项
+```
+
+合计 **102 项**端到端与确定性验收；中英消息键 328/328 一致。
+
 ## Day 1 验收清单
 
 - [x] Node.js、npm、Git 正常运行
@@ -139,4 +180,5 @@ astra/
 
 - `OPENAI_API_KEY`、`SUPABASE_SERVICE_ROLE_KEY` 只能放在服务端，绝不添加 `NEXT_PUBLIC_` 前缀。
 - `.env.local` 已被 `.gitignore` 忽略，禁止提交。
-- 用户出生资料属于个人信息，接入存储前需提供隐私政策与删除入口。
+- 用户出生资料属于个人信息；`/[locale]/privacy` 已提供隐私政策、导出与一键删除入口，当前默认仅存本机、不上传。
+- API 限流为单机内存实现，若部署到多实例/Serverless 环境，建议替换为边缘或 Redis 分布式限流。

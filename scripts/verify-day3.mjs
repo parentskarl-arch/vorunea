@@ -18,13 +18,15 @@ function check(name, fn) {
   console.log(`✓ ${name}`);
 }
 
+const TEST_HEADERS = { "x-forwarded-for": "198.51.100.24" };
+
 async function get(path) {
-  const res = await fetch(`${BASE}${path}`);
+  const res = await fetch(`${BASE}${path}`, { headers: TEST_HEADERS });
   return { status: res.status, text: await res.text() };
 }
 
 async function getJson(path) {
-  const res = await fetch(`${BASE}${path}`);
+  const res = await fetch(`${BASE}${path}`, { headers: TEST_HEADERS });
   return { status: res.status, data: await res.json() };
 }
 

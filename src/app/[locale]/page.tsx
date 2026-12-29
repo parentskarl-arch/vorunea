@@ -1,6 +1,18 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ZodiacStrip } from "@/components/astrology/ZodiacStrip";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations("HomePage");
+  return pageMetadata({
+    locale,
+    path: "",
+    title: "ASTRA — Your Cosmic Guide",
+    description: t("description"),
+  });
+}
 
 const FEATURES = [
   { key: "daily", glyph: "✦", href: "/horoscope" },

@@ -2,8 +2,11 @@ import { NextResponse } from "next/server";
 import { computeBirthChart, NonexistentLocalTimeError } from "@/features/birth-chart/calculator";
 import { interpretChart } from "@/features/birth-chart/interpretation";
 import { validateBirthInput } from "@/features/birth-chart/validation";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const limit = checkRateLimit(request, "/api/birth-chart");
+  if (limit.blocked) return limit.blocked;
   let body: unknown;
   try {
     body = await request.json();
@@ -21,7 +24,7 @@ export async function POST(request: Request) {
     const reading = interpretChart(chart, validated.locale);
     return NextResponse.json(
       { chart, reading },
-      { headers: { "Cache-Control": "no-store" } }
+      { headers: { ...limit.headers, "Cache-Control": "no-store" } }
     );
   } catch (error) {
     if (error instanceof NonexistentLocalTimeError) {

@@ -4,10 +4,13 @@ import { validateBirthInput } from "@/features/birth-chart/validation";
 import { chartFacts, interpretDeepChart } from "@/features/ai-reading/interpreter";
 import { generateAiReading, polishAnswerWithLlm } from "@/features/ai-reading/llm";
 import { interpretTopic, TOPIC_IDS, type TopicId } from "@/features/ai-reading/questions";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const MAX_QUESTION_LENGTH = 500;
 
 export async function POST(request: Request) {
+  const limit = checkRateLimit(request, "/api/ai-astrologer");
+  if (limit.blocked) return limit.blocked;
   let body: unknown;
   try {
     body = await request.json();
@@ -49,7 +52,7 @@ export async function POST(request: Request) {
           facts,
           headline: `${chart.sunSign} · ${chart.moonSign}`,
         },
-        { headers: { "Cache-Control": "no-store" } }
+        { headers: { ...limit.headers, "Cache-Control": "no-store" } }
       );
     }
 
@@ -57,7 +60,7 @@ export async function POST(request: Request) {
     const reading = await generateAiReading(chart, ruleReading, facts);
     return NextResponse.json(
       { kind: "reading", reading, facts },
-      { headers: { "Cache-Control": "no-store" } }
+      { headers: { ...limit.headers, "Cache-Control": "no-store" } }
     );
   } catch (error) {
     console.error("[ai-astrologer] failed", error);

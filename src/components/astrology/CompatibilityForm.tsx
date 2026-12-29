@@ -7,6 +7,7 @@ import type { CompatibilityMetrics, SynastryAspect } from "@/features/compatibil
 import type { CompatibilityReading } from "@/features/compatibility/interpretation";
 import type { ComputedChart } from "@/features/birth-chart/calculator";
 import type { Locale } from "@/types";
+import { trackEvent } from "@/lib/analytics";
 import {
   BirthProfileFields,
   buildBirthPayload,
@@ -67,6 +68,7 @@ export function CompatibilityForm() {
       setDstA(null);
       setDstB(null);
       setResult(data as CompatibilityResponse);
+      trackEvent("compatibility_generated");
     } catch (err) {
       setError(err instanceof TypeError ? tBirth("errorNetwork") : (err as Error).message);
     } finally {

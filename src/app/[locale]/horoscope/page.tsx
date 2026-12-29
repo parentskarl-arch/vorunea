@@ -17,12 +17,19 @@ import {
 } from "@/features/horoscope/calculator";
 import { DAILY_TIPS, THEME_NOTES } from "@/features/horoscope/copy";
 import type { Locale } from "@/types";
+import { pageMetadata } from "@/lib/seo";
 
 const MAX_LOOKBACK_DAYS = 30;
 const FOCUS_STEPS = [1, 2, 3, 4, 5] as const;
 
 // Date selection makes this route request-dependent; render it on demand rather than prerendering.
 export const instant = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations("HoroscopePage");
+  return pageMetadata({ locale, path: "/horoscope", title: t("title"), description: t("subtitle") });
+}
 
 export default async function HoroscopePage({
   params,

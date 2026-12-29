@@ -253,7 +253,9 @@
   "Footer": {
     "tagline": "Astrology for curious minds, in English and 中文.",
     "disclaimer": "For entertainment and self-exploration only.",
-    "rights": "ASTRA · Project preview"
+    "rights": "ASTRA · Project preview",
+    "privacy": "Privacy & data",
+    "start": "For creators"
   },
   "Share": {
     "save": "Save image",
@@ -318,5 +320,78 @@
     "methodTitle": "How the index is calculated",
     "goAstrologer": "Personal reading with AI Astrologer →",
     "disclaimer": "For entertainment and self-exploration only. This reading does not predict whether a relationship will last, lead to marriage, or end."
+  },
+  "Privacy": {
+    "eyebrow": "PRIVACY & YOUR DATA",
+    "title": "Privacy Policy",
+    "intro": "ASTRA is designed to work without an account. Your birth details are personal information; this page explains exactly what happens to them and how to erase them.",
+    "saveConsent": "I agree to save this birth profile in my browser's local storage only (never uploaded).",
+    "privacyLink": "Read the privacy policy",
+    "saveButton": "Save on this device",
+    "saved": "Saved on this device",
+    "saveFailed": "Browser storage is unavailable.",
+    "controlsTitle": "Your local data",
+    "controlsIntro": "All items below live on this device only. Export gives you a JSON copy; clearing removes every ASTRA browser key, including your consent and counters.",
+    "savedProfiles": "Saved birth profiles",
+    "localEventKinds": "Local event types",
+    "localEventsTitle": "Anonymous local event counts",
+    "deleteOne": "Delete",
+    "exportButton": "Export my data (JSON)",
+    "clearButton": "Erase all local data",
+    "clearConfirm": "Erase everything on this device?",
+    "clearConfirmYes": "Yes, erase",
+    "clearConfirmNo": "Cancel",
+    "cleared": "All local ASTRA data has been erased.",
+    "sections": {
+      "overview": {
+        "title": "1. What ASTRA collects",
+        "body": "ASTRA does not require registration and does not collect your name, email address, phone number or precise location. Birth details you enter are processed to calculate the chart; they are only stored if you explicitly opt in, and then only in your browser's local storage on your own device."
+      },
+      "birthDetails": {
+        "title": "2. Birth details and local storage",
+        "body": "Birth date, birth time, birthplace or coordinates are used for astronomical calculation. Saving a profile is optional and off by default. Saved profiles stay on your device, are never uploaded to our servers, and can be deleted individually or all at once from the controls below."
+      },
+      "calculation": {
+        "title": "3. Server-side calculation",
+        "body": "When you request a chart, compatibility reading or horoscope, the server receives only the minimum fields required for that single calculation (date, optional time, city identifier or coordinates). Responses are returned to your browser; birth profiles are not written to a database."
+      },
+      "aiProcessing": {
+        "title": "4. Optional AI interpretation",
+        "body": "If an AI provider is configured on the server, only the calculated chart facts (signs, degrees, houses and aspects) and the chosen language are sent for wording refinement — never your name, exact birth timestamp, coordinates or timezone. Without a configured key, ASTRA uses a transparent rule-based interpretation engine."
+      },
+      "sharing": {
+        "title": "5. Share cards",
+        "body": "Generated PNG share cards deliberately omit your birth date, birth time, birthplace, coordinates and timezone. They contain only chart signs, interpretation highlights and estimation markers, so you can share them without exposing personal details."
+      },
+      "analytics": {
+        "title": "6. Analytics and rate limiting",
+        "body": "ASTRA counts anonymous product events such as chart_generated or share_created to understand usage. Events contain only an event name and a coarse campaign source (for example youtube or direct) — no birth details, no cookies, no cross-site advertising trackers. Server-side rate limiting temporarily keeps a per-IP request counter in memory to protect the calculation API; it is not linked to your chart."
+      },
+      "rights": {
+        "title": "7. Your controls",
+        "body": "You can export all locally stored ASTRA data as JSON, delete individual saved profiles, or erase every ASTRA browser key with one click. Because there is no account and no server-side profile database, erasing local data removes all personal birth information held by ASTRA."
+      },
+      "disclaimer": {
+        "title": "8. Scope and disclaimer",
+        "body": "ASTRA offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2026-12-29."
+      }
+    }
+  },
+  "StartPage": {
+    "eyebrow": "FROM THE VIDEO TO YOUR OWN CHART",
+    "title": "Your Moon sign is only the beginning",
+    "subtitle": "The videos explain the signs. ASTRA calculates your real birth chart from your date, time and birthplace — then explains what those placements mean in English or 中文.",
+    "sourceLabel": "Traffic source",
+    "sourceDetected": "Arrived from {source}",
+    "ctaPrimary": "Create my birth chart",
+    "ctaSecondary": "Explore today's horoscope",
+    "stepsTitle": "Three steps, no sign-up",
+    "step1Title": "Enter birth details",
+    "step1Body": "Date, optional time and a searchable city from 34,000+ locations worldwide, with time zone and daylight saving handled.",
+    "step2Title": "Get an astronomical chart",
+    "step2Body": "Sun, Moon, Ascendant, planets, houses and aspects are computed from real ephemeris data — never invented.",
+    "step3Title": "Read and share safely",
+    "step3Body": "Get a bilingual personal reading and a privacy-safe share card that hides your birth date, time and place.",
+    "note": "Unknown birth time? ASTRA never guesses your Ascendant. Estimated values are clearly marked."
   }
 }

@@ -1,5 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { CompatibilityForm } from "@/components/astrology/CompatibilityForm";
+import { pageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations("CompatibilityPage");
+  return pageMetadata({ locale, path: "/compatibility", title: t("title"), description: t("subtitle") });
+}
 
 export default async function CompatibilityPage() {
   const t = await getTranslations("CompatibilityPage");
