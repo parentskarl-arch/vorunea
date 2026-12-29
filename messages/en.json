@@ -227,7 +227,8 @@
     "dateSubmit": "View",
     "dateInvalid": "That date is outside the available range (last 30 days). Showing today instead.",
     "skyTitle": "Today's sky",
-    "skyReference": "Calculated for",
+    "skyReference": "Global baseline",
+    "skyNote": "Daily horoscopes are computed from one shared sky snapshot (12:00 UTC each day), so the date here may differ by a day from your local calendar. That's intentional — everyone sees the same sky.",
     "moonSignLabel": "Moon in",
     "moonPhaseLabel": "Moon phase",
     "illuminationLabel": "Illuminated",
@@ -421,7 +422,7 @@
     "sections": {
       "overview": {
         "title": "1. What Vorunea collects",
-        "body": "Vorunea does not require registration and does not collect your name, email address or phone number. Birth details you enter are processed to calculate the chart; they are only stored if you explicitly opt in, and then only in your browser's local storage on your own device. Weather context looks up coordinates for the city you pick; only when you tap \"Use precise location\" and grant browser permission are your coordinates used, solely for that weather lookup — never stored, never linked to birth details."
+        "body": "Vorunea does not require registration and does not collect your name, email address or phone number. Birth details you enter are used only to calculate your chart: each time you request a chart, compatibility reading or horoscope, the minimum fields required for that calculation travel with that single request to the server, are used once, and are discarded — they are never uploaded and stored as a personal profile on our servers. Birth profiles are only stored if you explicitly opt in, and then only in your browser's local storage on your own device (see section 3). Weather context looks up coordinates for the city you pick; only when you tap \"Use precise location\" and grant browser permission are your coordinates used, solely for that weather lookup — never stored, never linked to birth details."
       },
       "birthDetails": {
         "title": "2. Birth details and local storage",
@@ -429,7 +430,7 @@
       },
       "calculation": {
         "title": "3. Server-side calculation",
-        "body": "When you request a chart, compatibility reading or horoscope, the server receives only the minimum fields required for that single calculation (date, optional time, city identifier or coordinates). Responses are returned to your browser; birth profiles are not written to a database."
+        "body": "When you request a chart, compatibility reading or horoscope, the server receives only the minimum fields required for that single calculation (date, optional time, city identifier or coordinates). Those fields are used for that one calculation and discarded immediately afterwards; responses are returned to your browser, and birth profiles are not written to a database."
       },
       "aiProcessing": {
         "title": "4. Optional AI interpretation",

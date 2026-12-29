@@ -125,6 +125,7 @@ export default async function HoroscopePage({
             {t("skyReference")} · {date} 12:00 UTC
           </span>
         </div>
+        <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">{t("skyNote")}</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
             <p className="text-xs text-[var(--muted)]">{t("moonSignLabel")}</p>
