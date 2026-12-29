@@ -25,9 +25,19 @@ interface AnswerItem {
   mode: "rule" | "ai";
 }
 
+/** In-page cross-promotion hooks per reading section, tagged for campaign attribution. */
+const CROSS_HOOK_HREFS: Record<string, string> = {
+  identity: "/horoscope?utm_campaign=cross_identity",
+  emotions: "/daily-draw?utm_campaign=cross_emotions",
+  connection: "/compatibility?utm_campaign=cross_connection",
+  drive: "/horoscope/weekly?utm_campaign=cross_drive",
+  direction: "/horoscope/monthly?utm_campaign=cross_direction",
+};
+
 export function AstrologerPanel() {
   const t = useTranslations("AstrologerPage");
   const tBirth = useTranslations("BirthChart");
+  const tHooks = useTranslations("CrossHooks");
   const locale = useLocale() as Locale;
   const planetNames = tBirth.raw("planetNames") as Record<string, string>;
 
@@ -194,6 +204,14 @@ export function AstrologerPanel() {
                 <section key={section.id} className={panelClass + " p-5"}>
                   <h3 className={titleClass}>{section.title}</h3>
                   <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
+                  {CROSS_HOOK_HREFS[section.id] && (
+                    <Link
+                      href={CROSS_HOOK_HREFS[section.id]}
+                      className="mt-3 inline-block text-xs text-[var(--accent)] underline-offset-4 hover:underline"
+                    >
+                      {tHooks(section.id)}
+                    </Link>
+                  )}
                 </section>
               ))}
             </div>

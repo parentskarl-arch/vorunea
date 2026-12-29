@@ -183,10 +183,10 @@ export function interpretChart(
     if (chart.timeUnknown) {
       return {
         locale,
-        summary: `太阳${p("name", sun)}${sunCusp} · 月亮${p("name", moon)}（按当地中午 12:00 估算）。出生时间未知，未计算上升与宫位；${summaryNote(locale)}，元素分布同为估算。`,
-        personality: `你的太阳落在${p("name", sun)}${sunCusp}，核心特质是${p("personality", sun)}。按出生地当地中午 12:00 估算，月亮在${p("name", moon)}，你在私人空间里可能更${p("personality", moon)}；实际月亮位置会随出生时刻变化。当太阳与月亮的表达方式不同，成长往往发生在学会同时容纳这两面。`,
-        love: `按出生地当地中午 12:00 估算，月亮落在${p("name", moon)}，在亲密关系里可能${p("love", moon)}。补充精确出生时间后，才能进一步确认月亮星座与上升点给亲密关系带来的互动风格。`,
-        career: `太阳${p("name", sun)}与中天（需精确出生时间）提示：${p("career", sun)}。按当地中午估算，十颗行星中${balancePhrase(locale)}，${summaryNote(locale)}；实际元素分布可能随出生时刻变化。`,
+        summary: `太阳${p("name", sun)}${sunCusp} · 月亮${p("name", moon)}（按当地中午 12:00 估算）。出生时间未知，没有计算上升与宫位；${summaryNote(locale)}，元素分布同为估算。`,
+        personality: `你在外面的样子，是太阳${p("name", sun)}给的：${p("personality", sun)}${sunCusp}。月亮按当地中午 12:00 估算是${p("name", moon)}——私下里你可能更${p("personality", moon)}；实际月亮位置会随出生时刻变化。这两面对不上不是你「分裂」，是每个人本来就有两套系统。`,
+        love: `按中午 12:00 估算，你的月亮在${p("name", moon)}：亲密关系里你可能是「${p("love", moon)}」的类型。这是估算值——补充精确出生时间后，才能确认月亮星座和上升点给你的关系风格。`,
+        career: `说到做事和钱：太阳${p("name", sun)}的路数是${p("career", sun)}（中天需要精确出生时间才能算）。按中午估算，十颗行星里${balancePhrase(locale)}，${summaryNote(locale)}——想清楚自己的节奏，比追风口有用。`,
         elementBalance,
         dominantElement,
         dominantElements,
@@ -195,16 +195,16 @@ export function interpretChart(
       };
     }
     const risingLine = rising
-      ? `上升${p("name", rising)}为外界认识你的第一印象，`
-      : "出生时间未知，本次未计算上升星座，";
+      ? `别人刚认识你时，先看到的是上升${p("name", rising)}那一层，`
+      : "出生时间未知，本次没有计算上升星座，";
     return {
       locale,
       summary: `太阳${p("name", sun)} · 月亮${p("name", moon)}${
         chart.risingSign ? ` · 上升${p("name", rising)}` : ""
       }。${risingLine}${summaryNote(locale)}。`,
-      personality: `你的太阳落在${p("name", sun)}，核心特质是${p("personality", sun)}。月亮在${p("name", moon)}，说明你在私人空间里更${p("personality", moon)}；当太阳与月亮的表达方式不同，成长往往发生在学会同时容纳这两面。`,
-      love: `从月亮星座看，在亲密关系里${p("love", moon)}。${rising ? `上升${p("name", rising)}的互动风格则会让关系初期更带一点${p("personality", rising)}的气息。` : "补充精确出生时间后，可进一步看到上升点给亲密关系带来的互动风格。"}`,
-      career: `太阳${p("name", sun)}与中天${chart.midheavenSign ? p("name", SIGN_PROFILES[chart.midheavenSign]) : "（需精确出生时间）"}提示：${p("career", sun)}。十颗行星中${balancePhrase(locale)}，${summaryNote(locale)}。`,
+      personality: `你在外面的样子，是太阳${p("name", sun)}给的：${p("personality", sun)}。私下没人看的时候，你更像月亮${p("name", moon)}：${p("personality", moon)}。这两面有时对不上，不是你「分裂」——绝大多数人都是两套系统，能轮流用好，就不算拧巴。`,
+      love: `亲密关系里，你真正吃的是哪一套，月亮说得最准：${p("love", moon)}。${rising ? `不过刚认识时，对方先感受到的是上升${p("name", rising)}的气息——所以你常被说「和第一印象不太一样」，那不是装，是顺序问题。` : "补充精确出生时间后，还能看到上升点给你的第一印象。"}记不住那么多的话，记一句就够：先让自己安心，再判断对方合不合适。`,
+      career: `说到做事和钱：太阳${p("name", sun)}的路数是${p("career", sun)}。中天${chart.midheavenSign ? `在${p("name", SIGN_PROFILES[chart.midheavenSign])}` : "（需精确出生时间）"}提示你长期方向也偏这一类。十颗行星里${balancePhrase(locale)}，${summaryNote(locale)}——想清楚自己的节奏，比追风口有用。`,
       elementBalance,
       dominantElement,
       dominantElements,
@@ -220,9 +220,9 @@ export function interpretChart(
     return {
       locale,
       summary: `Sun in ${p("name", sun)}${sunCusp} · Moon in ${p("name", moon)} (estimated for local noon, 12:00). Birth time was not provided, so the Ascendant and houses are not calculated, and ${summaryNote(locale)} — the Moon, aspects and planet-count element balance are estimates.`,
-      personality: `With the Sun in ${p("name", sun)}${sunCusp}, your core style is ${p("personality", sun)}. Estimated for local noon (12:00), the Moon is in ${p("name", moon)}, suggesting a private layer that is ${p("personality", moon)}; the actual Moon sign can change with your birth time. Growth often comes from making room for both expressions.`,
-      love: `Estimated for local noon (12:00), with your Moon in ${p("name", moon)}, in close relationships ${p("love", moon)}. An exact birth time would confirm your Moon sign and reveal how your Ascendant colors the way you connect.`,
-      career: `Your ${p("name", sun)} Sun points toward work where ${p("career", sun)} (the Midheaven needs an exact birth time). Estimated for local noon (12:00), ${balancePhrase(locale)}, so ${summaryNote(locale)}; the balance may shift with the actual birth time.`,
+      personality: `Out in the world you run on your ${p("name", sun)} Sun${sunCusp}: ${p("personality", sun)}. Estimated for local noon (12:00), your Moon is in ${p("name", moon)} — privately you may be more ${p("personality", moon)}; the actual Moon sign can change with your birth time. The two not matching isn't being two-faced; everyone runs a two-system setup.`,
+      love: `Estimated for local noon (12:00), your Moon sits in ${p("name", moon)}: up close you're likely the type who ${p("love", moon)}. This one is an estimate — an exact birth time would confirm your Moon sign and the Ascendant's take on how you connect.`,
+      career: `Work and money: your ${p("name", sun)} Sun runs on ${p("career", sun)} (the Midheaven needs an exact birth time). Estimated for local noon (12:00), ${balancePhrase(locale)}, so ${summaryNote(locale)} — knowing your own rhythm beats chasing whatever's trending.`,
       elementBalance,
       dominantElement,
       dominantElements,
@@ -232,22 +232,20 @@ export function interpretChart(
   }
 
   const risingLine = rising
-    ? `Your ${p("name", rising)} Ascendant shapes the first impression you make, and `
+    ? `People meeting you fresh see the ${p("name", rising)} Ascendant layer first, and `
     : "Birth time was not provided, so the Ascendant is not calculated, and ";
   return {
     locale,
     summary: `Sun in ${p("name", sun)} · Moon in ${p("name", moon)}${
       chart.risingSign ? ` · Ascendant in ${p("name", rising)}` : ""
     }. ${risingLine}${summaryNote(locale)}.`,
-    personality: `With the Sun in ${p("name", sun)}, your core style is ${p("personality", sun)}. Your Moon in ${p("name", moon)} adds a private layer that is ${p("personality", moon)}. Growth often comes from making room for both expressions.`,
-    love: `With your Moon in ${p("name", moon)}, in close relationships ${p("love", moon).replace(/^./, (c) => c.toUpperCase())}. ${
+    personality: `Out in the world you run on your ${p("name", sun)} Sun: ${p("personality", sun)}. When nobody's watching, you're closer to your ${p("name", moon)} Moon: ${p("personality", moon)}. The two don't always match — that's not being two-faced; nearly everyone runs a two-system setup, and using both in turn beats forcing one.`,
+    love: `Your ${p("name", moon)} Moon says what you actually need up close: ${p("love", moon)}. ${
       rising
-        ? `Your ${p("name", rising)} Ascendant brings a touch of ${p("personality", rising)} to how bonds begin.`
-        : "Adding an exact birth time would reveal how your Ascendant colors the way you connect."
-    }`,
-    career: `Your ${p("name", sun)} Sun${
-      chart.midheavenSign ? ` and ${p("name", SIGN_PROFILES[chart.midheavenSign])} Midheaven` : ""
-    } point toward work where ${p("career", sun)}. ${balancePhrase(locale)}, so ${summaryNote(locale)}.`,
+        ? `At first contact, though, people meet your ${p("name", rising)} Ascendant — so being told "you're not what I expected" isn't an act, it's just the order things show up in.`
+        : "Adding an exact birth time would reveal how your Ascendant colors the first impression."
+    } If you only keep one line: get yourself feeling safe first, then judge whether the person fits.`,
+    career: `Work and money: your ${p("name", sun)} Sun runs on ${p("career", sun)}. The Midheaven${chart.midheavenSign ? ` in ${p("name", SIGN_PROFILES[chart.midheavenSign])}` : " (needs an exact birth time)"} points the same way for the long game. ${balancePhrase(locale)}, so ${summaryNote(locale)} — knowing your own rhythm beats chasing whatever's trending.`,
     elementBalance,
     dominantElement,
     dominantElements,

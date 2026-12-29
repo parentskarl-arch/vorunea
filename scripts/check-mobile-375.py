@@ -187,6 +187,14 @@ def main():
             cdp.call("Page.navigate", {"url": BASE + path})
             time.sleep(0.9)
             res = cdp.call("Runtime.evaluate", {"expression": AUDIT_JS, "returnByValue": True})
+            if "value" not in res.get("result", {}):
+                # Page still hydrating or load raced; give it one slower retry.
+                time.sleep(2.0)
+                res = cdp.call("Runtime.evaluate", {"expression": AUDIT_JS, "returnByValue": True})
+            if "value" not in res.get("result", {}):
+                raise RuntimeError(
+                    f"audit JS failed on {name}: {json.dumps(res.get('result', res))[:600]}"
+                )
             data = res["result"]["value"]
             shot = cdp.call("Page.captureScreenshot", {"format": "png"})
             (OUT / f"{name}.png").write_bytes(base64.b64decode(shot["data"]))

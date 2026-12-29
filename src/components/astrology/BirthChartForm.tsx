@@ -72,6 +72,7 @@ function localToday(): string {
 export function BirthChartForm() {
   const t = useTranslations("BirthChart");
   const tZodiac = useTranslations("Zodiac.names");
+  const tHooks = useTranslations("CrossHooks");
   const locale = useLocale() as Locale;
 
   const [birthDate, setBirthDate] = useState("");
@@ -505,16 +506,28 @@ export function BirthChartForm() {
         <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
           <h3 className="text-xl font-semibold">{t("readingTitle")}</h3>
           <p className="mt-3 text-sm leading-7 text-[var(--accent-soft)]">{reading.summary}</p>
+          <Link
+            href="/horoscope?utm_campaign=cross_summary"
+            className="mt-3 inline-block text-xs text-[var(--accent)] underline-offset-4 hover:underline"
+          >
+            {tHooks("summary")}
+          </Link>
 
           <div className="mt-6 grid gap-6 md:grid-cols-3">
             {[
-              { title: t("personalityTitle"), body: reading.personality },
-              { title: t("loveTitle"), body: reading.love },
-              { title: t("careerTitle"), body: reading.career },
+              { title: t("personalityTitle"), body: reading.personality, hook: "personality" as const, href: "/horoscope/weekly?utm_campaign=cross_personality" },
+              { title: t("loveTitle"), body: reading.love, hook: "love" as const, href: "/compatibility?utm_campaign=cross_love" },
+              { title: t("careerTitle"), body: reading.career, hook: "career" as const, href: "/horoscope/monthly?utm_campaign=cross_career" },
             ].map((section) => (
               <div key={section.title}>
                 <h4 className="text-sm font-semibold text-[var(--accent)]">{section.title}</h4>
                 <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
+                <Link
+                  href={section.href}
+                  className="mt-3 inline-block text-xs text-[var(--accent)] underline-offset-4 hover:underline"
+                >
+                  {tHooks(section.hook)}
+                </Link>
               </div>
             ))}
           </div>

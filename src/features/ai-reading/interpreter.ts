@@ -9,7 +9,6 @@ import { ZODIAC_PROFILES } from "../zodiac/data";
 import type { Locale, ZodiacSignId } from "../../types";
 import {
   ASPECT_ACTIONS,
-  ASPECT_TONE,
   ELEMENT_STYLE,
   HOUSE_ACTIONS,
   HOUSE_THEMES,
@@ -19,7 +18,7 @@ import {
   PLANET_THEMES,
 } from "./knowledge";
 import { PLANET_NAMES, SIGN_NAMES } from "./labels";
-import { renderAspect } from "./aspect-prose";
+import { renderAspect, firstBeat } from "./aspect-prose";
 import { synthesizeChart } from "./synthesis";
 
 /**
@@ -160,12 +159,11 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
     .filter((a) => personalAspectIds.has(a.a) && personalAspectIds.has(a.b))
     .slice(0, 6);
   const keyAspects: KeyAspect[] = matchedAspects.map((a) => {
-    const tone = ASPECT_TONE[a.type];
     return {
       label: `${planetLabel(a.a, locale)} ${ASPECT_GLYPHS[a.type]} ${planetLabel(a.b, locale)}`,
       glyph: ASPECT_GLYPHS[a.type],
       orb: `${a.orb.toFixed(1)}°`,
-      interpretation: tone[locale],
+      interpretation: renderAspect(chart, locale, a),
       estimated: a.estimated,
     };
   });
@@ -203,7 +201,7 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "identity",
           title: "你骨子里是什么样的人",
           body: joinSentences([
-            `太阳在${signLabel(sun.sign, "zh")} ${dm(sun)}。${sunProfile.overview.zh}`,
+            `${sunProfile.overview.zh}`,
             sunHouseSentence,
             rising ? `别人第一眼读到的是上升${signLabel(rising.id, "zh")}：${rising.overview.zh}` : "",
             syn.sunMoonSentence,
@@ -218,9 +216,9 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "emotions",
           title: "什么让你真正放松",
           body: joinSentences([
-            `月亮在${signLabel(moon.sign, "zh")} ${dm(moon)}。${PLANET_LEADS.Moon.zh}${moonProfile.love.zh}`,
+            `${PLANET_LEADS.Moon.zh}${moonProfile.love.zh}`,
             moonHouseSentence,
-            `水星在${signLabel(mercury.sign, "zh")} ${dm(mercury)}。${PLANET_LEADS.Mercury.zh}${mercuryProfile.overview.zh}`,
+            `${PLANET_LEADS.Mercury.zh}${mercuryProfile.overview.zh}`,
             `从月亮的节奏看，${ELEMENT_STYLE[ZODIAC_PROFILES[moon.sign].element].zh}${MODALITY_STYLE[ZODIAC_PROFILES[moon.sign].modality].zh}`,
             aspectSentenceAt(chart, "zh", matchedAspects, 1),
             PLANET_ACTIONS.Moon.zh,
@@ -230,9 +228,9 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "connection",
           title: "靠近一个人时，你其实在要什么",
           body: joinSentences([
-            `金星在${signLabel(venus.sign, "zh")} ${dm(venus)}。${PLANET_LEADS.Venus.zh}${venusProfile.love.zh}`,
+            `${PLANET_LEADS.Venus.zh}${venusProfile.love.zh}`,
             venusHouseSentence,
-            `火星在${signLabel(mars.sign, "zh")} ${dm(mars)}。${PLANET_LEADS.Mars.zh}${marsProfile.love.zh}`,
+            `${PLANET_LEADS.Mars.zh}${marsProfile.love.zh}`,
             "一个管「被谁吸引」，一个管「怎么靠近」，两者未必同向，把这两层分开看，关系里的误会通常会少一半。",
             aspectSentenceAt(chart, "zh", matchedAspects, 2),
             PLANET_ACTIONS.Venus.zh,
@@ -243,8 +241,8 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "drive",
           title: "事情变难时，你怎么发力",
           body: joinSentences([
-            `火星在${signLabel(mars.sign, "zh")}，${marsProfile.challenges.zh}`,
-            `土星在${signLabel(saturn.sign, "zh")} ${dm(saturn)}。${PLANET_LEADS.Saturn.zh}${saturnProfile.challenges.zh}`,
+            `${marsProfile.challenges.zh}`,
+            `${PLANET_LEADS.Saturn.zh}${saturnProfile.challenges.zh}`,
             syn.retrogradeSentence,
             syn.blindSpotSentence,
             aspectSentenceAt(chart, "zh", matchedAspects, 3),
@@ -255,7 +253,7 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "direction",
           title: "往哪儿走，你会越走越顺",
           body: joinSentences([
-            `木星在${signLabel(jupiter.sign, "zh")} ${dm(jupiter)}。${PLANET_LEADS.Jupiter.zh}${jupiterProfile.career.zh}`,
+            `${PLANET_LEADS.Jupiter.zh}${jupiterProfile.career.zh}`,
             mc
               ? `中天${signLabel(mc.id, "zh")}给公共角色添了点${mc.keywords.zh.join("、")}的味道，适合把这份气质放进长期定位里考虑。`
               : "填上精确出生时间后，还能进一步核对中天所指向的公共角色主题。",
@@ -272,7 +270,7 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "identity",
           title: "What you're made of",
           body: joinSentences([
-            `Your Sun is in ${signLabel(sun.sign, "en")} at ${dm(sun)}. ${sunProfile.overview.en}`,
+            `${sunProfile.overview.en}`,
             sunHouseSentence,
             rising ? `People first meet your ${signLabel(rising.id, "en")} Ascendant: ${rising.overview.en}` : "",
             syn.sunMoonSentence,
@@ -287,9 +285,9 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "emotions",
           title: "What actually lets you unwind",
           body: joinSentences([
-            `Your Moon is in ${signLabel(moon.sign, "en")} at ${dm(moon)}. ${PLANET_LEADS.Moon.en} ${moonProfile.love.en}`,
+            `${PLANET_LEADS.Moon.en} ${moonProfile.love.en}`,
             moonHouseSentence,
-            `Mercury sits in ${signLabel(mercury.sign, "en")} at ${dm(mercury)}. ${PLANET_LEADS.Mercury.en} ${mercuryProfile.overview.en}`,
+            `${PLANET_LEADS.Mercury.en} ${mercuryProfile.overview.en}`,
             `By the Moon's rhythm, ${ELEMENT_STYLE[ZODIAC_PROFILES[moon.sign].element].en} ${MODALITY_STYLE[ZODIAC_PROFILES[moon.sign].modality].en}`,
             aspectSentenceAt(chart, "en", matchedAspects, 1),
             PLANET_ACTIONS.Moon.en,
@@ -299,9 +297,9 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "connection",
           title: "What you're really looking for up close",
           body: joinSentences([
-            `Venus is in ${signLabel(venus.sign, "en")} at ${dm(venus)}. ${PLANET_LEADS.Venus.en} ${venusProfile.love.en}`,
+            `${PLANET_LEADS.Venus.en} ${venusProfile.love.en}`,
             venusHouseSentence,
-            `Mars is in ${signLabel(mars.sign, "en")} at ${dm(mars)}. ${PLANET_LEADS.Mars.en} ${marsProfile.love.en}`,
+            `${PLANET_LEADS.Mars.en} ${marsProfile.love.en}`,
             "One describes who draws you in, the other how you move toward them; keeping those two layers apart prevents a lot of avoidable misunderstanding.",
             aspectSentenceAt(chart, "en", matchedAspects, 2),
             PLANET_ACTIONS.Venus.en,
@@ -312,8 +310,8 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "drive",
           title: "How you push when it gets hard",
           body: joinSentences([
-            `Mars in ${signLabel(mars.sign, "en")} sets your style of pursuit: ${marsProfile.challenges.en}`,
-            `Saturn in ${signLabel(saturn.sign, "en")} at ${dm(saturn)} marks where skill builds slowly. ${PLANET_LEADS.Saturn.en} ${saturnProfile.challenges.en}`,
+            `${marsProfile.challenges.en}`,
+            `${PLANET_LEADS.Saturn.en} ${saturnProfile.challenges.en}`,
             syn.retrogradeSentence,
             syn.blindSpotSentence,
             aspectSentenceAt(chart, "en", matchedAspects, 3),
@@ -324,7 +322,7 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
           id: "direction",
           title: "Where you gain momentum",
           body: joinSentences([
-            `Jupiter is in ${signLabel(jupiter.sign, "en")} at ${dm(jupiter)}. ${PLANET_LEADS.Jupiter.en} ${jupiterProfile.career.en}`,
+            `${PLANET_LEADS.Jupiter.en} ${jupiterProfile.career.en}`,
             mc
               ? `A ${signLabel(mc.id, "en")} Midheaven brings a ${mc.keywords.en.join(", ")} note to your public role, worth considering in a long-term position.`
               : "Add an exact birth time to confirm the Midheaven and its public-role theme.",
@@ -362,8 +360,8 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
       ];
 
   const growth = locale === "zh"
-    ? `${signLabel(sun.sign, "zh")}想要${sunProfile.keywords.zh[0]}，${signLabel(moon.sign, "zh")}要的是${moonProfile.keywords.zh[0]}。${syn.sunMoonSentence}两者打架的时候，先别急着改目标，先看看自己是不是累了、或者没被好好接住。${keyAspects.length > 0 ? `想找具体线索，可以从${keyAspects[0].label}（${keyAspects[0].interpretation}）看起。` : ""}`
-    : `${signLabel(sun.sign, "en")} wants ${sunProfile.keywords.en[0]}; ${signLabel(moon.sign, "en")} wants ${moonProfile.keywords.en[0]}. ${syn.sunMoonSentence} When those two pull apart, check whether you're simply worn out or not feeling held before you rewrite the goal.${keyAspects.length > 0 ? ` For a concrete place to start, look at ${keyAspects[0].label} (${keyAspects[0].interpretation}).` : ""}`;
+    ? `${signLabel(sun.sign, "zh")}想要${sunProfile.keywords.zh[0]}，${signLabel(moon.sign, "zh")}要的是${moonProfile.keywords.zh[0]}。${syn.sunMoonSentence}两者打架的时候，先别急着改目标，先看看自己是不是累了、或者没被好好接住。${keyAspects.length > 0 ? `想找具体线索，可以从${keyAspects[0].label}看起：${firstBeat(keyAspects[0].interpretation, "zh")}` : ""}`
+    : `${signLabel(sun.sign, "en")} wants ${sunProfile.keywords.en[0]}; ${signLabel(moon.sign, "en")} wants ${moonProfile.keywords.en[0]}. ${syn.sunMoonSentence} When those two pull apart, check whether you're simply worn out or not feeling held before you rewrite the goal.${keyAspects.length > 0 ? ` For a concrete place to start, look at ${keyAspects[0].label}: ${firstBeat(keyAspects[0].interpretation, "en")}` : ""}`;
 
   const actions = [
     PLANET_ACTIONS.Sun[locale],

@@ -388,9 +388,11 @@
     "eyebrow": "PRIVACY & YOUR DATA",
     "title": "Privacy Policy",
     "intro": "Vorunea is designed to work without an account. Your birth details are personal information; this page explains exactly what happens to them and how to erase them.",
-    "saveConsent": "I agree to save this birth profile in my browser's local storage only (never uploaded).",
+    "saveOneClickTitle": "Come back straight to your chart — no re-typing",
+    "saveOneClickNote": "By clicking you agree to save this birth profile in your own browser's local storage only (never uploaded); clear it anytime.",
+    "saveOneClick": "Remember me · this device only",
+    "savedNote": "Stored in this browser only. A new device or browser needs its own save; clear it anytime you like.",
     "privacyLink": "Read the privacy policy",
-    "saveButton": "Save on this device",
     "saved": "Saved on this device",
     "saveFailed": "Browser storage is unavailable.",
     "controlsTitle": "Your local data",
@@ -442,8 +444,19 @@
         "title": "9. Scope and disclaimer",
         "body": "Vorunea offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2026-12-29."
       }
-  }
-},
+    }
+  },
+  "CrossHooks": {
+    "summary": "What today's sky says for a chart like yours →",
+    "personality": "Which days this week give you fuel — and which ask for rest? →",
+    "love": "Can they hold this side of you? Check your compatibility →",
+    "career": "Where does your Jupiter sit — which house gets the money-flavored spotlight this year? →",
+    "identity": "Today's sky note for this core of yours →",
+    "emotions": "Today's star draw might name exactly this →",
+    "connection": "Can they hold it? Check compatibility →",
+    "drive": "Which days this week drain you, which recharge you? →",
+    "direction": "Where does Jupiter open doors this month? →"
+  },
   "StartPage": {
     "eyebrow": "FROM THE VIDEO TO YOUR OWN CHART",
     "title": "Your Moon sign is only the beginning",

@@ -265,7 +265,7 @@ function flatten(obj, prefix = "") {
 await checkAsync("en/zh message keys match", async () => {
   const en = flatten(enMessages);
   const zh = flatten(zhMessages);
-  assert.equal(en.size, 482);
+  assert.equal(en.size, 493);
   assert.deepEqual(en, zh);
 });
 

@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-29T15:54:57.887Z",
-  "gitHead": "bc34622be96eb2f91103975e046b7155c3d855c6",
+  "generatedAt": "2026-12-29T16:16:15.726Z",
+  "gitHead": "ac0fda584416147014cd14b0b5f6c0a9c36663e1",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 25,
-  "aggregateSha256": "7f9c4aabed64186543ffc348ae58fdc26ba081f0480f5a5badb151c4d9ffcf96",
+  "aggregateSha256": "9a74462e313432d61a7391f2a81561650e2e9bb4f650382d22bf8adf15906662",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -43,8 +43,8 @@
     },
     {
       "path": "src/features/ai-reading/interpreter.ts",
-      "bytes": 17700,
-      "sha256": "2bf21e50e73e06c6c06f7ddc07c6c219a90745b654278735f9d0eea47c9afcbd"
+      "bytes": 16744,
+      "sha256": "977d1a518425971a3b0143e217badc36a41db4d170160267d266da9b0474ad7e"
     },
     {
       "path": "src/features/ai-reading/questions.ts",
@@ -58,8 +58,8 @@
     },
     {
       "path": "src/features/ai-reading/aspect-prose.ts",
-      "bytes": 8567,
-      "sha256": "93d71c68c971a28568f8dc1b9760e7644c96f25cf175633a89e349fabe031949"
+      "bytes": 15904,
+      "sha256": "8024122fb683b0a55018a40ea1de6d3c8ba889d30e70698f902ec6b391b2da5b"
     },
     {
       "path": "src/features/ai-reading/synthesis.ts",
@@ -113,13 +113,13 @@
     },
     {
       "path": "messages/en.json",
-      "bytes": 35793,
-      "sha256": "91cbdadd3f46f37c639ca8ed85b948c8d72bc4b13590429e5638be8a801dc35b"
+      "bytes": 36745,
+      "sha256": "4d913acd3d788c842ddb7e74abe56f03172d8b12ba845712f15bf5afaef04b69"
     },
     {
       "path": "messages/zh.json",
-      "bytes": 33788,
-      "sha256": "91dc612fbff965fc97bbc8beedf25cf4673e7f996dbcc724827e9df3b3e95c11"
+      "bytes": 34662,
+      "sha256": "f8b633a02d2af31a16367235189bb3bf70c5d3ddd3589c45c62c6fe8c43dbfe7"
     },
     {
       "path": "src/lib/brand.ts",

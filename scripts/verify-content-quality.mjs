@@ -14,8 +14,8 @@ const BIRTH = {
   lon: 106.63,
   timeZone: "Asia/Shanghai",
 };
-const ASPECT_MARKERS_ZH = ["之间角度顺", "之间有摩擦", "叠在一起"];
-const ASPECT_MARKERS_EN = ["work together easily", "pull against each other", "blend into one concentrated channel"];
+const ASPECT_MARKERS_ZH = ["这组相位，说的其实就是一件事", "自带的顺风局", "这不是你矫情"];
+const ASPECT_MARKERS_EN = ["really comes down to one thing", "built-in tailwind", "You're not being dramatic"];
 
 let passed = 0;
 function check(name, fn) {

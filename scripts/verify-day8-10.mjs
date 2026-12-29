@@ -282,12 +282,14 @@ await check("privacy policy and client code contain no third-party trackers", as
   }
 });
 
-// 15. SaveProfileButton is opt-in
+// 15. SaveProfileButton is one-click opt-in (button press itself is the consent)
 await check("SaveProfileButton requires explicit consent", async () => {
   const src = readFileSync("src/components/astrology/SaveProfileButton.tsx", "utf8");
-  assert.ok(src.includes("const [agreed, setAgreed] = useState(false)"));
-  assert.ok(src.includes("disabled={!agreed || saved}"));
+  assert.ok(src.includes("handleSave"));
   assert.ok(src.includes("grantConsent()"));
+  assert.ok(src.includes('t("saveOneClick")'));
+  assert.ok(src.includes('t("saveOneClickNote")'));
+  assert.ok(!src.includes("type=\"checkbox\""), "checkbox two-step flow must stay removed");
 });
 
 // 16. Supabase schema is RLS-protected and optional

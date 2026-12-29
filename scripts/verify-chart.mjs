@@ -311,7 +311,7 @@ check("Unknown birth time marks all aspects and reading as estimated", () => {
   assert.ok(unknown.data.chart.aspects.length > 0);
   assert.ok(unknown.data.chart.aspects.every((a) => a.estimated === true));
   assert.ok(unknown.data.reading.summary.includes("估算"));
-  assert.ok(unknown.data.reading.personality.includes("按出生地当地中午 12:00 估算"));
+  assert.ok(unknown.data.reading.personality.includes("按当地中午 12:00 估算"));
   assert.ok(unknown.data.reading.disclaimer.includes("估算"));
   assert.equal(ny.data.chart.aspectsEstimated, false);
   assert.ok(ny.data.chart.aspects.every((a) => a.estimated === false));
