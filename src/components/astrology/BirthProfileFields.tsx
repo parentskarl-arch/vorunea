@@ -188,12 +188,12 @@ export function BirthProfileFields({
             onChange={(e) => patch({ birthTime: e.target.value, dstChoice: undefined })}
             className={`${inputClass} disabled:opacity-40`}
           />
-          <label className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
+          <label className="mt-1 flex min-h-11 items-center gap-2.5 text-xs text-[var(--muted)]">
             <input
               type="checkbox"
               checked={state.timeUnknown}
               onChange={(e) => patch({ timeUnknown: e.target.checked, birthTime: "", dstChoice: undefined })}
-              className="accent-[var(--accent)]"
+              className="h-5 w-5 shrink-0 accent-[var(--accent)]"
             />
             {t("timeUnknown")}
           </label>
@@ -255,7 +255,7 @@ export function BirthProfileFields({
           className="mt-4 rounded-xl border border-[var(--border-subtle)] px-4 py-3"
           onToggle={(e) => patch({ customMode: e.currentTarget.open, dstChoice: undefined })}
         >
-          <summary className="cursor-pointer text-xs text-[var(--accent)]">
+          <summary className="-my-3 inline-flex min-h-11 cursor-pointer items-center text-xs text-[var(--accent)]">
             {t("advancedOptions")}
           </summary>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -306,7 +306,7 @@ export function BirthProfileFields({
                   patch({ dstChoice: opt.choice });
                   onDstChoice(opt.choice);
                 }}
-                className="rounded-xl border border-[var(--border-subtle)] px-3 py-2.5 text-left text-xs text-[var(--accent-soft)] transition-colors hover:border-[var(--accent)]"
+                className="flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] px-3 py-2.5 text-left text-xs text-[var(--accent-soft)] transition-colors hover:border-[var(--accent)]"
               >
                 {t(opt.choice === "first" ? "dstFirst" : "dstSecond", {
                   offset: formatOffset(opt.offsetMinutes),

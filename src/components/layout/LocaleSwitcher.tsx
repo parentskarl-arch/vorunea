@@ -19,7 +19,7 @@ export function LocaleSwitcher() {
         const query = typeof window !== "undefined" ? window.location.search : "";
         router.replace({ pathname, query }, { locale: nextLocale });
       }}
-      className="rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      className="-my-1.5 inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] px-3.5 py-1.5 text-xs text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
       aria-label={t("languageLabel")}
     >
       {nextLocale === "zh" ? "中文" : "EN"}

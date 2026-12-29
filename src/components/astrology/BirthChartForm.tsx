@@ -347,7 +347,7 @@ export function BirthChartForm() {
         />
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,460px)_1fr] lg:items-start">
-          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4">
+          <div className="-mx-2 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-2 sm:mx-0 sm:p-4">
             <ChartWheel chart={chart} locale={locale} />
             <p className="mt-2 text-center text-[11px] text-[var(--muted)]">
               {t("timezoneNote", {
@@ -611,12 +611,12 @@ export function BirthChartForm() {
             onChange={(e) => setBirthTime(e.target.value)}
             className={`${inputClass} disabled:opacity-40`}
           />
-          <label className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
+          <label className="mt-1 flex min-h-11 items-center gap-2.5 text-xs text-[var(--muted)]">
             <input
               type="checkbox"
               checked={timeUnknown}
               onChange={(e) => setTimeUnknown(e.target.checked)}
-              className="accent-[var(--accent)]"
+              className="h-5 w-5 shrink-0 accent-[var(--accent)]"
             />
             {t("timeUnknown")}
           </label>
@@ -683,7 +683,7 @@ export function BirthChartForm() {
             setDstOptions(null);
           }}
         >
-          <summary className="cursor-pointer text-xs text-[var(--accent)]">
+          <summary className="-my-3 inline-flex min-h-11 cursor-pointer items-center text-xs text-[var(--accent)]">
             {t("advancedOptions")}
           </summary>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -736,7 +736,7 @@ export function BirthChartForm() {
                 type="button"
                 disabled={busy}
                 onClick={() => submit(pendingPayload, opt.choice)}
-                className="rounded-xl border border-[var(--border-subtle)] px-3 py-2.5 text-left text-xs text-[var(--accent-soft)] transition-colors hover:border-[var(--accent)] disabled:opacity-60"
+                className="flex min-h-11 items-center rounded-xl border border-[var(--border-subtle)] px-3 py-2.5 text-left text-xs text-[var(--accent-soft)] transition-colors hover:border-[var(--accent)] disabled:opacity-60"
               >
                 {t(opt.choice === "first" ? "dstFirst" : "dstSecond", {
                   offset: formatOffset(opt.offsetMinutes),

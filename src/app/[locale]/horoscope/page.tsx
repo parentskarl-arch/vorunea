@@ -87,11 +87,11 @@ export default async function HoroscopePage({
           defaultValue={date}
           min={minDate}
           max={today}
-          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-3 py-2 text-sm text-[var(--foreground)]"
+          className="min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-3 py-2 text-sm text-[var(--foreground)]"
         />
         <button
           type="submit"
-          className="rounded-full bg-[var(--accent)] px-5 py-2 text-xs font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)]"
+          className="min-h-11 rounded-full bg-[var(--accent)] px-5 py-2 text-xs font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)]"
         >
           {t("dateSubmit")}
         </button>
@@ -176,7 +176,7 @@ export default async function HoroscopePage({
                   <div className="flex items-center gap-2">
                     <span className="text-2xl text-[var(--accent)]">{profile.glyph}</span>
                     <h3 className="text-lg font-semibold">
-                      <Link href={`/zodiac/${sign}`} className="hover:text-[var(--accent)]">
+                      <Link href={`/zodiac/${sign}`} className="-my-2 inline-flex min-h-11 items-center hover:text-[var(--accent)]">
                         {names(sign)}
                       </Link>
                     </h3>

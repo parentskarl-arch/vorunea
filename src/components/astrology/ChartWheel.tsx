@@ -147,7 +147,7 @@ export function ChartWheel({
             <text
               x={num.x} y={num.y}
               textAnchor="middle" dominantBaseline="central"
-              fill="#C9A96A" fontSize="9" opacity="0.7"
+              fill="#C9A96A" fontSize="11" opacity="0.75"
             >
               {i + 1}
             </text>
@@ -186,7 +186,7 @@ export function ChartWheel({
             <text
               x={label.x} y={label.y}
               textAnchor="middle" dominantBaseline="central"
-              fill="#F3D08A" fontSize="9" letterSpacing="1"
+              fill="#F3D08A" fontSize="11" letterSpacing="1"
             >
               ASC
             </text>
@@ -204,7 +204,7 @@ export function ChartWheel({
             <text
               x={label.x} y={label.y}
               textAnchor="middle" dominantBaseline="central"
-              fill="#C9A96A" fontSize="9" letterSpacing="1"
+              fill="#C9A96A" fontSize="11" letterSpacing="1"
             >
               MC
             </text>
@@ -249,7 +249,7 @@ export function ChartWheel({
               x={pos.x} y={pos.y + (isLuminary ? 21 : 19)}
               textAnchor="middle"
               fill="#9AA6C4"
-              fontSize="7.5"
+              fontSize="10.5"
             >
               {digits(planet.degree)}°{digits(planet.minute)}′
             </text>
@@ -276,7 +276,7 @@ export function ChartWheel({
       >
         ASTRA
       </text>
-      <text x={CX} y={CY + 20} textAnchor="middle" fill="#8E9AB8" fontSize="7.5">
+      <text x={CX} y={CY + 20} textAnchor="middle" fill="#8E9AB8" fontSize="9.5">
         {chart.timeUnknown
           ? (locale === "zh" ? "时间未知 · 等宫制未启用" : "Time unknown · no houses")
           : (locale === "zh" ? "等宫制 · 12 宫" : "Equal House · 12 houses")}

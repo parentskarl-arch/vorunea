@@ -9,7 +9,7 @@ export function SiteHeader() {
   return (
     <header className="relative z-10 border-b border-[var(--border-subtle)] backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="-my-2 flex min-h-11 items-center gap-2.5">
           <Image src="/brand/logo.svg" alt="" width={26} height={26} />
           <span className="text-sm font-semibold tracking-[0.35em] text-[var(--accent-soft)]">
             {t("brand")}

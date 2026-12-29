@@ -48,7 +48,7 @@ export default async function ZodiacSignPage({
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-12">
-      <Link href="/zodiac" className="text-xs text-[var(--accent)] hover:underline">
+      <Link href="/zodiac" className="-my-3 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline">
         ← {t("backToZodiac")}
       </Link>
 

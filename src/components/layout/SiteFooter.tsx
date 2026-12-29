@@ -15,10 +15,10 @@ export function SiteFooter() {
           <p>{t("disclaimer")}</p>
           <p>{t("rights")}</p>
           <p className="flex gap-4 md:justify-end">
-            <Link href="/privacy" className="text-[var(--accent-soft)] hover:text-[var(--accent)]">
+            <Link href="/privacy" className="-my-3 inline-flex min-h-11 items-center text-[var(--accent-soft)] hover:text-[var(--accent)]">
               {t("privacy")}
             </Link>
-            <Link href="/start" className="text-[var(--accent-soft)] hover:text-[var(--accent)]">
+            <Link href="/start" className="-my-3 inline-flex min-h-11 items-center text-[var(--accent-soft)] hover:text-[var(--accent)]">
               {t("start")}
             </Link>
           </p>

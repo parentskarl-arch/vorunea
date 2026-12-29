@@ -73,7 +73,7 @@ export function PrivacyControls() {
               <button
                 type="button"
                 onClick={() => setProfiles(deleteProfile(p.id))}
-                className="shrink-0 text-xs text-[var(--accent)] hover:underline"
+                className="-my-3 inline-flex min-h-11 shrink-0 items-center text-xs text-[var(--accent)] hover:underline"
               >
                 {t("deleteOne")}
               </button>
@@ -102,7 +102,7 @@ export function PrivacyControls() {
         <button
           type="button"
           onClick={handleExport}
-          className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+          className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
         >
           {t("exportButton")}
         </button>
@@ -110,7 +110,7 @@ export function PrivacyControls() {
           <button
             type="button"
             onClick={() => setConfirmClear(true)}
-            className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--muted)] transition-colors hover:border-[var(--accent-soft)] hover:text-[var(--accent)]"
+            className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--muted)] transition-colors hover:border-[var(--accent-soft)] hover:text-[var(--accent)]"
           >
             {t("clearButton")}
           </button>
@@ -120,14 +120,14 @@ export function PrivacyControls() {
             <button
               type="button"
               onClick={handleClear}
-              className="rounded-full border border-[var(--accent)] px-4 py-2 text-xs text-[var(--accent)]"
+              className="inline-flex min-h-11 items-center rounded-full border border-[var(--accent)] px-4 py-2 text-xs text-[var(--accent)]"
             >
               {t("clearConfirmYes")}
             </button>
             <button
               type="button"
               onClick={() => setConfirmClear(false)}
-              className="rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--muted)]"
+              className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--muted)]"
             >
               {t("clearConfirmNo")}
             </button>

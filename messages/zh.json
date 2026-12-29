@@ -419,5 +419,13 @@
       "unaffected": "天气不太影响我"
     },
     "sourceNote": "气象数据来自 Open-Meteo，与星盘计算独立，不改变运势聚焦指数。"
+  },
+  "Install": {
+    "title": "把 ASTRA 放到主屏幕",
+    "androidBody": "安装后可全屏看星盘，无需注册，也不索取任何权限。",
+    "iosBody": "点「分享」→「添加到主屏幕」，即可全屏看星盘，无需注册。",
+    "install": "安装",
+    "dismiss": "暂不",
+    "closeLabel": "关闭安装提示"
   }
 }

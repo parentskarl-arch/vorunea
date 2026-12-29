@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages } from "next-intl/server";
@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { InstallPrompt } from "@/components/layout/InstallPrompt";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -20,6 +21,13 @@ const geistMono = Geist_Mono({
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
 
+export const viewport: Viewport = {
+  themeColor: "#0A0E1E",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -33,6 +41,21 @@ export async function generateMetadata({
   const lang = locale === "zh" ? "zh" : "en";
   return {
     metadataBase: new URL(siteUrl),
+    manifest: "/manifest.webmanifest",
+    applicationName: "ASTRA",
+    icons: {
+      icon: [
+        { url: "/brand/favicon.svg", type: "image/svg+xml" },
+        { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent",
+      title: "ASTRA",
+    },
     title: {
       default: "ASTRA — Your Cosmic Guide",
       template: "%s",
@@ -82,6 +105,7 @@ export default async function LocaleLayout({
           <SiteHeader />
           <div className="flex-1">{children}</div>
           <SiteFooter />
+          <InstallPrompt />
         </NextIntlClientProvider>
       </body>
     </html>

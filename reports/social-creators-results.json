@@ -143,7 +143,7 @@
         {
           "name": "页面 /zh/start",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "分享事件写入",
@@ -317,7 +317,7 @@
         {
           "name": "页面 /en/horoscope",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "页面 /en/privacy",
@@ -491,12 +491,12 @@
         {
           "name": "页面 /zh/ai-astrologer",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "页面 /zh/compatibility",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "页面 /zh/horoscope",
@@ -511,7 +511,7 @@
         {
           "name": "页面 /zh/start",
           "status": "PASS",
-          "detail": "1ms"
+          "detail": "2ms"
         },
         {
           "name": "分享事件写入",
@@ -685,7 +685,7 @@
         {
           "name": "页面 /en/horoscope",
           "status": "PASS",
-          "detail": "1ms"
+          "detail": "2ms"
         },
         {
           "name": "页面 /en/privacy",
@@ -695,7 +695,7 @@
         {
           "name": "页面 /en/start",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "分享事件写入",
@@ -854,17 +854,17 @@
         {
           "name": "页面 /zh/birth-chart",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "3ms"
         },
         {
           "name": "页面 /zh/ai-astrologer",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "3ms"
         },
         {
           "name": "页面 /zh/compatibility",
           "status": "PASS",
-          "detail": "1ms"
+          "detail": "2ms"
         },
         {
           "name": "页面 /zh/horoscope",
@@ -874,12 +874,12 @@
         {
           "name": "页面 /zh/privacy",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "3ms"
         },
         {
           "name": "页面 /zh/start",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "3ms"
         },
         {
           "name": "分享事件写入",
@@ -1048,7 +1048,7 @@
         {
           "name": "页面 /en/compatibility",
           "status": "PASS",
-          "detail": "1ms"
+          "detail": "2ms"
         },
         {
           "name": "页面 /en/horoscope",
@@ -1063,7 +1063,7 @@
         {
           "name": "页面 /en/start",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "3ms"
         },
         {
           "name": "分享事件写入",
@@ -1227,17 +1227,17 @@
         {
           "name": "页面 /zh/ai-astrologer",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "页面 /zh/compatibility",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "页面 /zh/horoscope",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "页面 /zh/privacy",
@@ -1247,7 +1247,7 @@
         {
           "name": "页面 /zh/start",
           "status": "PASS",
-          "detail": "3ms"
+          "detail": "2ms"
         },
         {
           "name": "分享事件写入",
@@ -1421,12 +1421,12 @@
         {
           "name": "页面 /en/horoscope",
           "status": "PASS",
-          "detail": "1ms"
+          "detail": "2ms"
         },
         {
           "name": "页面 /en/privacy",
           "status": "PASS",
-          "detail": "3ms"
+          "detail": "2ms"
         },
         {
           "name": "页面 /en/start",
@@ -1595,7 +1595,7 @@
         {
           "name": "页面 /zh/ai-astrologer",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "页面 /zh/compatibility",
@@ -1610,7 +1610,7 @@
         {
           "name": "页面 /zh/privacy",
           "status": "PASS",
-          "detail": "3ms"
+          "detail": "2ms"
         },
         {
           "name": "页面 /zh/start",
@@ -1774,7 +1774,7 @@
         {
           "name": "页面 /en/birth-chart",
           "status": "PASS",
-          "detail": "2ms"
+          "detail": "1ms"
         },
         {
           "name": "页面 /en/ai-astrologer",
@@ -1789,12 +1789,12 @@
         {
           "name": "页面 /en/horoscope",
           "status": "PASS",
-          "detail": "1ms"
+          "detail": "2ms"
         },
         {
           "name": "页面 /en/privacy",
           "status": "PASS",
-          "detail": "3ms"
+          "detail": "2ms"
         },
         {
           "name": "页面 /en/start",

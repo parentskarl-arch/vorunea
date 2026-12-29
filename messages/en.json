@@ -419,5 +419,13 @@
       "unaffected": "Weather barely affects me"
     },
     "sourceNote": "Weather data from Open-Meteo, calculated independently of your chart; it never changes the horoscope focus indicator."
+  },
+  "Install": {
+    "title": "Keep ASTRA on your home screen",
+    "androidBody": "Install for a full-screen chart, with no sign-up and no permissions required.",
+    "iosBody": "Tap Share, then Add to Home Screen for a full-screen chart. No sign-up needed.",
+    "install": "Install",
+    "dismiss": "Not now",
+    "closeLabel": "Dismiss install tip"
   }
 }
