@@ -25,6 +25,7 @@ const RULES: Record<string, LimitRule> = {
   "/api/cities": { capacity: 120, windowMs: 60_000 },
   "/api/horoscope": { capacity: 120, windowMs: 60_000 },
   "/api/weather": { capacity: 60, windowMs: 60_000 },
+  "/api/daily-draw": { capacity: 120, windowMs: 60_000 },
   "/api/events": { capacity: 60, windowMs: 60_000 },
 };
 

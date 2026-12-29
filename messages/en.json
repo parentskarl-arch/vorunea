@@ -7,6 +7,7 @@
     "aiAstrologer": "AI Astrologer",
     "compatibility": "Love Match",
     "zodiac": "Zodiac",
+    "dailyDraw": "Daily Draw",
     "languageLabel": "Language",
     "english": "English",
     "chinese": "简体中文"
@@ -43,6 +44,10 @@
         "badge": "Phase 2"
       }
     },
+    "drawBannerEyebrow": "FREE EVERY DAY",
+    "drawBannerTitle": "Daily Star Card",
+    "drawBannerBody": "One free card drawn from today's real sky. Check in for Starlight and draw another angle whenever you like.",
+    "drawBannerCta": "Draw today's card",
     "zodiacTitle": "The twelve signs",
     "zodiacSubtitle": "Every sign has a story. Pick yours to begin.",
     "disclaimer": "ASTRA offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice, and makes no guarantees about life outcomes."
@@ -371,12 +376,16 @@
         "title": "7. Your controls",
         "body": "You can export all locally stored ASTRA data as JSON, delete individual saved profiles, or erase every ASTRA browser key with one click. Because there is no account and no server-side profile database, erasing local data removes all personal birth information held by ASTRA."
       },
-      "disclaimer": {
-        "title": "8. Scope and disclaimer",
-        "body": "ASTRA offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2026-12-29."
-      }
+    "points": {
+      "title": "8. Daily Draw and Starlight",
+      "body": "Starlight (✦) is a free, device-local point balance used only for extra Daily Draw cards. It contains no birth details, name, email, coordinates or device identifier, and it is not purchased, sold or transferred. Daily check-ins, the first draw, visiting the horoscope and streak milestones are recorded once per local date in this browser; extra draws deduct 10 ✦. The balance is recomputed from its local transaction entries on load. Erasing local data removes the entire Starlight ledger. When accounts and payments launch together, a server-side ledger will become authoritative and any eligible local balance will migrate 1:1."
+    },
+    "disclaimer": {
+      "title": "9. Scope and disclaimer",
+      "body": "ASTRA offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2026-12-29."
     }
-  },
+  }
+},
   "StartPage": {
     "eyebrow": "FROM THE VIDEO TO YOUR OWN CHART",
     "title": "Your Moon sign is only the beginning",
@@ -427,5 +436,46 @@
     "install": "Install",
     "dismiss": "Not now",
     "closeLabel": "Dismiss install tip"
+  },
+  "DailyDraw": {
+    "eyebrow": "DAILY DRAW · STARLIGHT",
+    "title": "Daily Star Card",
+    "subtitle": "One free card a day, drawn from today's real sky. Extra cards use Starlight.",
+    "balanceLabel": "Starlight",
+    "streakLabel": "Day streak",
+    "checkinButton": "Check in · +10 ✦",
+    "checkedIn": "Checked in today",
+    "drawNow": "Draw today's free card",
+    "drawAgain": "Draw again · 10 ✦",
+    "drawLimit": "All 6 cards drawn today",
+    "insufficient": "Not enough Starlight. Check in tomorrow for +10 ✦.",
+    "clockBackwards": "Your device clock moved back. Starlight is paused until it catches up.",
+    "cardEyebrow": "Card {index} of 6",
+    "freeTag": "Free",
+    "paidTag": "10 ✦",
+    "skyBasis": "Sky basis",
+    "actionTitle": "A small thing to try",
+    "historyTitle": "Today's cards",
+    "historyEmpty": "Your cards for today will appear here.",
+    "rulesTitle": "How Starlight works",
+    "rulesIntro": "No account, no purchase. Starlight lives only in this browser.",
+    "earnCheckin": "Daily check-in",
+    "earnCheckinValue": "+10 ✦ / day",
+    "earnFirst": "First daily draw",
+    "earnFirstValue": "+5 ✦ / day",
+    "earnHoroscope": "Open Daily Horoscope",
+    "earnHoroscopeValue": "+2 ✦ / day",
+    "earnStreak": "Streak milestones (3 / 7 / 14 / 30 days)",
+    "earnStreakValue": "+10 / +25 / +50 / +100 ✦",
+    "spendExtra": "Extra daily draw",
+    "spendExtraValue": "−10 ✦ / draw · max 6 cards a day",
+    "freeNote": "Your first draw each day is free; new visitors start with 20 ✦.",
+    "nextMilestone": "{days} days → +{reward} ✦",
+    "privacyNote": "Starlight and drawn cards stay on this device. No birth details are uploaded, and no location or notification permission is requested.",
+    "disclaimer": "An inspiration card grounded in today's real sky positions. It is not a prediction and does not change your birth chart or horoscope.",
+    "rewardToast": "✦ +{amount} Starlight earned",
+    "spentToast": "✦ −10 Starlight spent",
+    "dateLabel": "Sky date",
+    "viewHoroscope": "See today's horoscope"
   }
 }

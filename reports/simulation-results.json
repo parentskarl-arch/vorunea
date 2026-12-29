@@ -8,15 +8,15 @@
   "issues": [],
   "eventSummary": {
     "day": "2026-12-29",
-    "total": 13,
+    "total": 18,
     "byEvent": {
-      "start_visit": 1,
-      "share_created": 1,
-      "chart_generated": 11
+      "start_visit": 2,
+      "share_created": 3,
+      "chart_generated": 13
     },
     "bySource": {
-      "direct": 3,
-      "shorts": 4,
+      "direct": 6,
+      "shorts": 6,
       "youtube": 4,
       "organic": 1,
       "referral": 1
@@ -54,7 +54,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 9,
+          "latencyMs": 17,
           "httpStatus": 200
         },
         {
@@ -91,7 +91,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 8,
           "httpStatus": 200
         },
         {
@@ -135,7 +135,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 8,
           "httpStatus": "200/200"
         },
         {
@@ -154,7 +154,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 5,
           "httpStatus": 200
         },
         {
@@ -215,7 +215,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 10,
+          "latencyMs": 41,
           "httpStatus": 200
         },
         {
@@ -234,7 +234,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 4,
+          "latencyMs": 10,
           "httpStatus": 200
         },
         {
@@ -243,50 +243,50 @@
             {
               "name": "页面 /en/birth-chart 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/ai-astrologer 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/compatibility 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/horoscope 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
+              "detail": "2ms",
+              "latencyMs": 2
             },
             {
               "name": "页面 /en/zodiac 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "5ms",
+              "latencyMs": 5
             },
             {
               "name": "页面 /en/privacy 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "5ms",
+              "latencyMs": 5
             },
             {
               "name": "页面 /en/start 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "匿名 UTM 转化事件写入",
               "status": "PASS",
               "detail": "source=youtube",
-              "latencyMs": 1
+              "latencyMs": 3
             }
           ],
           "latencyMs": 0,
@@ -857,7 +857,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 7,
+          "latencyMs": 12,
           "httpStatus": 200
         },
         {
@@ -894,7 +894,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 6,
           "httpStatus": 200
         },
         {
@@ -938,7 +938,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 5,
           "httpStatus": "200/200"
         },
         {
@@ -957,7 +957,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 6,
           "httpStatus": 200
         },
         {
@@ -1018,7 +1018,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 13,
+          "latencyMs": 38,
           "httpStatus": 200
         },
         {
@@ -1037,7 +1037,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 8,
           "httpStatus": 200
         },
         {
@@ -1046,38 +1046,38 @@
             {
               "name": "页面 /zh/birth-chart 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "5ms",
+              "latencyMs": 5
             },
             {
               "name": "页面 /zh/ai-astrologer 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
+              "detail": "4ms",
+              "latencyMs": 4
             },
             {
               "name": "页面 /zh/compatibility 200",
-              "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
-            },
-            {
-              "name": "页面 /zh/horoscope 200",
-              "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
-            },
-            {
-              "name": "页面 /zh/zodiac 200",
               "status": "PASS",
               "detail": "3ms",
               "latencyMs": 3
             },
             {
-              "name": "页面 /zh/privacy 200",
+              "name": "页面 /zh/horoscope 200",
               "status": "PASS",
               "detail": "2ms",
               "latencyMs": 2
+            },
+            {
+              "name": "页面 /zh/zodiac 200",
+              "status": "PASS",
+              "detail": "4ms",
+              "latencyMs": 4
+            },
+            {
+              "name": "页面 /zh/privacy 200",
+              "status": "PASS",
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /zh/start 200",
@@ -1655,7 +1655,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 10,
+          "latencyMs": 13,
           "httpStatus": 200
         },
         {
@@ -1692,7 +1692,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 4,
           "httpStatus": 200
         },
         {
@@ -1736,7 +1736,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 4,
           "httpStatus": "200/200"
         },
         {
@@ -1755,7 +1755,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 3,
           "httpStatus": 200
         },
         {
@@ -1816,7 +1816,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 12,
+          "latencyMs": 20,
           "httpStatus": 200
         },
         {
@@ -1835,7 +1835,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 4,
+          "latencyMs": 5,
           "httpStatus": 200
         },
         {
@@ -1844,44 +1844,44 @@
             {
               "name": "页面 /en/birth-chart 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/ai-astrologer 200",
-              "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
-            },
-            {
-              "name": "页面 /en/compatibility 200",
               "status": "PASS",
               "detail": "3ms",
               "latencyMs": 3
             },
             {
+              "name": "页面 /en/compatibility 200",
+              "status": "PASS",
+              "detail": "4ms",
+              "latencyMs": 4
+            },
+            {
               "name": "页面 /en/horoscope 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
+              "detail": "2ms",
+              "latencyMs": 2
             },
             {
               "name": "页面 /en/zodiac 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/privacy 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/start 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "匿名 UTM 转化事件写入",
@@ -2419,7 +2419,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 9,
+          "latencyMs": 13,
           "httpStatus": 200
         },
         {
@@ -2500,7 +2500,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 4,
           "httpStatus": "200/200"
         },
         {
@@ -2586,7 +2586,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 15,
+          "latencyMs": 21,
           "httpStatus": 200
         },
         {
@@ -2605,7 +2605,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 6,
           "httpStatus": 200
         },
         {
@@ -2614,44 +2614,44 @@
             {
               "name": "页面 /zh/birth-chart 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
+              "detail": "6ms",
+              "latencyMs": 6
             },
             {
               "name": "页面 /zh/ai-astrologer 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /zh/compatibility 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /zh/horoscope 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /zh/zodiac 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /zh/privacy 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /zh/start 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "匿名 UTM 转化事件写入",
@@ -3178,7 +3178,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 9,
+          "latencyMs": 12,
           "httpStatus": 200
         },
         {
@@ -3215,7 +3215,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 3,
           "httpStatus": 200
         },
         {
@@ -3259,7 +3259,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 5,
           "httpStatus": "200/200"
         },
         {
@@ -3278,7 +3278,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 3,
           "httpStatus": 200
         },
         {
@@ -3339,7 +3339,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 12,
+          "latencyMs": 16,
           "httpStatus": 200
         },
         {
@@ -3373,14 +3373,14 @@
             {
               "name": "页面 /en/ai-astrologer 200",
               "status": "PASS",
-              "detail": "3ms",
-              "latencyMs": 3
+              "detail": "2ms",
+              "latencyMs": 2
             },
             {
               "name": "页面 /en/compatibility 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/horoscope 200",
@@ -3410,7 +3410,7 @@
               "name": "匿名 UTM 转化事件写入",
               "status": "PASS",
               "detail": "source=direct",
-              "latencyMs": 1
+              "latencyMs": 2
             }
           ],
           "latencyMs": 0,
@@ -3975,7 +3975,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 10,
+          "latencyMs": 13,
           "httpStatus": 200
         },
         {
@@ -4012,7 +4012,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 3,
           "httpStatus": 200
         },
         {
@@ -4056,7 +4056,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 4,
           "httpStatus": "200/200"
         },
         {
@@ -4075,7 +4075,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 3,
           "httpStatus": 200
         },
         {
@@ -4136,7 +4136,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 13,
+          "latencyMs": 14,
           "httpStatus": 200
         },
         {
@@ -4155,7 +4155,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 4,
           "httpStatus": 200
         },
         {
@@ -4164,14 +4164,14 @@
             {
               "name": "页面 /en/birth-chart 200",
               "status": "PASS",
-              "detail": "3ms",
-              "latencyMs": 3
+              "detail": "2ms",
+              "latencyMs": 2
             },
             {
               "name": "页面 /en/ai-astrologer 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/compatibility 200",
@@ -4188,8 +4188,8 @@
             {
               "name": "页面 /en/zodiac 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/privacy 200",
@@ -4765,7 +4765,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 10,
+          "latencyMs": 12,
           "httpStatus": 200
         },
         {
@@ -4802,7 +4802,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 3,
           "httpStatus": 200
         },
         {
@@ -4865,7 +4865,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 3,
           "httpStatus": 200
         },
         {
@@ -4926,7 +4926,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 9,
+          "latencyMs": 16,
           "httpStatus": 200
         },
         {
@@ -4945,7 +4945,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 4,
           "httpStatus": 200
         },
         {
@@ -4954,26 +4954,26 @@
             {
               "name": "页面 /en/birth-chart 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/ai-astrologer 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/compatibility 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/horoscope 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
+              "detail": "2ms",
+              "latencyMs": 2
             },
             {
               "name": "页面 /en/zodiac 200",
@@ -4990,14 +4990,14 @@
             {
               "name": "页面 /en/start 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "匿名 UTM 转化事件写入",
               "status": "PASS",
               "detail": "source=youtube",
-              "latencyMs": 1
+              "latencyMs": 2
             }
           ],
           "latencyMs": 0,
@@ -5730,7 +5730,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 12,
+          "latencyMs": 14,
           "httpStatus": 200
         },
         {
@@ -5749,7 +5749,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 4,
           "httpStatus": 200
         },
         {
@@ -5758,8 +5758,8 @@
             {
               "name": "页面 /zh/birth-chart 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /zh/ai-astrologer 200",
@@ -5776,20 +5776,20 @@
             {
               "name": "页面 /zh/horoscope 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
-            },
-            {
-              "name": "页面 /zh/zodiac 200",
-              "status": "PASS",
               "detail": "2ms",
               "latencyMs": 2
             },
             {
+              "name": "页面 /zh/zodiac 200",
+              "status": "PASS",
+              "detail": "3ms",
+              "latencyMs": 3
+            },
+            {
               "name": "页面 /zh/privacy 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
+              "detail": "2ms",
+              "latencyMs": 2
             },
             {
               "name": "页面 /zh/start 200",
@@ -6335,7 +6335,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 10,
+          "latencyMs": 11,
           "httpStatus": 200
         },
         {
@@ -6372,7 +6372,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 3,
           "httpStatus": 200
         },
         {
@@ -6416,7 +6416,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 5,
           "httpStatus": "200/200"
         },
         {
@@ -6496,7 +6496,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 12,
+          "latencyMs": 14,
           "httpStatus": 200
         },
         {
@@ -6515,7 +6515,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 3,
+          "latencyMs": 4,
           "httpStatus": 200
         },
         {
@@ -6524,38 +6524,38 @@
             {
               "name": "页面 /en/birth-chart 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/ai-astrologer 200",
               "status": "PASS",
-              "detail": "2ms",
-              "latencyMs": 2
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/compatibility 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
+              "detail": "2ms",
+              "latencyMs": 2
             },
             {
               "name": "页面 /en/horoscope 200",
-              "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
-            },
-            {
-              "name": "页面 /en/zodiac 200",
               "status": "PASS",
               "detail": "2ms",
               "latencyMs": 2
             },
             {
+              "name": "页面 /en/zodiac 200",
+              "status": "PASS",
+              "detail": "3ms",
+              "latencyMs": 3
+            },
+            {
               "name": "页面 /en/privacy 200",
               "status": "PASS",
-              "detail": "1ms",
-              "latencyMs": 1
+              "detail": "3ms",
+              "latencyMs": 3
             },
             {
               "name": "页面 /en/start 200",
@@ -7205,7 +7205,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 2,
+          "latencyMs": 4,
           "httpStatus": "200/200"
         },
         {
@@ -7285,7 +7285,7 @@
               "latencyMs": 0
             }
           ],
-          "latencyMs": 12,
+          "latencyMs": 15,
           "httpStatus": 200
         },
         {
@@ -7337,8 +7337,8 @@
             {
               "name": "页面 /zh/zodiac 200",
               "status": "PASS",
-              "detail": "3ms",
-              "latencyMs": 3
+              "detail": "2ms",
+              "latencyMs": 2
             },
             {
               "name": "页面 /zh/privacy 200",

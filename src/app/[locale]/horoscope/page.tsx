@@ -17,6 +17,7 @@ import {
 } from "@/features/horoscope/calculator";
 import { DAILY_TIPS, THEME_NOTES } from "@/features/horoscope/copy";
 import { WeatherContextCard } from "@/components/astrology/WeatherContextCard";
+import { HoroscopePointsGrant } from "@/components/astrology/HoroscopePointsGrant";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
 
@@ -65,6 +66,7 @@ export default async function HoroscopePage({
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-14">
+      <HoroscopePointsGrant />
       <div className="mb-10 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">ASTRA · DAILY HOROSCOPE</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>

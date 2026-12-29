@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "",
     "/horoscope",
+    "/daily-draw",
     "/birth-chart",
     "/ai-astrologer",
     "/compatibility",

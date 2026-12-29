@@ -7,12 +7,20 @@
  */
 
 import type { City } from "../features/birth-chart/cities";
+import { POINTS_KEY } from "../features/daily-draw/ledger";
+import { DRAW_HISTORY_KEY } from "./daily-draw-store";
 import { clearSessionProfile } from "./session-profile";
 
 export const PROFILES_KEY = "astra.profiles.v1";
 export const CONSENT_KEY = "astra.profile-consent.v1";
 export const EVENTS_KEY = "astra.events.v1";
-export const LOCAL_DATA_KEYS = [PROFILES_KEY, CONSENT_KEY, EVENTS_KEY] as const;
+export const LOCAL_DATA_KEYS = [
+  PROFILES_KEY,
+  CONSENT_KEY,
+  EVENTS_KEY,
+  POINTS_KEY,
+  DRAW_HISTORY_KEY,
+] as const;
 
 export interface SavedProfile {
   id: string;
@@ -152,6 +160,15 @@ export function recordLocalEvent(name: string): void {
   writeJson(EVENTS_KEY, events.slice(-MAX_EVENTS));
 }
 
+function readPointsRaw(): unknown {
+  try {
+    const raw = storage()?.getItem(POINTS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function exportLocalData(): string {
   return JSON.stringify(
     {
@@ -159,6 +176,8 @@ export function exportLocalData(): string {
       consent: hasConsent(),
       profiles: listProfiles(),
       events: listLocalEvents(),
+      starlight: readPointsRaw(),
+      dailyDraw: readJson<unknown>(DRAW_HISTORY_KEY, null),
     },
     null,
     2

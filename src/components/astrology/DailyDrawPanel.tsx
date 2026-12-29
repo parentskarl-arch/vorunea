@@ -1,0 +1,319 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  EXTRA_DRAW_COST,
+  MAX_DRAWS_PER_DAY,
+  applyCheckIn,
+  applyExtraDraw,
+  applyFirstDraw,
+  createInitialLedger,
+  deviceLocalDate,
+  pointsSummary,
+  type LedgerErrorCode,
+  type PointsLedger,
+} from "@/features/daily-draw/ledger";
+import { buildDailyDraw, buildSkySummary, type DailyDrawCard } from "@/features/daily-draw/fortune";
+import type { DailySky } from "@/features/horoscope/calculator";
+import { readDrawHistory, writeDrawHistory } from "@/lib/daily-draw-store";
+import { readPointsLedger, writePointsLedger } from "@/lib/points-store";
+import type { Locale } from "@/types";
+
+type Notice = { kind: "reward" | "spent" | "error"; text: string } | null;
+
+const ERROR_KEYS: Record<LedgerErrorCode, string> = {
+  invalid_date: "clockBackwards",
+  clock_backwards: "clockBackwards",
+  already_claimed: "checkedIn",
+  free_draw_first: "drawNow",
+  draw_limit_reached: "drawLimit",
+  insufficient_points: "insufficient",
+};
+
+/**
+ * Interactive Daily Draw and Starlight panel.
+ *
+ * All state lives in this browser: the points ledger and today's revealed card
+ * indices. Sky data comes from the same-origin `/api/daily-draw` endpoint for
+ * the device-local date; no birth details or permissions are involved.
+ */
+export function DailyDrawPanel() {
+  const t = useTranslations("DailyDraw");
+  const locale: Locale = useLocale() === "zh" ? "zh" : "en";
+  const [today, setToday] = useState<string | null>(null);
+  const [sky, setSky] = useState<DailySky | null>(null);
+  const [ledger, setLedger] = useState<PointsLedger | null>(null);
+  const [indexes, setIndexes] = useState<number[]>([]);
+  const [notice, setNotice] = useState<Notice>(null);
+  const [showRules, setShowRules] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const date = deviceLocalDate();
+      setToday(date);
+      setLedger(readPointsLedger(date));
+      setIndexes(readDrawHistory(date));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    if (!today) return;
+    const controller = new AbortController();
+    fetch(`/api/daily-draw?date=${today}`, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { sky?: DailySky } | null) => {
+        if (data?.sky) setSky(data.sky);
+      })
+      .catch(() => {
+        // Render stays usable with the points balance even if sky fetch fails.
+      });
+    return () => controller.abort();
+  }, [today]);
+
+  // Static SSR baseline: deterministic, no clock read, so hydration is clean.
+  const baselineDate = "2000-01-01";
+  const currentLedger = ledger ?? createInitialLedger(baselineDate);
+  const currentDate = today ?? baselineDate;
+  const ready = Boolean(today && ledger);
+  const summary = pointsSummary(currentLedger, currentDate);
+  const skySummary = sky ? buildSkySummary(sky, locale) : null;
+  const cards: DailyDrawCard[] =
+    sky ? indexes.map((index) => buildDailyDraw(currentDate, index, locale, sky)) : [];
+  const latest = cards[cards.length - 1] ?? null;
+  const nextIndex = indexes.length + 1;
+  const canDraw = ready && Boolean(sky) && !summary.clockBackwards && nextIndex <= MAX_DRAWS_PER_DAY;
+  const canAfford = nextIndex === 1 || summary.balance >= EXTRA_DRAW_COST;
+
+  function showError(code?: LedgerErrorCode) {
+    setNotice({ kind: "error", text: t(ERROR_KEYS[code ?? "clock_backwards"]) });
+  }
+
+  function commit(next: PointsLedger) {
+    writePointsLedger(next);
+    setLedger(next);
+  }
+
+  function handleCheckIn() {
+    if (!ready) return;
+    const result = applyCheckIn(currentLedger, currentDate, new Date().toISOString());
+    if (!result.ok) {
+      showError(result.code);
+      return;
+    }
+    commit(result.ledger);
+    setNotice({ kind: "reward", text: t("rewardToast", { amount: result.reward }) });
+  }
+
+  function handleDraw() {
+    if (!sky || !canDraw) return;
+    const first = nextIndex === 1;
+    const result = first
+      ? applyFirstDraw(currentLedger, currentDate, new Date().toISOString())
+      : applyExtraDraw(currentLedger, currentDate, new Date().toISOString());
+    if (!result.ok) {
+      showError(result.code);
+      return;
+    }
+    const nextIndexes = [...indexes, nextIndex];
+    writeDrawHistory(currentDate, nextIndexes);
+    setIndexes(nextIndexes);
+    commit(result.ledger);
+    if (first) {
+      setNotice({ kind: "reward", text: t("rewardToast", { amount: result.reward }) });
+    } else {
+      setNotice({ kind: "spent", text: t("spentToast") });
+    }
+  }
+
+  const drawButtonText =
+    nextIndex === 1
+      ? t("drawNow")
+      : nextIndex > MAX_DRAWS_PER_DAY
+        ? t("drawLimit")
+        : t("drawAgain");
+
+  return (
+    <main className="mx-auto max-w-4xl px-5 py-12 sm:py-16">
+      <p className="text-xs tracking-[0.3em] text-[var(--accent)]">{t("eyebrow")}</p>
+      <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
+      <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">{t("subtitle")}</p>
+
+      {/* Starlight balance and daily check-in */}
+      <section className="mt-8 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4">
+          <p className="text-xs text-[var(--muted)]">{t("balanceLabel")}</p>
+          <p className="mt-2 text-2xl font-semibold text-[var(--accent)]">✦ {summary.balance}</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">{t("freeNote")}</p>
+        </div>
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4">
+          <p className="text-xs text-[var(--muted)]">{t("streakLabel")}</p>
+          <p className="mt-2 text-2xl font-semibold text-[var(--foreground)]">{summary.streak}</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            {summary.nextMilestone
+              ? t("nextMilestone", {
+                  days: summary.nextMilestone.days - summary.streak,
+                  reward: summary.nextMilestone.reward,
+                })
+              : "✦"}
+          </p>
+        </div>
+        <div className="flex flex-col justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4">
+          <button
+            type="button"
+            onClick={handleCheckIn}
+            disabled={!ready || summary.checkedIn || summary.clockBackwards}
+            className="min-h-11 w-full rounded-full border border-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[#0b0f1e] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {summary.checkedIn ? t("checkedIn") : t("checkinButton")}
+          </button>
+        </div>
+      </section>
+
+      {/* Real sky of the device-local date */}
+      {skySummary && (
+        <section className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-4 py-3 text-xs text-[var(--muted)]">
+          <span>{t("dateLabel")}: {skySummary.date}</span>
+          <span>☉ {skySummary.sunSignLabel}</span>
+          <span>☽ {skySummary.moonSignLabel}</span>
+          <span>{skySummary.moonPhaseLabel} · {skySummary.illumination}%</span>
+        </section>
+      )}
+
+      {summary.clockBackwards && (
+        <p className="mt-4 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-200">
+          {t("clockBackwards")}
+        </p>
+      )}
+
+      {/* Draw action */}
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={handleDraw}
+          disabled={!canDraw || !canAfford}
+          className="min-h-12 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {drawButtonText}
+        </button>
+        {nextIndex <= MAX_DRAWS_PER_DAY && !canAfford && (
+          <span className="text-xs text-[var(--muted)]">{t("insufficient")}</span>
+        )}
+        {nextIndex > MAX_DRAWS_PER_DAY && (
+          <span className="text-xs text-[var(--muted)]">{t("drawLimit")}</span>
+        )}
+      </div>
+
+      {notice && (
+        <p
+          role="status"
+          className={`mt-4 text-xs ${notice.kind === "error" ? "text-amber-200" : "text-[var(--accent)]"}`}
+        >
+          {notice.text}
+        </p>
+      )}
+
+      {/* Revealed card */}
+      <section className="mt-8 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
+        {latest ? (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="tracking-[0.2em] text-[var(--accent)]">
+                {t("cardEyebrow", { index: latest.drawIndex })}
+              </span>
+              <span className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-[var(--muted)]">
+                {latest.tierLabel} · {latest.isFree ? t("freeTag") : t("paidTag")}
+              </span>
+            </div>
+            <div className="mt-6 flex items-center gap-4">
+              <span className="text-4xl text-[var(--accent)]" aria-hidden="true">{latest.glyph}</span>
+              <div>
+                <p className="text-xs tracking-wider text-[var(--muted)]">{latest.tierLabel}</p>
+                <h2 className="mt-1 text-2xl font-semibold">{latest.title}</h2>
+              </div>
+            </div>
+            <p className="mt-6 text-sm leading-7 text-[var(--foreground)]">{latest.line}</p>
+            <div className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
+              <p className="text-xs text-[var(--muted)]">{t("skyBasis")} · {latest.anchorLabel}</p>
+              <p className="mt-1 text-sm text-[var(--accent-soft)]">{latest.skyFact}</p>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs text-[var(--muted)]">{t("actionTitle")}</p>
+              <p className="mt-1 text-sm text-[var(--foreground)]">{latest.action}</p>
+            </div>
+          </>
+        ) : (
+          <div className="flex min-h-56 flex-col items-center justify-center text-center">
+            <span className="text-5xl text-[var(--accent)]" aria-hidden="true">✧</span>
+            <p className="mt-5 max-w-md text-sm leading-7 text-[var(--muted)]">
+              {t("subtitle")}
+            </p>
+          </div>
+        )}
+      </section>
+
+      {/* Today's revealed cards */}
+      {cards.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-base font-semibold text-[var(--accent-soft)]">{t("historyTitle")}</h2>
+          <ul className="mt-4 space-y-2">
+            {cards.map((card) => (
+              <li
+                key={card.drawIndex}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3 text-xs"
+              >
+                <span className="text-[var(--foreground)]">
+                  {card.glyph} {t("cardEyebrow", { index: card.drawIndex })} · {card.title}
+                </span>
+                <span className="text-[var(--muted)]">{card.skyFact}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Rules */}
+      <section className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
+        <button
+          type="button"
+          onClick={() => setShowRules((v) => !v)}
+          aria-expanded={showRules}
+          className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm font-semibold text-[var(--accent-soft)]"
+        >
+          <span>{t("rulesTitle")}</span>
+          <span className="text-xs text-[var(--muted)]">{showRules ? "−" : "+"}</span>
+        </button>
+        {showRules && (
+          <div className="mt-4 space-y-4 text-xs leading-6 text-[var(--muted)]">
+            <p>{t("rulesIntro")}</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="rounded-xl border border-[var(--border-subtle)] p-3">
+                <p className="text-[var(--foreground)]">{t("earnCheckin")}</p>
+                <p className="text-[var(--accent)]">{t("earnCheckinValue")}</p>
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] p-3">
+                <p className="text-[var(--foreground)]">{t("earnFirst")}</p>
+                <p className="text-[var(--accent)]">{t("earnFirstValue")}</p>
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] p-3">
+                <p className="text-[var(--foreground)]">{t("earnHoroscope")}</p>
+                <p className="text-[var(--accent)]">{t("earnHoroscopeValue")}</p>
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] p-3">
+                <p className="text-[var(--foreground)]">{t("earnStreak")}</p>
+                <p className="text-[var(--accent)]">{t("earnStreakValue")}</p>
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] p-3">
+                <p className="text-[var(--foreground)]">{t("spendExtra")}</p>
+                <p className="text-[var(--accent)]">{t("spendExtraValue")}</p>
+              </div>
+            </div>
+            <p>{t("privacyNote")}</p>
+            <p>{t("disclaimer")}</p>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

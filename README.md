@@ -156,8 +156,29 @@ astra/
 
 - **PWA 安装**：`public/manifest.webmanifest`（`start_url="/en"`、`display="standalone"`、深空底色、192/512 `any` 与 `maskable` 图标、`/en/horoscope` 与 `/en/birth-chart` 快捷入口）；图标由 `scripts/build-pwa-icons.py` 按品牌星芒确定性生成，另有 180×180 `apple-touch-icon.png`。`layout.tsx` 输出 `themeColor="#0A0E1E"`、`appleWebApp` 与图标元数据。
 - **主屏安装提示**：`src/components/layout/InstallPrompt.tsx` 中英双语，Android/Chrome 接 `beforeinstallprompt` 显示安装按钮，iOS Safari 显示「分享 → 添加到主屏幕」引导；会话内可关闭且只出现一次，不弹注册、不索取定位或通知权限。
-- **375px 窄屏**：`scripts/check-mobile-375.py` 通过 Chrome DevTools Protocol 以 375×812 视口逐一核对 13 个中英页面，断言零横向滚动、可点区域 ≥ 40px、清单与主题色就位，并验证 iOS 安装提示出现与关闭；表单复选项、高级选项、DST 二选一、日期与隐私按钮均已扩至 ≥ 44px 触控区，星盘圆盘字号同步放大。
+- **375px 窄屏**：`scripts/check-mobile-375.py` 通过 Chrome DevTools Protocol 以 375×812 视口逐一核对 15 个中英页面，断言零横向滚动、可点区域 ≥ 40px、清单与主题色就位，并验证 iOS 安装提示出现与关闭、每日星签的打卡/首签/加抽/余额不足交互；表单复选项、高级选项、DST 二选一、日期与隐私按钮均已扩至 ≥ 44px 触控区，星盘圆盘字号同步放大。
 - **正式域名开关（部署时）**：`NEXT_PUBLIC_SITE_URL` 设为正式域名后，canonical、Open Graph、sitemap、robots 与分享卡右下角域名水印一并生效；达人模拟中愿意分享的创作者由 7/10 提升至 9/10。本地预览刻意不显示水印。
+
+## 每日星签与星尘积分体系（免注册阶段）
+
+**产品定位**：`/[locale]/daily-draw` 提供每日一签，首签免费，加抽消耗「星尘 ✦」。星尘是免费、设备本地、不可购买/转让的积分，仅用于换一个当日天象视角再抽签；不与账号、支付挂钩，符合已拍板的「免注册，账号支付合并上线」约束。
+
+**签文真实性**：12 张双语灵感签（静水 / 流光 / 星耀三档，不含吉凶与预测）由 `src/features/daily-draw/fortune.ts` 以当日真实星象（日期序数、月亮星座、月相）作确定性种子选出，步长 5 与 12 互质，保证当日 6 签不重复；每张签打印对应的真实天体度数或月相/相位作为「星象依据」。语言切换不改变签号；星签独立于星盘计算，不改写运势结果。
+
+**积分规则（单一权威实现：`src/features/daily-draw/ledger.ts`）**
+
+| 事件 | 分值 | 频次 | 说明 |
+| --- | --- | --- | --- |
+| `welcome` 体验金 | +20 ✦ | 一次性 | 账本创建时的 `baseBalance`，新用户即可体验加抽 |
+| `checkin` 每日打卡 | +10 ✦ | 每本机日期 1 次 | 手动点击领取 |
+| `first_draw` 当日首签 | +5 ✦ | 每本机日期 1 次 | 免费抽第 1 签时发放 |
+| `horoscope_visit` 打开每日运势 | +2 ✦ | 每本机日期 1 次 | 由 `HoroscopePointsGrant` 在挂载时发放 |
+| `streak_3 / 7 / 14 / 30` 连续打卡 | +10 / +25 / +50 / +100 ✦ | 达成当天各 1 次 | 按连续自然日累计，断签归零重算 |
+| `extra_draw` 加抽星签 | −10 ✦ | 每日最多 5 次 | 每天总计 6 签，余额不足明确提示 |
+
+**防刷与一致性**：所有日粒度事件按设备本地日期 `YYYY-MM-DD` 去重；`highWaterDate` 拦截设备时钟回拨后的一切写入；余额始终由 `baseBalance + sum(entries.delta)` 重算，损坏或篡改的 balance 会被流水修复；流水超过 500 条时把最旧条目折叠进 `baseBalance`，重算不失真。不做分享/邀请加分，避免诱导分享与机器刷分。
+
+**隐私与迁移**：账本仅存日期、积分、事件类型与流水，不含姓名、出生资料、坐标或设备标识；与 `astra.daily-draw.v1`（当日已揭晓签序号）一起加入 `LOCAL_DATA_KEYS`，隐私页一键清除与 JSON 导出同步覆盖，且无需保存出生资料的同意即可运行。账号与支付合并上线时，服务端账本成为权威来源，本机余额按 1:1 一次性迁移并以服务端事件流水去重，防止多设备叠加刷分。
 
 ### 内测部署步骤（Vercel）
 
@@ -179,10 +200,11 @@ node scripts/verify-day8-10.mjs      # 25 项
 node scripts/verify-content-quality.mjs   # 9 项
 node scripts/verify-interaction-flow.mjs  # 3 项
 node scripts/verify-weather.mjs      # 10 项
-python3 scripts/check-mobile-375.py  # 14 项
+node scripts/verify-daily-draw.mjs   # 21 项
+python3 scripts/check-mobile-375.py  # 23 项
 ```
 
-合计 **124 项**端到端与确定性验收（9 个 `verify-*.mjs`）+ **14 项**375px 移动专项；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟；中英消息键 354/354 一致。
+合计 **145 项**端到端与确定性验收（10 个 `verify-*.mjs`）+ **23 项**375px 移动与每日星签交互专项；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟，总计 **714/714**；中英消息键 400/400 一致。
 
 ## Day 1 验收清单
 

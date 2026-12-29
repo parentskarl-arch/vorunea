@@ -7,15 +7,15 @@
   "issues": [],
   "eventSummary": {
     "day": "2026-12-29",
-    "total": 13,
+    "total": 18,
     "byEvent": {
-      "start_visit": 1,
-      "share_created": 1,
-      "chart_generated": 11
+      "start_visit": 2,
+      "share_created": 3,
+      "chart_generated": 13
     },
     "bySource": {
-      "direct": 3,
-      "shorts": 4,
+      "direct": 6,
+      "shorts": 6,
       "youtube": 4,
       "organic": 1,
       "referral": 1

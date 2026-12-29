@@ -25,6 +25,8 @@ PAGES = [
     ("zh-birth-chart", "/zh/birth-chart"),
     ("en-horoscope", "/en/horoscope"),
     ("zh-horoscope", "/zh/horoscope"),
+    ("en-daily-draw", "/en/daily-draw"),
+    ("zh-daily-draw", "/zh/daily-draw"),
     ("en-ai-astrologer", "/en/ai-astrologer"),
     ("zh-ai-astrologer", "/zh/ai-astrologer"),
     ("en-compatibility", "/en/compatibility"),
@@ -198,6 +200,66 @@ def main():
                 print("  overflow:", json.dumps(data["overflow"], ensure_ascii=False))
             if data["smallTargets"]:
                 print("  small:", json.dumps(data["smallTargets"], ensure_ascii=False))
+        # Daily Draw end-to-end interaction: check-in, free draw, paid extra draws, insufficient balance.
+        cdp.call("Page.navigate", {"url": BASE + "/en"})
+        time.sleep(0.6)
+        cdp.call("Runtime.evaluate", {
+            "expression": "localStorage.removeItem('astra.points.v1'); localStorage.removeItem('astra.daily-draw.v1');",
+            "returnByValue": True,
+        })
+        cdp.call("Page.navigate", {"url": BASE + "/en/daily-draw"})
+        time.sleep(1.3)
+        click_js = """(label) => {
+          const btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes(label));
+          if (!btn || btn.disabled) return false;
+          btn.click();
+          return true;
+        }"""
+        def click(label):
+            return cdp.call("Runtime.evaluate", {
+                "expression": f"({click_js})({json.dumps(label)})",
+                "returnByValue": True,
+            })["result"]["value"]
+
+        def balance():
+            raw = cdp.call("Runtime.evaluate", {
+                "expression": "JSON.parse(localStorage.getItem('astra.points.v1') || 'null')",
+                "returnByValue": True,
+            })["result"]["value"]
+            return None if raw is None else raw["balance"]
+
+        steps = [
+            ("checkin", "Check in", 30),
+            ("free draw", "Draw today's free card", 35),
+            ("extra draw 1", "Draw again", 25),
+            ("extra draw 2", "Draw again", 15),
+            ("extra draw 3", "Draw again", 5),
+        ]
+        interaction_ok = True
+        for name, label, expected in steps:
+            clicked_ok = click(label)
+            time.sleep(0.25)
+            actual = balance()
+            step_ok = clicked_ok and actual == expected
+            interaction_ok = interaction_ok and step_ok
+            print(f"{'PASS' if step_ok else 'FAIL'} daily-draw-{name}: balance={actual} expected={expected}")
+        blocked = cdp.call("Runtime.evaluate", {
+            "expression": """(() => {
+              const btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Draw again'));
+              return Boolean(btn && btn.disabled && document.body.innerText.includes('Not enough Starlight'));
+            })()""",
+            "returnByValue": True,
+        })["result"]["value"]
+        history = cdp.call("Runtime.evaluate", {
+            "expression": "JSON.parse(localStorage.getItem('astra.daily-draw.v1') || 'null')",
+            "returnByValue": True,
+        })["result"]["value"]
+        history_ok = bool(history and history["indexes"] == [1, 2, 3, 4])
+        interaction_ok = interaction_ok and blocked and history_ok
+        print(f"{'PASS' if interaction_ok else 'FAIL'} daily-draw-insufficient: blocked={blocked} history={history['indexes'] if history else None}")
+        if not interaction_ok:
+            failures += 1
+
         # iOS Safari home-screen hint: appears once, dismisses, and stays dismissed in-session.
         cdp.call("Network.enable")
         cdp.call("Network.setUserAgentOverride", {
@@ -230,7 +292,7 @@ def main():
         if not (shown and dismissed):
             failures += 1
         cdp.close()
-        print(f"total={len(PAGES) + 1} failures={failures}")
+        print(f"total={len(PAGES) + 8} failures={failures}")
         sys.exit(1 if failures else 0)
     finally:
         proc.terminate()

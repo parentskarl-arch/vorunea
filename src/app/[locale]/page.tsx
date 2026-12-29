@@ -64,6 +64,22 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-5">
+        <Link
+          href="/daily-draw"
+          className="card-hover flex flex-col gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-6 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <p className="text-xs tracking-[0.25em] text-[var(--accent)]">{t("drawBannerEyebrow")}</p>
+            <h2 className="mt-2 text-xl font-semibold">{t("drawBannerTitle")}</h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--muted)]">{t("drawBannerBody")}</p>
+          </div>
+          <span className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] px-6 text-xs font-semibold text-[#0b0f1e]">
+            {t("drawBannerCta")}
+          </span>
+        </Link>
+      </section>
+
       <section className="mx-auto max-w-6xl px-5 py-16">
         <div className="mb-8">
           <h2 className="text-2xl font-semibold sm:text-3xl">{t("featuresTitle")}</h2>

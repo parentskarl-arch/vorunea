@@ -7,6 +7,7 @@
     "aiAstrologer": "AI 占星师",
     "compatibility": "爱情合盘",
     "zodiac": "十二星座",
+    "dailyDraw": "每日星签",
     "languageLabel": "语言",
     "english": "English",
     "chinese": "简体中文"
@@ -43,6 +44,10 @@
         "badge": "Phase 2"
       }
     },
+    "drawBannerEyebrow": "每天免费一次",
+    "drawBannerTitle": "每日星签",
+    "drawBannerBody": "依据当天真实星象揭晓一张星签，首签免费；打卡攒星尘，还能换个角度再抽一签。",
+    "drawBannerCta": "抽取今日星签",
     "zodiacTitle": "十二星座",
     "zodiacSubtitle": "每个星座都有自己的故事，从这里开始。",
     "disclaimer": "ASTRA 提供占星文化娱乐与自我探索内容，不提供科学、医疗、财务或法律建议，也不对爱情、财富或人生结果作出任何保证。"
@@ -371,12 +376,16 @@
         "title": "7. 你的权利",
         "body": "你可以把本机全部 ASTRA 数据导出为 JSON、逐条删除已保存档案，或一键清除本机全部数据。由于没有账号、也没有服务端档案库，清除本机数据即删除 ASTRA 持有的全部个人出生信息。"
       },
-      "disclaimer": {
-        "title": "8. 适用范围与免责",
-        "body": "ASTRA 提供占星文化娱乐与自我探索内容，不提供科学、医疗、财务或法律建议，也不对爱情、财富或人生结果作出任何保证。政策版本：2026-12-29。"
-      }
+    "points": {
+      "title": "8. 每日星签与星尘积分",
+      "body": "星尘（✦）是免费的设备本地积分，仅用于每日星签加抽。它不包含出生资料、姓名、邮箱、坐标或设备标识，不可购买、出售或转让。每日打卡、当日首签、打开每日运势与连续打卡里程碑均按本机日期每天只计一次；加抽每次扣 10 ✦。加载时会依据本地流水重新核算余额。清除本地数据会一并抹除全部星尘账本。待账号与支付同一次上线时，服务端账本将成为权威来源，符合条件的本地余额按 1:1 迁移。"
+    },
+    "disclaimer": {
+      "title": "9. 适用范围与免责",
+      "body": "ASTRA 提供占星文化娱乐与自我探索内容，不提供科学、医疗、财务或法律建议，也不对爱情、财富或人生结果作出任何保证。政策版本：2026-12-29。"
     }
-  },
+  }
+},
   "StartPage": {
     "eyebrow": "从视频走进你的专属星盘",
     "title": "月亮星座，只是起点",
@@ -427,5 +436,46 @@
     "install": "安装",
     "dismiss": "暂不",
     "closeLabel": "关闭安装提示"
+  },
+  "DailyDraw": {
+    "eyebrow": "每日星签 · 星尘",
+    "title": "每日星签",
+    "subtitle": "每天首签免费，由当天真实星象揭晓；想换个角度，用星尘再抽一签。",
+    "balanceLabel": "星尘",
+    "streakLabel": "连续打卡",
+    "checkinButton": "每日打卡 · +10 ✦",
+    "checkedIn": "今日已打卡",
+    "drawNow": "免费抽取今日星签",
+    "drawAgain": "再抽一签 · 10 ✦",
+    "drawLimit": "今日 6 张星签已全部揭晓",
+    "insufficient": "星尘不足，明天打卡可得 +10 ✦。",
+    "clockBackwards": "检测到设备时间回拨，星尘功能已暂停，待时间恢复后继续。",
+    "cardEyebrow": "第 {index} / 6 张",
+    "freeTag": "免费",
+    "paidTag": "10 ✦",
+    "skyBasis": "星象依据",
+    "actionTitle": "今天可以试一件小事",
+    "historyTitle": "今日已抽星签",
+    "historyEmpty": "今天抽到的星签会显示在这里。",
+    "rulesTitle": "星尘积分规则",
+    "rulesIntro": "免注册、不付费，星尘只保存在当前浏览器。",
+    "earnCheckin": "每日打卡",
+    "earnCheckinValue": "+10 ✦ / 天",
+    "earnFirst": "当日首签",
+    "earnFirstValue": "+5 ✦ / 天",
+    "earnHoroscope": "打开每日运势",
+    "earnHoroscopeValue": "+2 ✦ / 天",
+    "earnStreak": "连续打卡里程碑（3 / 7 / 14 / 30 天）",
+    "earnStreakValue": "+10 / +25 / +50 / +100 ✦",
+    "spendExtra": "加抽星签",
+    "spendExtraValue": "−10 ✦ / 次 · 每天最多 6 签",
+    "freeNote": "每天第一签免费；新用户初始赠送 20 ✦。",
+    "nextMilestone": "再连续 {days} 天 → +{reward} ✦",
+    "privacyNote": "星尘与抽到的星签仅存本机，不上传出生资料，也不索取定位或通知权限。",
+    "disclaimer": "灵感签由当日真实星象确定性生成，不是预测，也不改变你的出生星盘与每日运势。",
+    "rewardToast": "✦ 获得 {amount} 星尘",
+    "spentToast": "✦ 消耗 10 星尘",
+    "dateLabel": "星象日期",
+    "viewHoroscope": "查看今日运势"
   }
 }
