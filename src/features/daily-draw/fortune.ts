@@ -47,7 +47,7 @@ const PLANET_NAMES: Record<string, { en: string; zh: string }> = {
   Saturn: { en: "Saturn", zh: "土星" },
 };
 
-const STEP = 5; // Coprime with 12: the first 12 draws never repeat a card.
+const STEP = 5; // Coprime with 24: the first 24 draws never repeat a card.
 
 export interface DailyDrawCard {
   date: string;

@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import {
@@ -20,6 +21,7 @@ import { WeatherContextCard } from "@/components/astrology/WeatherContextCard";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
 import { HoroscopeVisitTracker } from "@/components/astrology/HoroscopeVisitTracker";
 import { HoroscopePointsGrant } from "@/components/astrology/HoroscopePointsGrant";
+import { LocalDateSync } from "@/components/astrology/LocalDateSync";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
 
@@ -47,6 +49,9 @@ export default async function HoroscopePage({
   const lang: Locale = locale === "zh" ? "zh" : "en";
   const { date: requestedDate } = await searchParams;
   const today = utcToday();
+  // Visitors east of UTC live their local day up to ~14h ahead of the UTC
+  // clock, so the selectable range extends one day past the UTC today.
+  const maxDate = new Date((dateOrdinal(today) + 1) * 86400000).toISOString().slice(0, 10);
   const minDate = new Date((dateOrdinal(today) - MAX_LOOKBACK_DAYS) * 86400000)
     .toISOString()
     .slice(0, 10);
@@ -54,7 +59,7 @@ export default async function HoroscopePage({
   const validRequest =
     typeof requestedDate === "string" &&
     isValidDateStr(requestedDate) &&
-    dateOrdinal(requestedDate) <= dateOrdinal(today) &&
+    dateOrdinal(requestedDate) <= dateOrdinal(maxDate) &&
     dateOrdinal(requestedDate) >= dateOrdinal(minDate);
   const date = validRequest ? requestedDate! : today;
   const dateInvalid = Boolean(requestedDate) && !validRequest;
@@ -69,6 +74,9 @@ export default async function HoroscopePage({
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-14">
+      <Suspense fallback={null}>
+        <LocalDateSync renderedDate={date} />
+      </Suspense>
       <HoroscopePointsGrant />
       <HoroscopeVisitTracker event="horoscope_daily_visit" />
       <div className="mb-8 text-center">
@@ -94,7 +102,7 @@ export default async function HoroscopePage({
           type="date"
           defaultValue={date}
           min={minDate}
-          max={today}
+          max={maxDate}
           className="min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-3 py-2 text-sm text-[var(--foreground)]"
         />
         <button
@@ -110,7 +118,7 @@ export default async function HoroscopePage({
         </p>
       )}
 
-      <WeatherContextCard isToday={date === today} />
+      <WeatherContextCard isToday={dateOrdinal(date) >= dateOrdinal(today)} />
 
       <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">

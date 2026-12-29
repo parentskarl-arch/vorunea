@@ -206,8 +206,8 @@ ok("fortune-varies-across-dates", () => {
 });
 
 ok("fortune-cards-complete", () => {
-  assert.equal(DRAW_CARDS.length, 12);
-  assert.equal(new Set(DRAW_CARDS.map((c) => c.id)).size, 12);
+  assert.equal(DRAW_CARDS.length, 24);
+  assert.equal(new Set(DRAW_CARDS.map((c) => c.id)).size, 24);
   for (const c of DRAW_CARDS) {
     assert.ok(c.title.en && c.title.zh);
     assert.ok(c.line.en && c.line.zh);
@@ -265,7 +265,7 @@ function flatten(obj, prefix = "") {
 await checkAsync("en/zh message keys match", async () => {
   const en = flatten(enMessages);
   const zh = flatten(zhMessages);
-  assert.equal(en.size, 493);
+  assert.equal(en.size, 504);
   assert.deepEqual(en, zh);
 });
 

@@ -17,6 +17,42 @@ interface SelectedPlace {
   cityId?: string;
 }
 
+/** Device-local persistence for the weather card city (survives tab switches). */
+const WEATHER_CITY_KEY = "astra.weather-city.v1";
+
+function readPersistedCity(): SelectedPlace | null {
+  if (typeof window === "undefined" || !window.localStorage) return null;
+  try {
+    const raw = window.localStorage.getItem(WEATHER_CITY_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const lat = Number(parsed.lat);
+    const lon = Number(parsed.lon);
+    const label = typeof parsed.label === "string" ? parsed.label : "";
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || !label) return null;
+    return {
+      lat,
+      lon,
+      label,
+      cityId: typeof parsed.cityId === "string" ? parsed.cityId : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writePersistedCity(place: SelectedPlace): void {
+  if (typeof window === "undefined" || !window.localStorage) return;
+  try {
+    window.localStorage.setItem(
+      WEATHER_CITY_KEY,
+      JSON.stringify({ lat: place.lat, lon: place.lon, label: place.label, cityId: place.cityId })
+    );
+  } catch {
+    // Storage may be unavailable (private mode); the card still works per tab.
+  }
+}
+
 interface WeatherResponse {
   available: boolean;
   context?: WeatherContextData;
@@ -60,20 +96,28 @@ export function WeatherContextCard({ isToday }: { isToday: boolean }) {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const draft = readSessionProfile();
-      if (draft?.selectedCity) {
-        const c = draft.selectedCity;
-        setPlace({
-          lat: c.lat,
-          lon: c.lon,
-          label: lang === "zh" ? c.zh : c.en,
-          cityId: c.id,
-        });
-      } else if (draft?.customMode) {
-        const lat = Number(draft.lat);
-        const lon = Number(draft.lon);
-        if (Number.isFinite(lat) && Number.isFinite(lon)) {
-          setPlace({ lat, lon, label: draft.placeLabel || (lang === "zh" ? "手动坐标" : "Custom coordinates") });
+      // Priority: the visitor's persisted weather city > this tab's birth
+      // profile draft > (later) timezone prefill. The persisted choice wins
+      // because it reflects the visitor's most recent explicit intent here.
+      const persisted = readPersistedCity();
+      if (persisted) {
+        setPlace(persisted);
+      } else {
+        const draft = readSessionProfile();
+        if (draft?.selectedCity) {
+          const c = draft.selectedCity;
+          setPlace({
+            lat: c.lat,
+            lon: c.lon,
+            label: lang === "zh" ? c.zh : c.en,
+            cityId: c.id,
+          });
+        } else if (draft?.customMode) {
+          const lat = Number(draft.lat);
+          const lon = Number(draft.lon);
+          if (Number.isFinite(lat) && Number.isFinite(lon)) {
+            setPlace({ lat, lon, label: draft.placeLabel || (lang === "zh" ? "手动坐标" : "Custom coordinates") });
+          }
         }
       }
       setHydrated(true);
@@ -133,20 +177,20 @@ export function WeatherContextCard({ isToday }: { isToday: boolean }) {
           .then((res) => (res.ok ? res.json() : { cities: [] }))
           .then((data: { cities?: City[] }) => {
             const city = data.cities?.[0];
-            if (city) {
-              setPlace({
-                lat: city.lat,
-                lon: city.lon,
-                label: lang === "zh" ? city.zh : city.en,
-                cityId: city.id,
-              });
-            } else {
-              setPlace({
-                lat: latitude,
-                lon: longitude,
-                label: lang === "zh" ? "当前定位" : "Current location",
-              });
-            }
+            const next: SelectedPlace = city
+              ? {
+                  lat: city.lat,
+                  lon: city.lon,
+                  label: lang === "zh" ? city.zh : city.en,
+                  cityId: city.id,
+                }
+              : {
+                  lat: latitude,
+                  lon: longitude,
+                  label: lang === "zh" ? "当前定位" : "Current location",
+                };
+            setPlace(next);
+            writePersistedCity(next);
             setPrefilled(false);
             setPicking(false);
             setQuery("");
@@ -223,12 +267,14 @@ export function WeatherContextCard({ isToday }: { isToday: boolean }) {
   if (!isToday || !hydrated) return null;
 
   function selectCity(city: City) {
-    setPlace({
+    const next: SelectedPlace = {
       lat: city.lat,
       lon: city.lon,
       label: lang === "zh" ? city.zh : city.en,
       cityId: city.id,
-    });
+    };
+    setPlace(next);
+    writePersistedCity(next);
     setPrefilled(false);
     setGeoError(false);
     setPicking(false);

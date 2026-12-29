@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import {
   EXTRA_DRAW_COST,
   MAX_DRAWS_PER_DAY,
@@ -15,12 +16,18 @@ import {
   type PointsLedger,
 } from "@/features/daily-draw/ledger";
 import { buildDailyDraw, buildSkySummary, type DailyDrawCard } from "@/features/daily-draw/fortune";
+import {
+  buildPersonalReading,
+  readNatalContext,
+  type NatalContext,
+} from "@/features/daily-draw/personal";
 import type { DailySky } from "@/features/horoscope/calculator";
+import { trackEvent } from "@/lib/analytics";
 import { readDrawHistory, writeDrawHistory } from "@/lib/daily-draw-store";
 import { readPointsLedger, writePointsLedger } from "@/lib/points-store";
 import type { Locale } from "@/types";
 
-type Notice = { kind: "reward" | "spent" | "error"; text: string } | null;
+type Notice = { kind: "reward" | "spent" | "error" | "info"; text: string } | null;
 
 const ERROR_KEYS: Record<LedgerErrorCode, string> = {
   invalid_date: "clockBackwards",
@@ -31,12 +38,16 @@ const ERROR_KEYS: Record<LedgerErrorCode, string> = {
   insufficient_points: "insufficient",
 };
 
+const REVEAL_MS = 1100;
+
 /**
  * Interactive Daily Draw and Starlight panel.
  *
  * All state lives in this browser: the points ledger and today's revealed card
  * indices. Sky data comes from the same-origin `/api/daily-draw` endpoint for
- * the device-local date; no birth details or permissions are involved.
+ * the device-local date. Personalization reads only the visitor's own
+ * consented, device-local birth profile. No birth details or permissions are
+ * required for the draw itself.
  */
 export function DailyDrawPanel() {
   const t = useTranslations("DailyDraw");
@@ -47,6 +58,8 @@ export function DailyDrawPanel() {
   const [indexes, setIndexes] = useState<number[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
   const [showRules, setShowRules] = useState(false);
+  const [drawing, setDrawing] = useState(false);
+  const [natal, setNatal] = useState<NatalContext | null>(null);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -54,6 +67,7 @@ export function DailyDrawPanel() {
       setToday(date);
       setLedger(readPointsLedger(date));
       setIndexes(readDrawHistory(date));
+      setNatal(readNatalContext());
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -85,6 +99,7 @@ export function DailyDrawPanel() {
   const nextIndex = indexes.length + 1;
   const canDraw = ready && Boolean(sky) && !summary.clockBackwards && nextIndex <= MAX_DRAWS_PER_DAY;
   const canAfford = nextIndex === 1 || summary.balance >= EXTRA_DRAW_COST;
+  const personal = sky && natal ? buildPersonalReading(sky, natal, locale) : null;
 
   function showError(code?: LedgerErrorCode) {
     setNotice({ kind: "error", text: t(ERROR_KEYS[code ?? "clock_backwards"]) });
@@ -107,7 +122,7 @@ export function DailyDrawPanel() {
   }
 
   function handleDraw() {
-    if (!sky || !canDraw) return;
+    if (!sky || !canDraw || drawing) return;
     const first = nextIndex === 1;
     const result = first
       ? applyFirstDraw(currentLedger, currentDate, new Date().toISOString())
@@ -116,14 +131,39 @@ export function DailyDrawPanel() {
       showError(result.code);
       return;
     }
-    const nextIndexes = [...indexes, nextIndex];
-    writeDrawHistory(currentDate, nextIndexes);
-    setIndexes(nextIndexes);
-    commit(result.ledger);
-    if (first) {
-      setNotice({ kind: "reward", text: t("rewardToast", { amount: result.reward }) });
-    } else {
-      setNotice({ kind: "spent", text: t("spentToast") });
+    setDrawing(true);
+    setNotice(null);
+    window.setTimeout(() => {
+      const nextIndexes = [...indexes, nextIndex];
+      writeDrawHistory(currentDate, nextIndexes);
+      setIndexes(nextIndexes);
+      commit(result.ledger);
+      setDrawing(false);
+      if (first) {
+        setNotice({ kind: "reward", text: t("rewardToast", { amount: result.reward }) });
+      } else {
+        setNotice({ kind: "spent", text: t("spentToast") });
+      }
+    }, REVEAL_MS);
+  }
+
+  async function handleShare() {
+    if (!latest || !today) return;
+    const url = `https://vorunea.com/${locale}/daily-draw`;
+    const shareText =
+      locale === "zh"
+        ? `【Vorunea 今日星签 · ${latest.date}】\n${latest.glyph} ${latest.title}\n${latest.line}\n今日小动作：${latest.action}\n今日天空：${latest.skyFact}\n来抽你的：${url}`
+        : `Vorunea Daily Draw · ${latest.date}\n${latest.glyph} ${latest.title}\n${latest.line}\nToday's small step: ${latest.action}\nToday's sky: ${latest.skyFact}\nDraw yours: ${url}`;
+    try {
+      if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({ title: "Vorunea", text: shareText, url });
+      } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(shareText);
+        setNotice({ kind: "info", text: t("shareCopied") });
+      }
+      trackEvent("share_created");
+    } catch {
+      // User cancelled the share sheet or clipboard is unavailable; stay silent.
     }
   }
 
@@ -192,10 +232,10 @@ export function DailyDrawPanel() {
         <button
           type="button"
           onClick={handleDraw}
-          disabled={!canDraw || !canAfford}
+          disabled={!canDraw || !canAfford || drawing}
           className="min-h-12 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {drawButtonText}
+          {drawing ? t("drawing") : drawButtonText}
         </button>
         {nextIndex <= MAX_DRAWS_PER_DAY && !canAfford && (
           <span className="text-xs text-[var(--muted)]">{t("insufficient")}</span>
@@ -216,8 +256,13 @@ export function DailyDrawPanel() {
 
       {/* Revealed card */}
       <section className="mt-8 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
-        {latest ? (
-          <>
+        {drawing ? (
+          <div className="flex min-h-56 flex-col items-center justify-center text-center">
+            <span className="draw-shimmer text-6xl text-[var(--accent)]" aria-hidden="true">✧</span>
+            <p className="mt-6 text-sm text-[var(--muted)]">{t("drawingNote")}</p>
+          </div>
+        ) : latest ? (
+          <div className="draw-reveal">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="tracking-[0.2em] text-[var(--accent)]">
                 {t("cardEyebrow", { index: latest.drawIndex })}
@@ -238,11 +283,38 @@ export function DailyDrawPanel() {
               <p className="text-xs text-[var(--muted)]">{t("skyBasis")} · {latest.anchorLabel}</p>
               <p className="mt-1 text-sm text-[var(--accent-soft)]">{latest.skyFact}</p>
             </div>
+            {personal && (
+              <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
+                <p className="text-xs text-[var(--muted)]">{t("personalTitle")}</p>
+                <p className="mt-1 text-sm leading-7 text-[var(--foreground)]">{personal.line}</p>
+                {personal.estimated && (
+                  <p className="mt-2 text-[11px] text-[var(--muted)]">{t("personalEstimatedNote")}</p>
+                )}
+              </div>
+            )}
+            {!personal && (
+              <p className="mt-4 text-xs leading-6 text-[var(--muted)]">
+                {t("personalTeaser")}{" "}
+                <Link href="/birth-chart" className="text-[var(--accent)] underline-offset-2 hover:underline">
+                  {t("personalTeaserLink")}
+                </Link>
+              </p>
+            )}
             <div className="mt-4">
               <p className="text-xs text-[var(--muted)]">{t("actionTitle")}</p>
               <p className="mt-1 text-sm text-[var(--foreground)]">{latest.action}</p>
             </div>
-          </>
+            <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-4">
+              <button
+                type="button"
+                onClick={handleShare}
+                className="min-h-11 rounded-full border border-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[#0b0f1e]"
+              >
+                {t("shareButton")}
+              </button>
+              <span className="text-[11px] text-[var(--muted)]">{t("shareNote")}</span>
+            </div>
+          </div>
         ) : (
           <div className="flex min-h-56 flex-col items-center justify-center text-center">
             <span className="text-5xl text-[var(--accent)]" aria-hidden="true">✧</span>
