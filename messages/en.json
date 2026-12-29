@@ -207,6 +207,9 @@
     }
   },
   "HoroscopePage": {
+    "tabDaily": "Daily",
+    "tabWeekly": "Weekly",
+    "tabMonthly": "Monthly",
     "title": "Today's Horoscope",
     "subtitle": "From today's Moon and planetary aspects to an everyday situation and one concrete step for each sign.",
     "dateLabel": "Date",
@@ -251,6 +254,58 @@
     "methodTitle": "How this is calculated",
     "methodText": "Horoscopes are calculated for 12:00 UTC of the selected date — one global reference moment, independent of your local time zone and not a live local sky snapshot. Sun, Moon and planetary longitudes plus the Moon phase are computed by astronomy-engine. The 1–5 focus indicator starts at 3 and adds +1 or +2 for a harmonious Moon-to-sign angle (within one sign width) or ±1 for the sign's ruling body forming a Ptolemaic aspect, then is clamped to 1–5. Each daily note follows a sky anchor → everyday situation → one concrete step structure: the Moon's house is counted from your Sun sign as house 1, with the tightest major aspect within 6° noted alongside. This whole-sign lens is a reading device, not a substitute for houses calculated from your birth time and place; generate a birth chart for that. Results are identical for every visitor on the same date.",
     "disclaimer": "Vorunea daily horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
+  },
+  "WeeklyPage": {
+    "title": "Weekly Horoscope",
+    "subtitle": "Follow the Moon's path and the week's tightest aspects to read one grounded situation and one concrete step for each sign.",
+    "weekLabel": "Pick any day in the week",
+    "weekSubmit": "View week",
+    "weekInvalid": "That date is outside the available range (last 12 weeks). Showing this week instead.",
+    "skyTitle": "This week's sky",
+    "moonPathLabel": "Moon through",
+    "aspectsLabel": "Major aspects this week",
+    "noAspects": "No major aspect falls within 4° this week.",
+    "signsTitle": "All twelve signs",
+    "signsSubtitle": "Focus is a 1–5 emphasis indicator derived from fixed rules, not a prediction of luck.",
+    "focusLabel": "Focus",
+    "houseLabel": "House in focus",
+    "tipLabel": "One step this week",
+    "themeNames": {
+      "flow": "Momentum",
+      "steady": "Steady pace",
+      "reset": "Slow down"
+    },
+    "methodTitle": "How this is calculated",
+    "methodText": "The weekly view samples real skies at 12:00 UTC for each day, Monday through Sunday: the sequence of Moon signs, the whole-sign house counted from your Sun sign, and the tightest major aspect within 4° during the week. Focus starts at 3 and adds or subtracts for harmonious or tense aspects involving the sign's ruling body, then is clamped to 1–5. The whole-sign lens is a reading device, not a substitute for houses calculated from your birth time and place; generate a birth chart for that. Results are identical for every visitor in the same week.",
+    "disclaimer": "Vorunea weekly horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
+  },
+  "MonthlyPage": {
+    "title": "Monthly Horoscope",
+    "subtitle": "Anchored to the New Moon, Full Moon, Sun ingress and five Moon-transit segments — a longer read you can return to all month.",
+    "monthLabel": "Choose a month",
+    "monthSubmit": "View month",
+    "monthInvalid": "That month is outside the available range (last 12 months). Showing this month instead.",
+    "skyTitle": "This month's sky",
+    "newMoonLabel": "New Moon",
+    "fullMoonLabel": "Full Moon",
+    "sunIngressLabel": "Sun ingress",
+    "sunIngressNone": "No ingress this month",
+    "aspectsLabel": "Major outer-planet aspects",
+    "noAspects": "No outer-planet aspect falls within 2.5° this month.",
+    "signsTitle": "All twelve signs",
+    "signsSubtitle": "Each sign includes a monthly overview, one monthly action and five dated segments (1–5, 6–10, 11–15, 16–20, 21–month end).",
+    "focusLabel": "Focus",
+    "houseLabel": "Monthly theme house",
+    "segmentTitle": "Dated segments",
+    "tipLabel": "One step this month",
+    "themeNames": {
+      "flow": "Momentum",
+      "steady": "Steady pace",
+      "reset": "Slow down"
+    },
+    "methodTitle": "How this is calculated",
+    "methodText": "Monthly anchors are computed by astronomy-engine: exact New and Full Moon times, daily 12:00 UTC Sun, Moon and outer-planet positions, the Sun's ingress date and tight outer-planet aspects within 2.5°. The five segments cover days 1–5, 6–10, 11–15, 16–20 and 21–month end, each anchored to the real Moon sign and house at that segment's midpoint plus its tightest major aspect. Houses use the same whole-sign Sun-sign lens, not birth-chart houses. Results are identical for every visitor in the same month.",
+    "disclaimer": "Vorunea monthly horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
   },
   "PlaceholderPage": {
     "comingSoon": "Coming in the next sprint",

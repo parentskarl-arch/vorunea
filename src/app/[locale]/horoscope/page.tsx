@@ -17,6 +17,8 @@ import {
   utcToday,
 } from "@/features/horoscope/calculator";
 import { WeatherContextCard } from "@/components/astrology/WeatherContextCard";
+import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
+import { HoroscopeVisitTracker } from "@/components/astrology/HoroscopeVisitTracker";
 import { HoroscopePointsGrant } from "@/components/astrology/HoroscopePointsGrant";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
@@ -68,13 +70,16 @@ export default async function HoroscopePage({
   return (
     <main className="mx-auto max-w-6xl px-5 py-14">
       <HoroscopePointsGrant />
-      <div className="mb-10 text-center">
+      <HoroscopeVisitTracker event="horoscope_daily_visit" />
+      <div className="mb-8 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea · DAILY HOROSCOPE</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
         <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">
           {t("subtitle")}
         </p>
       </div>
+
+      <HoroscopeTabs active="daily" />
 
       <form
         method="get"

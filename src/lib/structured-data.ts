@@ -13,7 +13,7 @@ const COPY = {
     features: [
       "Astronomical birth chart calculation",
       "English and Chinese readings",
-      "Daily horoscope and sky aspects",
+      "Daily, weekly and monthly horoscopes grounded in real transits",
       "Synastry compatibility",
       "Privacy-safe share cards",
       "No account required",
@@ -43,7 +43,7 @@ const COPY = {
     features: [
       "真实天文历表计算出生星盘",
       "中英双语解读",
-      "每日运势与星象相位",
+      "每日、每周与每月运势及真实星象相位",
       "爱情合盘",
       "隐私脱敏分享卡",
       "免注册使用",

@@ -11,6 +11,9 @@ import { recordLocalEvent } from "./profile-store";
 
 export const EVENT_NAMES = [
   "start_visit",
+  "horoscope_daily_visit",
+  "horoscope_weekly_visit",
+  "horoscope_monthly_visit",
   "chart_generated",
   "reading_generated",
   "compatibility_generated",
@@ -20,13 +23,14 @@ export const EVENT_NAMES = [
 
 export type EventName = (typeof EVENT_NAMES)[number];
 
-export const ALLOWED_SOURCES = ["youtube", "shorts", "organic", "direct", "referral"] as const;
+export const ALLOWED_SOURCES = ["youtube", "shorts", "facebook", "organic", "direct", "referral"] as const;
 export type EventSource = (typeof ALLOWED_SOURCES)[number];
 
 export function normalizeSource(raw: string | null | undefined): EventSource {
   const s = (raw ?? "").toLowerCase();
   if (s.includes("shorts") || s.includes("ytshort")) return "shorts";
   if (s.includes("youtube") || s === "yt") return "youtube";
+  if (s.includes("facebook") || s === "fb" || s.includes("meta")) return "facebook";
   if (s.includes("google") || s.includes("search") || s.includes("seo")) return "organic";
   if (s.includes("ref")) return "referral";
   return "direct";

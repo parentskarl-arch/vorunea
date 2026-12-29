@@ -7,6 +7,7 @@ import { normalizeSource, trackEvent } from "@/lib/analytics";
 const SOURCE_LABELS: Record<string, string> = {
   youtube: "YouTube",
   shorts: "YouTube Shorts",
+  facebook: "Facebook",
   organic: "Search",
   direct: "Direct",
   referral: "Referral",

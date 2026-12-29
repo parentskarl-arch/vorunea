@@ -16,6 +16,8 @@ const ASSETS = [
   "src/features/zodiac/data.ts",
   "src/features/horoscope/copy.ts",
   "src/features/horoscope/transit-reading.ts",
+  "src/features/horoscope/period-data.ts",
+  "src/features/horoscope/period-reading.ts",
   "src/features/ai-reading/knowledge.ts",
   "src/features/ai-reading/labels.ts",
   "src/features/ai-reading/interpreter.ts",
