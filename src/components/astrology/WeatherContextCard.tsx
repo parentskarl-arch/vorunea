@@ -33,7 +33,10 @@ const SENSITIVITIES: readonly WeatherSensitivity[] = [
 /**
  * Optional weather context card for today's horoscope.
  * Uses the city already chosen in this tab (session draft) or an inline city
- * picker. Never requests browser geolocation and never sends birth details.
+ * picker. Prefills a candidate city from the browser's reported IANA timezone
+ * (a pure client-side string — no IP processing). Precise browser
+ * geolocation is only requested when the user explicitly taps the locate
+ * button, and coordinates are used solely to fetch this weather context.
  */
 export function WeatherContextCard({ isToday }: { isToday: boolean }) {
   const t = useTranslations("WeatherContext");
@@ -49,6 +52,10 @@ export function WeatherContextCard({ isToday }: { isToday: boolean }) {
   const [query, setQuery] = useState("");
   const [fetchedSuggestions, setFetchedSuggestions] = useState<City[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [geoError, setGeoError] = useState(false);
+  const prefillTriedRef = useRef(false);
   const requestRef = useRef(0);
 
   useEffect(() => {
@@ -73,6 +80,88 @@ export function WeatherContextCard({ isToday }: { isToday: boolean }) {
     });
     return () => cancelAnimationFrame(frame);
   }, [lang]);
+
+  // Timezone prefill: suggest a candidate city from the browser's IANA
+  // timezone once, only when no city was carried over from this tab.
+  useEffect(() => {
+    if (!hydrated || prefillTriedRef.current) return;
+    prefillTriedRef.current = true;
+    if (place) return;
+    let tz: string | null = null;
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
+    } catch {
+      tz = null;
+    }
+    if (!tz) return;
+    const controller = new AbortController();
+    fetch(`/api/cities?tz=${encodeURIComponent(tz)}&limit=1`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : { cities: [] }))
+      .then((data: { cities?: City[] }) => {
+        const city = data.cities?.[0];
+        if (city) {
+          setPlace((current) => {
+            if (current) return current; // user already picked one meanwhile
+            setPrefilled(true);
+            return {
+              lat: city.lat,
+              lon: city.lon,
+              label: lang === "zh" ? city.zh : city.en,
+              cityId: city.id,
+            };
+          });
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [hydrated, place, lang]);
+
+  function usePreciseLocation() {
+    if (locating || typeof navigator === "undefined") return;
+    if (!("geolocation" in navigator)) {
+      setGeoError(true);
+      return;
+    }
+    setGeoError(false);
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        fetch(`/api/cities?nearLat=${latitude}&nearLon=${longitude}&limit=1`)
+          .then((res) => (res.ok ? res.json() : { cities: [] }))
+          .then((data: { cities?: City[] }) => {
+            const city = data.cities?.[0];
+            if (city) {
+              setPlace({
+                lat: city.lat,
+                lon: city.lon,
+                label: lang === "zh" ? city.zh : city.en,
+                cityId: city.id,
+              });
+            } else {
+              setPlace({
+                lat: latitude,
+                lon: longitude,
+                label: lang === "zh" ? "当前定位" : "Current location",
+              });
+            }
+            setPrefilled(false);
+            setPicking(false);
+            setQuery("");
+            setFetchedSuggestions([]);
+          })
+          .catch(() => setGeoError(true))
+          .finally(() => setLocating(false));
+      },
+      () => {
+        setLocating(false);
+        setGeoError(true);
+      },
+      { timeout: 10000, maximumAge: 600000 }
+    );
+  }
 
   const weatherKey = place
     ? `${place.lat},${place.lon},${sensitivity},${lang}`
@@ -140,6 +229,8 @@ export function WeatherContextCard({ isToday }: { isToday: boolean }) {
       label: lang === "zh" ? city.zh : city.en,
       cityId: city.id,
     });
+    setPrefilled(false);
+    setGeoError(false);
     setPicking(false);
     setQuery("");
     setFetchedSuggestions([]);
@@ -155,13 +246,23 @@ export function WeatherContextCard({ isToday }: { isToday: boolean }) {
           <p className="text-xs tracking-[0.2em] text-[var(--accent)]">{t("eyebrow")}</p>
           <h2 className="mt-1 text-base font-semibold">{t("title")}</h2>
         </div>
-        <button
-          type="button"
-          onClick={() => setPicking((v) => !v)}
-          className="rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
-        >
-          {place ? `${place.label} · ${t("changeCity")}` : t("chooseCity")}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={usePreciseLocation}
+            disabled={locating}
+            className="rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)] disabled:opacity-50"
+          >
+            {locating ? t("locating") : t("useExactLocation")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPicking((v) => !v)}
+            className="rounded-full border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+          >
+            {place ? `${place.label} · ${t("changeCity")}` : t("chooseCity")}
+          </button>
+        </div>
       </div>
 
       {picking && (
@@ -196,17 +297,28 @@ export function WeatherContextCard({ isToday }: { isToday: boolean }) {
       {!place ? (
         <p className="mt-4 text-xs leading-6 text-[var(--muted)]">{t("noCity")}</p>
       ) : loading ? (
-        <p className="mt-4 text-xs text-[var(--muted)]">{t("loading")}</p>
+        <p className="mt-4 text-xs text-[var(--muted)]">
+          {t("loading")}
+          {prefilled ? ` · ${t("timezonePrefill")}` : ""}
+        </p>
       ) : activeWeather ? (
         <div className="mt-4">
           <p className="text-sm font-medium text-[var(--accent-soft)]">
             {place.label} · {activeWeather.headline}
+            {prefilled ? (
+              <span className="ml-2 text-xs font-normal text-[var(--muted)]">
+                {t("timezonePrefill")}
+              </span>
+            ) : null}
           </p>
           <p className="mt-2 text-sm leading-7">{activeWeather.note}</p>
         </div>
       ) : (
         <p className="mt-4 text-xs leading-6 text-[var(--muted)]">{t("unavailable")}</p>
       )}
+      {geoError ? (
+        <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{t("locationUnavailable")}</p>
+      ) : null}
 
       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-3">
         <label htmlFor="weather-sensitivity" className="text-xs text-[var(--muted)]">

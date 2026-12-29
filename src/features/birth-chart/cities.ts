@@ -132,3 +132,46 @@ export function searchCities(query: string, locale: Locale = "en", limit = 12): 
   scored.sort((a, b) => b.score - a.score || b.city.population - a.city.population);
   return scored.slice(0, limit).map((entry) => entry.city);
 }
+
+/**
+ * Best guess city for an IANA timezone: the most populous city in the index
+ * sharing that timezone. Pure local lookup — no IP processing, no network.
+ */
+export function suggestCityForTimezone(timezone: string): City | undefined {
+  if (!/^[A-Za-z_+/]{1,64}$/.test(timezone)) return undefined;
+  const { all } = loadIndex();
+  let best: City | undefined;
+  for (const city of all) {
+    if (city.timezone !== timezone) continue;
+    if (!best || city.population > best.population) best = city;
+  }
+  return best;
+}
+
+/** Great-circle distance in km. */
+function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad;
+  const dLon = (lon2 - lon1) * rad;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(a));
+}
+
+/** Nearest indexed city to a coordinate — used to label an opt-in precise location. */
+export function nearestCity(lat: number, lon: number): City | undefined {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return undefined;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return undefined;
+  const { all } = loadIndex();
+  let best: City | undefined;
+  let bestKm = Number.POSITIVE_INFINITY;
+  for (const city of all) {
+    const km = haversineKm(lat, lon, city.lat, city.lon);
+    if (km < bestKm) {
+      bestKm = km;
+      best = city;
+    }
+  }
+  return best;
+}

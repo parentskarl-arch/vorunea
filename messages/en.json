@@ -408,7 +408,7 @@
     "sections": {
       "overview": {
         "title": "1. What Vorunea collects",
-        "body": "Vorunea does not require registration and does not collect your name, email address, phone number or precise location. Birth details you enter are processed to calculate the chart; they are only stored if you explicitly opt in, and then only in your browser's local storage on your own device."
+        "body": "Vorunea does not require registration and does not collect your name, email address or phone number. Birth details you enter are processed to calculate the chart; they are only stored if you explicitly opt in, and then only in your browser's local storage on your own device. Weather context looks up coordinates for the city you pick; only when you tap \"Use precise location\" and grant browser permission are your coordinates used, solely for that weather lookup — never stored, never linked to birth details."
       },
       "birthDetails": {
         "title": "2. Birth details and local storage",
@@ -485,7 +485,11 @@
       "rain-hater": "Rain brings me down",
       "unaffected": "Weather barely affects me"
     },
-    "sourceNote": "Weather data from Open-Meteo, calculated independently of your chart; it never changes the horoscope focus indicator."
+    "sourceNote": "Weather data from Open-Meteo, calculated independently of your chart; it never changes the horoscope focus indicator.",
+    "useExactLocation": "📍 Use precise location",
+    "locating": "Locating…",
+    "locationUnavailable": "Location unavailable (permission denied or unsupported) — pick a city manually instead.",
+    "timezonePrefill": "prefilled from your timezone — feel free to change"
   },
   "Install": {
     "title": "Keep Vorunea on your home screen",

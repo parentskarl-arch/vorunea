@@ -69,7 +69,7 @@ await check("security headers present on HTML and API", async () => {
   assert.ok(res.headers.get("referrer-policy")?.includes("strict-origin"));
   const csp = res.headers.get("content-security-policy") ?? "";
   assert.ok(csp.includes("default-src 'self'") && csp.includes("frame-ancestors 'self'"));
-  assert.ok(res.headers.get("permissions-policy")?.includes("geolocation=()"));
+  assert.ok(res.headers.get("permissions-policy")?.includes("geolocation=(self)"));
   const api = await get("/api/horoscope");
   assert.equal(api.headers.get("x-content-type-options"), "nosniff");
 });

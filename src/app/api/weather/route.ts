@@ -60,7 +60,7 @@ export async function GET(request: Request) {
 
   try {
     const response = await fetch(upstreamUrl.toString(), {
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(8000),
       cache: "no-store",
     });
     if (!response.ok) throw new Error(`upstream ${response.status}`);

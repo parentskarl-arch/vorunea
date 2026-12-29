@@ -123,14 +123,29 @@ check("unknown sensitivity falls back to default without error", () => {
   assert.equal(FALLBACK.data.available, true);
 });
 
-// 5. No geolocation permission, no birth data in weather module
-check("weather feature never requests browser geolocation or birth details", () => {
+// 5. Opt-in geolocation, no birth data in weather module
+check("weather geolocation is strictly opt-in and module stays birth-data-free", () => {
   const api = readFileSync("src/app/api/weather/route.ts", "utf8");
   const component = readFileSync("src/components/astrology/WeatherContextCard.tsx", "utf8");
   assert.ok(!api.includes("birthDate") && !api.includes("birthTime"));
-  assert.ok(!component.includes("navigator.geolocation"));
-  assert.ok(!component.includes("getCurrentPosition"));
   assert.ok(!api.includes("searchParams.get(\"url\")"));
+  // Precise location may only be requested from the explicit button handler,
+  // never from a mount effect or module top level.
+  assert.ok(component.includes("getCurrentPosition"), "locate handler missing");
+  assert.ok(
+    !component.includes("useEffect(() => {\n    navigator.geolocation"),
+    "geolocation must not be requested on mount"
+  );
+  const effects = component.split("useEffect(").slice(1);
+  for (const body of effects) {
+    const head = body.slice(0, body.indexOf("}, ["));
+    assert.ok(
+      !head.includes("getCurrentPosition"),
+      "geolocation must not be requested inside a mount effect"
+    );
+  }
+  // Timezone prefill is a pure client-side string lookup.
+  assert.ok(component.includes("resolvedOptions().timeZone"));
 });
 
 // 6. Bilingual pages render the weather section and CSP blocks geolocation
@@ -141,10 +156,51 @@ for (const locale of ["zh", "en"]) {
     assert.equal(page.status, 200);
     assert.ok(page.text.includes(t.title), "missing title");
     assert.ok(page.text.includes(t.sourceNote), "missing independence note");
-    assert.ok(page.headers.get("permissions-policy")?.includes("geolocation=()"));
+    assert.ok(page.headers.get("permissions-policy")?.includes("geolocation=(self)"));
     assert.ok(page.headers.get("content-security-policy")?.includes("connect-src 'self'"));
   });
 }
+
+// 6b. City suggestion endpoints backing the weather card prefill & locate button
+for (const locale of ["zh", "en"]) {
+  const tz = await getJson(`/api/cities?tz=Asia/Shanghai&limit=1&locale=${locale}`);
+  check(`/api/cities tz suggestion returns the top city for Asia/Shanghai (${locale})`, () => {
+    assert.equal(tz.status, 200);
+    assert.equal(tz.data.cities.length, 1);
+    assert.equal(tz.data.cities[0].en, "Shanghai");
+    assert.equal(tz.data.cities[0].timezone, "Asia/Shanghai");
+  });
+}
+
+const tzBad = await getJson("/api/cities?tz=../../etc/passwd");
+check("/api/cities tz rejects malformed timezone values", () => {
+  assert.equal(tzBad.status, 200);
+  assert.deepEqual(tzBad.data.cities, []);
+});
+
+const nearGy = await getJson("/api/cities?nearLat=26.65&nearLon=106.63"); // Guiyang
+const nearTk = await getJson("/api/cities?nearLat=35.68&nearLon=139.69"); // central Tokyo
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const rad = Math.PI / 180;
+  const a =
+    Math.sin((lat2 - lat1) * rad / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin((lon2 - lon1) * rad / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(a));
+}
+check("/api/cities near labels a precise coordinate with the nearest indexed city", () => {
+  assert.equal(nearGy.status, 200);
+  assert.equal(nearGy.data.cities.length, 1);
+  assert.equal(nearGy.data.cities[0].en, "Guiyang");
+  // Returned city must genuinely be the closest match — within 15 km of the query point.
+  const tk = nearTk.data.cities[0];
+  assert.ok(tk.en === "Tokyo" || haversineKm(35.68, 139.69, tk.lat, tk.lon) < 15, "Tokyo match too far");
+});
+
+const nearBad = await getJson("/api/cities?nearLat=999&nearLon=0");
+check("/api/cities near rejects out-of-range coordinates", () => {
+  assert.equal(nearBad.status, 200);
+  assert.deepEqual(nearBad.data.cities, []);
+});
 
 // 7. Message key parity
 check("bilingual message key sets remain identical", () => {
