@@ -208,7 +208,7 @@
   },
   "HoroscopePage": {
     "title": "Today's Horoscope",
-    "subtitle": "Where the Moon is today and what it's angling toward — one grounded note for each sign.",
+    "subtitle": "From today's Moon and planetary aspects to an everyday situation and one concrete step for each sign.",
     "dateLabel": "Date",
     "dateSubmit": "View",
     "dateInvalid": "That date is outside the available range (last 30 days). Showing today instead.",
@@ -249,7 +249,7 @@
       "waningCrescent": "Waning Crescent"
     },
     "methodTitle": "How this is calculated",
-    "methodText": "Horoscopes are calculated for 12:00 UTC of the selected date — one global reference moment, independent of your local time zone and not a live local sky snapshot. Sun, Moon and planetary longitudes plus the Moon phase are computed by astronomy-engine. The 1–5 focus indicator starts at 3 and adds +1 or +2 for a harmonious Moon-to-sign angle (within one sign width) or ±1 for the sign's ruling body forming a Ptolemaic aspect, then is clamped to 1–5. The note matches the resulting theme; the small step rotates deterministically by date. Results are identical for every visitor on the same date.",
+    "methodText": "Horoscopes are calculated for 12:00 UTC of the selected date — one global reference moment, independent of your local time zone and not a live local sky snapshot. Sun, Moon and planetary longitudes plus the Moon phase are computed by astronomy-engine. The 1–5 focus indicator starts at 3 and adds +1 or +2 for a harmonious Moon-to-sign angle (within one sign width) or ±1 for the sign's ruling body forming a Ptolemaic aspect, then is clamped to 1–5. Each daily note follows a sky anchor → everyday situation → one concrete step structure: the Moon's house is counted from your Sun sign as house 1, with the tightest major aspect within 6° noted alongside. This whole-sign lens is a reading device, not a substitute for houses calculated from your birth time and place; generate a birth chart for that. Results are identical for every visitor on the same date.",
     "disclaimer": "Vorunea daily horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
   },
   "PlaceholderPage": {

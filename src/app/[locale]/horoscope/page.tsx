@@ -16,7 +16,6 @@ import {
   isValidDateStr,
   utcToday,
 } from "@/features/horoscope/calculator";
-import { DAILY_TIPS, THEME_NOTES } from "@/features/horoscope/copy";
 import { WeatherContextCard } from "@/components/astrology/WeatherContextCard";
 import { HoroscopePointsGrant } from "@/components/astrology/HoroscopePointsGrant";
 import type { Locale } from "@/types";
@@ -163,11 +162,10 @@ export default async function HoroscopePage({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {ZODIAC_ORDER.map((sign, index) => {
+        {ZODIAC_ORDER.map((sign) => {
           const forecast = computeSignForecast(sky, sign);
           const profile = ZODIAC_PROFILES[sign];
-          const note = THEME_NOTES[sign][forecast.theme][lang];
-          const tip = DAILY_TIPS[(dateOrdinal(date) + index) % DAILY_TIPS.length][lang];
+          const reading = forecast.reading;
 
           return (
             <article
@@ -208,10 +206,13 @@ export default async function HoroscopePage({
                 </span>
               </div>
 
-              <p className="mt-4 text-sm leading-7">{note}</p>
+              <p className="mt-4 text-[11px] leading-6 text-[var(--accent-soft)]">
+                {reading.anchor[lang]}
+              </p>
+              <p className="mt-3 text-sm leading-7">{reading.event[lang]}</p>
               <p className="mt-3 text-xs leading-6 text-[var(--muted)]">
                 <span className="text-[var(--accent)]">✧ </span>
-                {t("tipLabel")}: {tip}
+                {t("tipLabel")}: {reading.action[lang]}
               </p>
               <div className="mt-4 flex flex-wrap gap-4 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--muted)]">
                 <span>

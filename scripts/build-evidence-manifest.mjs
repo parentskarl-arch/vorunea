@@ -15,6 +15,7 @@ const OUT = path.join(ROOT, "evidence/content-hashes.json");
 const ASSETS = [
   "src/features/zodiac/data.ts",
   "src/features/horoscope/copy.ts",
+  "src/features/horoscope/transit-reading.ts",
   "src/features/ai-reading/knowledge.ts",
   "src/features/ai-reading/labels.ts",
   "src/features/ai-reading/interpreter.ts",

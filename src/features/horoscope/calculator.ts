@@ -8,6 +8,7 @@ import {
   type PlanetPlacement,
 } from "@/features/birth-chart/calculator";
 import { ZODIAC_PROFILES } from "@/features/zodiac/data";
+import { computeTransitReading, type TransitReading } from "./transit-reading";
 import type { ZodiacSignId } from "@/types";
 
 /**
@@ -46,6 +47,8 @@ export interface SignForecast {
   theme: ForecastTheme;
   moonRelation: "conjunction" | "sextile" | "square" | "trine" | "opposition" | "none";
   luckyNumber: number;
+  /** Event-oriented reading anchored to real transits; generated deterministically. */
+  reading: TransitReading;
 }
 
 const DAILY_BODIES: Astronomy.Body[] = [
@@ -197,12 +200,13 @@ export function computeSignForecast(sky: DailySky, sign: ZodiacSignId): SignFore
   const raw = 3 + relation.weight + rulerWeight;
   const focus = Math.max(1, Math.min(5, raw)) as SignForecast["focus"];
   const theme: ForecastTheme = focus >= 4 ? "flow" : focus <= 2 ? "reset" : "steady";
-
-  return {
+  const base: SignForecast = {
     sign,
     focus,
     theme,
     moonRelation: relation.type,
     luckyNumber: ZODIAC_PROFILES[sign].lucky.number + (dateOrdinal(sky.date) % 9),
+    reading: { anchor: { zh: "", en: "" }, event: { zh: "", en: "" }, action: { zh: "", en: "" } },
   };
+  return { ...base, reading: computeTransitReading(sky, base) };
 }
