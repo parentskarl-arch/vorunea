@@ -19,29 +19,29 @@
     "description": "Start with your birth chart, then look at who you are, how you connect, and where you're headed next.",
     "primaryCta": "Explore Your Birth Chart",
     "secondaryCta": "Today's Horoscope",
-    "betaNote": "Day 1 preview · astrology for entertainment and self-reflection, not scientific prediction.",
+    "betaNote": "Astrology for entertainment and self-reflection, not scientific prediction.",
     "featuresTitle": "Four ways to explore",
     "featuresSubtitle": "Start with your chart, then come back every day.",
     "features": {
       "daily": {
         "title": "Daily Horoscope",
         "description": "A fresh cosmic note for each sign, every day.",
-        "badge": "MVP"
+        "badge": "Daily"
       },
       "chart": {
         "title": "Birth Chart",
         "description": "Your Sun, Moon and Rising sign, calculated from your birth details.",
-        "badge": "MVP"
+        "badge": "Calculated"
       },
       "love": {
         "title": "Love & Relationships",
         "description": "Two-chart synastry, cross-aspects and a transparent resonance index.",
-        "badge": "Phase 2"
+        "badge": "Synastry"
       },
       "ai": {
         "title": "AI Astrologer",
         "description": "Personal readings and guided questions grounded in your calculated chart.",
-        "badge": "Phase 2"
+        "badge": "Chart-based"
       }
     },
     "drawBannerEyebrow": "FREE EVERY DAY",
@@ -249,7 +249,7 @@
       "waningCrescent": "Waning Crescent"
     },
     "methodTitle": "How this is calculated",
-    "methodText": "Sun, Moon and planetary longitudes plus the Moon phase are computed by astronomy-engine at 12:00 UTC of the selected date. The 1–5 focus indicator starts at 3 and adds +1 or +2 for a harmonious Moon-to-sign angle (within one sign width) or ±1 for the sign's ruling body forming a Ptolemaic aspect, then is clamped to 1–5. The note matches the resulting theme; the small step rotates deterministically by date. Results are identical for every visitor on the same date.",
+    "methodText": "Horoscopes are calculated for 12:00 UTC of the selected date — one global reference moment, independent of your local time zone and not a live local sky snapshot. Sun, Moon and planetary longitudes plus the Moon phase are computed by astronomy-engine. The 1–5 focus indicator starts at 3 and adds +1 or +2 for a harmonious Moon-to-sign angle (within one sign width) or ±1 for the sign's ruling body forming a Ptolemaic aspect, then is clamped to 1–5. The note matches the resulting theme; the small step rotates deterministically by date. Results are identical for every visitor on the same date.",
     "disclaimer": "Vorunea daily horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
   },
   "PlaceholderPage": {
@@ -259,7 +259,7 @@
   "Footer": {
     "tagline": "Astrology for curious minds, in English and 中文.",
     "disclaimer": "For entertainment and self-exploration only.",
-    "rights": "Vorunea · Project preview",
+    "rights": "Vorunea · Your Cosmic Guide",
     "privacy": "Privacy & data",
     "terms": "Terms & copyright",
     "start": "For creators"
@@ -379,14 +379,14 @@
         "title": "7. Your controls",
         "body": "You can export all locally stored Vorunea data as JSON, delete individual saved profiles, or erase every Vorunea browser key with one click. Because there is no account and no server-side profile database, erasing local data removes all personal birth information held by Vorunea."
       },
-    "points": {
-      "title": "8. Daily Draw and Starlight",
-      "body": "Starlight (✦) is a free, device-local point balance used only for extra Daily Draw cards. It contains no birth details, name, email, coordinates or device identifier, and it is not purchased, sold or transferred. Daily check-ins, the first draw, visiting the horoscope and streak milestones are recorded once per local date in this browser; extra draws deduct 10 ✦. The balance is recomputed from its local transaction entries on load. Erasing local data removes the entire Starlight ledger. When accounts and payments launch together, a server-side ledger will become authoritative and any eligible local balance will migrate 1:1."
-    },
-    "disclaimer": {
-      "title": "9. Scope and disclaimer",
-      "body": "Vorunea offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2026-12-29."
-    }
+      "points": {
+        "title": "8. Daily Draw and Starlight",
+        "body": "Starlight (✦) is a free, device-local point balance used only for extra Daily Draw cards. It contains no birth details, name, email, coordinates or device identifier, and it is not purchased, sold or transferred. Daily check-ins, the first draw, visiting the horoscope and streak milestones are recorded once per local date in this browser; extra draws deduct 10 ✦. The balance is recomputed from its local transaction entries on load. Erasing local data removes the entire Starlight ledger. When accounts and payments launch together, a server-side ledger will become authoritative and any eligible local balance will migrate 1:1."
+      },
+      "disclaimer": {
+        "title": "9. Scope and disclaimer",
+        "body": "Vorunea offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2026-12-29."
+      }
   }
 },
   "StartPage": {
