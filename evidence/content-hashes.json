@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-29T14:42:47.840Z",
-  "gitHead": "ba28b8b2544835f58783108b0d99902aa878c240",
+  "generatedAt": "2026-12-29T15:34:01.037Z",
+  "gitHead": "c0d5d1a3c03e5ebea399bf41ffed7e0460227dc7",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 25,
-  "aggregateSha256": "e1d0263d4cc9fd8e4f7f7b214919f45707fce8c23794b0753149afcd3e8ee2b4",
+  "aggregateSha256": "dda8dfc06a65d655f965bd8f2c2583b4054d64cbcbda1d84e3716d035b477f23",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -28,8 +28,8 @@
     },
     {
       "path": "src/features/horoscope/period-reading.ts",
-      "bytes": 14180,
-      "sha256": "4ca01678bbc5f96f5f42a2d8f864d1b804c41fc28898d8eab6ba6dbdff09f5f6"
+      "bytes": 15662,
+      "sha256": "122ff6ee12d614a17826fdccf8336b612dc711bbf817ec16e4e246a2309ab619"
     },
     {
       "path": "src/features/ai-reading/knowledge.ts",
@@ -113,13 +113,13 @@
     },
     {
       "path": "messages/en.json",
-      "bytes": 34796,
-      "sha256": "6550cb78e005c747dab570c7a275cda13b6157fc95073e4492e4fd718eaf0593"
+      "bytes": 35289,
+      "sha256": "cfa553827195424cbd8846ae4e4aa1b84a9ede4a132cda6ad3bb3d5cd7e6af37"
     },
     {
       "path": "messages/zh.json",
-      "bytes": 32900,
-      "sha256": "fc1468adda0042f9fe846746c7522c7fb24f4d2ed16c47d0e75f9d830010696e"
+      "bytes": 33356,
+      "sha256": "183ca37a0c3df14d28277f0bd4fc20b0e40230121621d3af9d4e894f80e9291d"
     },
     {
       "path": "src/lib/brand.ts",

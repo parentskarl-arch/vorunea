@@ -35,7 +35,8 @@ export async function GET(request: Request) {
       { status: 400 }
     );
   }
-  if (delta > MAX_LOOKBACK_MONTHS) {
+  // Keep in sync with the page selector: current month + 11 past months = 12 months.
+  if (delta >= MAX_LOOKBACK_MONTHS) {
     return NextResponse.json(
       { error: "MONTH_OUT_OF_RANGE", message: "Only the last 12 months are available." },
       { status: 400 }

@@ -23,7 +23,7 @@ const PERSONAS = [
   {
     id: "P02", name: "林砚", country: "中国", countryCode: "CN", city: "贵阳",
     expectedCity: "Guiyang", expectedTimeZone: "Asia/Shanghai", expectedSign: "scorpio",
-    birthDate: "1991-11-12", birthTime: "03:40", locale: "zh", source: "shorts",
+    birthDate: "1991-11-12", birthTime: "03:40", locale: "zh", source: "yt_shorts",
     personality: "内敛克制、重情但不肯示弱、情绪压在心里",
     question: "我为什么明明很在意，却总装得无所谓？",
     focus: "情感表达与防御",
@@ -39,7 +39,7 @@ const PERSONAS = [
   {
     id: "P04", name: "佐藤遥", country: "日本", countryCode: "JP", city: "Tokyo",
     expectedCity: "Tokyo", expectedTimeZone: "Asia/Tokyo", expectedSign: "pisces",
-    birthDate: "1997-03-14", birthTime: null, locale: "zh", source: "organic",
+    birthDate: "1997-03-14", birthTime: null, locale: "zh", source: "direct",
     personality: "高共情、边界模糊、容易吸收身边人的情绪",
     question: "我总是被别人的情绪牵着走，怎么才能有自己的边界？",
     focus: "共情与边界（未知出生时间）",
@@ -55,7 +55,7 @@ const PERSONAS = [
   {
     id: "P06", name: "Beatriz Lima", country: "巴西", countryCode: "BR", city: "São Paulo", cityQuery: "Sao Paulo",
     expectedCity: "Sao Paulo", expectedTimeZone: "America/Sao_Paulo", expectedSign: "sagittarius",
-    birthDate: "1999-12-05", birthTime: "11:05", locale: "en", source: "shorts",
+    birthDate: "1999-12-05", birthTime: "11:05", locale: "en", source: "yt_shorts",
     personality: "自由至上、讨厌被框住、关系一稳定就想跑",
     question: "Why do I want to run whenever a relationship starts to feel settled?",
     focus: "自由与承诺",
@@ -71,7 +71,7 @@ const PERSONAS = [
   {
     id: "P08", name: "沈知微", country: "法国", countryCode: "FR", city: "Paris",
     expectedCity: "Paris", expectedTimeZone: "Europe/Paris", expectedSign: "libra",
-    birthDate: "1996-10-04", birthTime: "18:20", locale: "zh", source: "referral",
+    birthDate: "1996-10-04", birthTime: "18:20", locale: "zh", source: "direct",
     personality: "关系导向、怕冲突、做决定前反复权衡",
     question: "我为什么总是迟迟做不了决定，怕让谁不高兴？",
     focus: "选择与冲突回避",
@@ -87,7 +87,7 @@ const PERSONAS = [
   {
     id: "P10", name: "陈禾", country: "加拿大", countryCode: "CA", city: "Vancouver",
     expectedCity: "Vancouver", expectedTimeZone: "America/Vancouver", expectedSign: "taurus",
-    birthDate: "1987-05-02", birthTime: "01:30", locale: "zh", source: "shorts",
+    birthDate: "1987-05-02", birthTime: "01:30", locale: "zh", source: "yt_shorts",
     personality: "慢热求稳、重安全感、明知该变也不愿动",
     question: "我为什么改变习惯这么难，哪怕知道该变？",
     focus: "安全感与改变",

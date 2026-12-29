@@ -428,7 +428,7 @@
       },
       "analytics": {
         "title": "6. Analytics and rate limiting",
-        "body": "Vorunea counts anonymous product events such as chart_generated or share_created to understand usage. Events contain only an event name and a coarse campaign source (for example youtube or direct) — no birth details, no cookies, no cross-site advertising trackers. Server-side rate limiting temporarily keeps a per-IP request counter in memory to protect the calculation API; it is not linked to your chart."
+        "body": "Vorunea counts anonymous product events such as chart_generated or share_created to understand usage. Events contain only an event name, a coarse source (for example youtube, yt_shorts, facebook or direct) and a video label (utm_campaign) — no birth details, no cookies, no IP addresses, no cross-site advertising trackers. We also use Vercel Web Analytics to understand page views and referring domains; it is cookieless and counts visitors with a daily-reset anonymous hash. Security protection and rate limiting may temporarily process network request information in server memory (including temporary per-IP counters) while the server runs; it is never written to disk and never linked to your chart. Hosting platforms and CDNs may record access logs containing IP addresses under standard industry practice; those logs are not read by the Vorunea application and are not linked to birth details."
       },
       "rights": {
         "title": "7. Your controls",

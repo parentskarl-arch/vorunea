@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { InstallPrompt } from "@/components/layout/InstallPrompt";
+import { Analytics } from "@vercel/analytics/next";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import "../globals.css";
 
@@ -107,6 +108,7 @@ export default async function LocaleLayout({
           <div className="flex-1">{children}</div>
           <SiteFooter />
           <InstallPrompt />
+          <Analytics />
         </NextIntlClientProvider>
       </body>
     </html>

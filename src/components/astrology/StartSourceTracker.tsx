@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { normalizeSource, trackEvent } from "@/lib/analytics";
+import { captureUtmFromUrl, normalizeSource, trackEvent } from "@/lib/analytics";
 
 const SOURCE_LABELS: Record<string, string> = {
   youtube: "YouTube",
@@ -20,9 +20,10 @@ export function StartSourceTracker() {
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
+      const session = captureUtmFromUrl();
       const utm = new URLSearchParams(window.location.search).get("utm_source");
       setSource(normalizeSource(utm));
-      trackEvent("start_visit", utm);
+      trackEvent("start_visit", utm, session?.campaign);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);

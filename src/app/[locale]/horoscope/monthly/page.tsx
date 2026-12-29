@@ -109,11 +109,11 @@ export default async function MonthlyHoroscopePage({
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
             <p className="text-xs text-[var(--muted)]">{t("newMoonLabel")}</p>
-            <p className="mt-2 text-lg font-medium">● {sky.newMoonDate}</p>
+            <p className="mt-2 text-lg font-medium">● {sky.newMoonDate ?? "—"}</p>
           </div>
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
             <p className="text-xs text-[var(--muted)]">{t("fullMoonLabel")}</p>
-            <p className="mt-2 text-lg font-medium">○ {sky.fullMoonDate}</p>
+            <p className="mt-2 text-lg font-medium">○ {sky.fullMoonDate ?? "—"}</p>
           </div>
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
             <p className="text-xs text-[var(--muted)]">{t("sunIngressLabel")}</p>

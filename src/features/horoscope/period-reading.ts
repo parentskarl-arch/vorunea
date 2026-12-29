@@ -23,8 +23,9 @@ import {
 /**
  * Weekly and monthly reading layer.
  *
- * All astronomical anchors (Moon transits, new/full Moon, Sun ingress, major
- * aspects) are computed from `astronomy-engine` at 12:00 UTC samples. The same
+ * Daily Moon transits and major aspects are computed from `astronomy-engine`
+ * at 12:00 UTC samples; new/full Moon and Sun ingress use exact event searches.
+ * The same
  * whole-sign house lens as the daily horoscope is used strictly as a reading
  * device, never as a substitute for a calculated birth chart. No LLM and no
  * outcome prediction.
@@ -71,8 +72,8 @@ export interface MonthlySegment {
 export interface MonthlySky {
   month: string; // YYYY-MM
   referenceUtcIso: string;
-  newMoonDate: string;
-  fullMoonDate: string;
+  newMoonDate: string | null;
+  fullMoonDate: string | null;
   sunIngressDate: string | null;
   sunIngressSign: ZodiacSignId | null;
   moonSigns: ZodiacSignId[];
@@ -280,11 +281,33 @@ export function computeWeeklySignForecast(sky: WeeklySky, sign: ZodiacSignId): W
   };
 }
 
-function moonPhaseDate(targetLon: number, year: number, month: number): string {
+/** Exact new/full Moon UTC date inside the month, or null when no such event occurs. */
+function moonPhaseDate(targetLon: number, year: number, month: number): string | null {
   const start = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0));
-  const hit = Astronomy.SearchMoonPhase(targetLon, start, 33);
-  if (hit) return hit.date.toISOString().slice(0, 10);
-  return `${year}-${pad2(month)}-01`;
+  const end = new Date(Date.UTC(year, month, 1, 0, 0, 0));
+  const probeStart = start.getTime() - 2 * 86400000;
+  let hit = Astronomy.SearchMoonPhase(targetLon, new Date(probeStart), 35);
+  // If the first hit belongs to the previous month, advance to the next cycle.
+  if (hit && hit.date < start) {
+    hit = Astronomy.SearchMoonPhase(targetLon, hit.date, 33);
+  }
+  if (!hit) return null;
+  const t = hit.date;
+  if (t < start || t >= end) return null;
+  return t.toISOString().slice(0, 10);
+}
+
+/** Exact Sun ingress date and sign inside the month via apparent ecliptic longitude. */
+function sunIngressOfMonth(year: number, month: number): { date: string; sign: ZodiacSignId } | null {
+  const start = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0));
+  const end = new Date(Date.UTC(year, month, 1, 0, 0, 0));
+  const elon = Astronomy.SunPosition(start).elon;
+  const boundaryIndex = (Math.floor(elon / 30) + 1) % 12;
+  const hit = Astronomy.SearchSunLongitude(boundaryIndex * 30, start, 33);
+  if (!hit) return null;
+  const t = hit.date;
+  if (t < start || t >= end) return null;
+  return { date: t.toISOString().slice(0, 10), sign: ZODIAC_ORDER[boundaryIndex] };
 }
 
 /** Compute the month sky from daily 12:00 UTC samples plus exact new/full Moon search. */
@@ -295,7 +318,7 @@ export function computeMonthlySky(monthStr: string): MonthlySky {
   const days = Array.from({ length: daysInMonth }, (_, i) =>
     computeDailySky(`${y}-${pad2(m)}-${pad2(i + 1)}`)
   );
-  const sunIngress = days.find((d) => d.sunSign !== days[0].sunSign) ?? null;
+  const sunIngress = sunIngressOfMonth(y, m);
 
   const ranges: Array<[number, number]> = [
     [1, 5],
@@ -324,7 +347,7 @@ export function computeMonthlySky(monthStr: string): MonthlySky {
     newMoonDate: moonPhaseDate(0, y, m),
     fullMoonDate: moonPhaseDate(180, y, m),
     sunIngressDate: sunIngress?.date ?? null,
-    sunIngressSign: sunIngress?.sunSign ?? null,
+    sunIngressSign: sunIngress?.sign ?? null,
     moonSigns: uniqueSigns(days.map((d) => d.moonSign)),
     notableAspects: collectAspects(days, 2.5, true, 4),
     days: daysInMonth,
@@ -388,14 +411,21 @@ export function computeMonthlySignForecast(sky: MonthlySky, sign: ZodiacSignId):
     };
   });
 
+  const newMoonText = sky.newMoonDate
+    ? { zh: `新月 ${sky.newMoonDate.slice(5)}`, en: `New Moon ${sky.newMoonDate.slice(5)}` }
+    : { zh: "本月无新月", en: "no New Moon this month" };
+  const fullMoonText = sky.fullMoonDate
+    ? { zh: `满月 ${sky.fullMoonDate.slice(5)}`, en: `Full Moon ${sky.fullMoonDate.slice(5)}` }
+    : { zh: "本月无满月", en: "no Full Moon this month" };
+
   return {
     sign,
     focus,
     theme,
     primaryHouse,
     anchor: {
-      zh: `${y} 年 ${m} 月：新月 ${sky.newMoonDate.slice(5)}、满月 ${sky.fullMoonDate.slice(5)}；${ingress.zh}；${aspectText.zh}。`,
-      en: `${y}-${pad2(m)}: New Moon ${sky.newMoonDate.slice(5)}, Full Moon ${sky.fullMoonDate.slice(5)}; ${ingress.en}; ${aspectText.en}.`,
+      zh: `${y} 年 ${m} 月：${newMoonText.zh}、${fullMoonText.zh}；${ingress.zh}；${aspectText.zh}。`,
+      en: `${y}-${pad2(m)}: ${newMoonText.en}, ${fullMoonText.en}; ${ingress.en}; ${aspectText.en}.`,
     },
     event: MONTHLY_OVERVIEWS[primaryHouse][theme],
     action: MONTHLY_ACTIONS[primaryHouse],
@@ -403,5 +433,5 @@ export function computeMonthlySignForecast(sky: MonthlySky, sign: ZodiacSignId):
   };
 }
 
-/** Exposed for deterministic verification of date-window helpers. */
-export { addDays, ZODIAC_ORDER };
+/** Exposed for deterministic verification of date-window and astronomy event helpers. */
+export { addDays, ZODIAC_ORDER, moonPhaseDate, sunIngressOfMonth };

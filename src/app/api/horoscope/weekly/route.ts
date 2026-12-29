@@ -32,7 +32,8 @@ export async function GET(request: Request) {
       { status: 400 }
     );
   }
-  if (deltaWeeks > MAX_LOOKBACK_WEEKS) {
+  // Keep in sync with the page selector: current week + 11 past weeks = 12 weeks.
+  if (deltaWeeks >= MAX_LOOKBACK_WEEKS) {
     return NextResponse.json(
       { error: "WEEK_OUT_OF_RANGE", message: "Only the last 12 weeks are available." },
       { status: 400 }

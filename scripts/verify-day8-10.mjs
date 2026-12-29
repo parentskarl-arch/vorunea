@@ -110,15 +110,41 @@ for (const [path, locale, other] of [
 // 7. Anonymous event API accepts whitelisted events and aggregates
 await check("/api/events accepts anonymous event and aggregates counts", async () => {
   const before = await (await get("/api/events")).json();
-  const response = await post("/api/events", { event: "share_created", source: "shorts" });
+  const response = await post("/api/events", { event: "share_created", source: "yt_shorts" });
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.ok, true);
-  assert.equal(data.source, "shorts");
+  assert.equal(data.source, "yt_shorts");
   const after = await (await get("/api/events")).json();
   assert.equal(after.byEvent.share_created, (before.byEvent.share_created ?? 0) + 1);
-  assert.equal(after.bySource.shorts, (before.bySource.shorts ?? 0) + 1);
+  assert.equal(after.bySource.yt_shorts, (before.bySource.yt_shorts ?? 0) + 1);
   assert.equal(after.total, before.total + 1);
+  assert.equal(after.byCampaign.none, (before.byCampaign.none ?? 0) + 1);
+});
+
+await check("/api/events aggregates campaign labels and rejects unsafe labels", async () => {
+  const before = await (await get("/api/events")).json();
+  const ok = await post("/api/events", {
+    event: "chart_generated",
+    source: "youtube",
+    campaign: "moon_sign",
+  });
+  assert.equal(ok.status, 200);
+  const body = await ok.json();
+  assert.equal(body.campaign, "moon_sign");
+  const after = await (await get("/api/events")).json();
+  assert.equal(after.byCampaign.moon_sign, (before.byCampaign.moon_sign ?? 0) + 1);
+  assert.ok(
+    after.breakdown.some(
+      (row) => row.event === "chart_generated" && row.source === "youtube" && row.campaign === "moon_sign"
+    ),
+    "missing campaign breakdown row"
+  );
+  const unsafe = await post("/api/events", {
+    event: "chart_generated",
+    campaign: "user-1990-01-01@example.com",
+  });
+  assert.equal(unsafe.status, 400);
 });
 
 // 8. Event API rejects unknown event names, PII fields and oversized payloads
@@ -230,7 +256,7 @@ await check("analytics: UTM source normalization whitelist", async () => {
   const loader = join(tmpdir(), "astra-verify-loader.mjs");
   const script = `
     const m = await import(${JSON.stringify("file://" + process.cwd() + "/src/lib/analytics.ts")});
-    const cases = [["youtube", "youtube"], ["yt_shorts", "shorts"], ["google", "organic"], ["", "direct"], ["evil<script>", "direct"]];
+    const cases = [["youtube", "youtube"], ["yt_shorts", "yt_shorts"], ["ytshort", "yt_shorts"], ["facebook", "facebook"], ["meta", "facebook"], ["google", "direct"], ["", "direct"], ["evil<script>", "direct"]];
     for (const [input, expected] of cases) {
       if (m.normalizeSource(input) !== expected) throw new Error(input + " -> " + m.normalizeSource(input));
     }

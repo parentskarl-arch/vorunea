@@ -428,7 +428,7 @@
       },
       "analytics": {
         "title": "6. 统计与限流",
-        "body": "Vorunea 仅统计匿名产品事件（如 chart_generated、share_created）以了解使用情况，字段只有事件名和粗略来源（如 youtube、direct）——不含出生资料、Cookie 或跨站广告追踪。服务端限流会在内存中临时按 IP 计数以保护计算接口，与你的星盘数据不关联。"
+        "body": "Vorunea 仅统计匿名产品事件（如 chart_generated、share_created）以了解使用情况，字段只有事件名、粗略来源（如 youtube、yt_shorts、facebook、direct）与视频标签（utm_campaign）——不含出生资料、Cookie、IP 地址或跨站广告追踪。我们同时使用 Vercel Web Analytics 了解页面访问与来源域名，它不使用 Cookie，以每日重置的匿名哈希计数。安全防护与访问频率限制会在服务端内存中临时处理网络请求信息（含按 IP 的临时计数），仅在服务运行期间有效、不写入磁盘，也不与你的星盘数据关联。托管平台与 CDN 可能按行业标准做法记录含 IP 的访问日志，该层日志不由 Vorunea 应用读取，也不与出生资料关联。"
       },
       "rights": {
         "title": "7. 你的权利",

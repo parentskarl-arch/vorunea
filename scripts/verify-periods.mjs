@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -71,6 +71,19 @@ check("weekly API rejects out-of-range dates with 400", () => {
   assert.equal(weeklyBad.data.error, "WEEK_OUT_OF_RANGE");
 });
 
+// Lookback window parity with the page selector: current week + 11 past = 12 weeks.
+const weekOrdinal = (d) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000);
+const boundaryWeek = new Date((weekOrdinal(monday) - 11 * 7) * 86400000).toISOString().slice(0, 10);
+const beyondWeek = new Date((weekOrdinal(monday) - 12 * 7) * 86400000).toISOString().slice(0, 10);
+const weeklyEdge = await getJson(`/api/horoscope/weekly?week=${boundaryWeek}`);
+const weeklyBeyond = await getJson(`/api/horoscope/weekly?week=${beyondWeek}`);
+check("weekly lookback window matches page selector (12 weeks inclusive)", () => {
+  assert.equal(weeklyEdge.status, 200, `week ${boundaryWeek} should be allowed`);
+  assert.equal(weeklyEdge.data.sky.weekStart, boundaryWeek);
+  assert.equal(weeklyBeyond.status, 400, `week ${beyondWeek} should be rejected`);
+  assert.equal(weeklyBeyond.data.error, "WEEK_OUT_OF_RANGE");
+});
+
 const weeklySameWeek = await getJson(`/api/horoscope/weekly?week=${today}`);
 check("weekly API normalizes any day in the week to the same Monday", () => {
   assert.equal(weeklySameWeek.data.sky.weekStart, weekly.data.sky.weekStart);
@@ -86,7 +99,7 @@ check("monthly API returns 200 with exact new/full Moon, Sun ingress and 12 fore
   if (currentMonth === "2026-12") {
     assert.equal(sky.newMoonDate, "2026-12-09");
     assert.equal(sky.fullMoonDate, "2026-12-24");
-    assert.equal(sky.sunIngressDate, "2026-12-22");
+    assert.equal(sky.sunIngressDate, "2026-12-21");
     assert.equal(sky.sunIngressSign, "capricorn");
   }
   assert.ok(sky.newMoonDate.startsWith(currentMonth));
@@ -118,6 +131,22 @@ const monthlyBad = await getJson("/api/horoscope/monthly?month=2026-13");
 check("monthly API rejects invalid month with 400", () => {
   assert.equal(monthlyBad.status, 400);
   assert.equal(monthlyBad.data.error, "INVALID_MONTH");
+});
+
+// Lookback window parity with the page selector: current month + 11 past = 12 months.
+const monthOrdinalOf = (m) => {
+  const [y, mm] = m.split("-").map(Number);
+  return y * 12 + (mm - 1);
+};
+const monthStrOf = (o) => `${Math.floor(o / 12)}-${String((o % 12) + 1).padStart(2, "0")}`;
+const currentMonthOrdinal = monthOrdinalOf(currentMonth);
+const monthlyEdge = await getJson(`/api/horoscope/monthly?month=${monthStrOf(currentMonthOrdinal - 11)}`);
+const monthlyBeyond = await getJson(`/api/horoscope/monthly?month=${monthStrOf(currentMonthOrdinal - 12)}`);
+check("monthly lookback window matches page selector (12 months inclusive)", () => {
+  assert.equal(monthlyEdge.status, 200, `${monthStrOf(currentMonthOrdinal - 11)} should be allowed`);
+  assert.equal(monthlyEdge.data.sky.month, monthStrOf(currentMonthOrdinal - 11));
+  assert.equal(monthlyBeyond.status, 400, `${monthStrOf(currentMonthOrdinal - 12)} should be rejected`);
+  assert.equal(monthlyBeyond.data.error, "MONTH_OUT_OF_RANGE");
 });
 
 // 3. Privacy: no birth data, names, coordinates or IP in responses
@@ -170,8 +199,8 @@ export async function resolve(specifier, context, nextResolve) {
 const script = `
   const m = await import(${JSON.stringify("file://" + ROOT + "/src/lib/analytics.ts")});
   const cases = [
-    ["youtube", "youtube"], ["yt_shorts", "shorts"], ["facebook", "facebook"],
-    ["fb", "facebook"], ["meta", "facebook"], ["google", "organic"], ["", "direct"],
+    ["youtube", "youtube"], ["yt_shorts", "yt_shorts"], ["ytshort", "yt_shorts"], ["facebook", "facebook"],
+    ["fb", "facebook"], ["meta", "facebook"], ["google", "direct"], ["referral", "direct"], ["", "direct"],
   ];
   for (const [input, expected] of cases) {
     if (m.normalizeSource(input) !== expected) throw new Error(input + " -> " + m.normalizeSource(input));
@@ -188,6 +217,64 @@ const out = execFileSync(process.execPath, ["--experimental-strip-types", "--loa
 });
 check("analytics recognizes Facebook UTM and period visit events", () => {
   assert.ok(out.includes("period-analytics-ok"));
+});
+
+// 9. Focus score regression: exact fixture week + ruler-aspect consistency + star rendering.
+const focusScript = `
+  const pr = await import(${JSON.stringify("file://" + ROOT + "/src/features/horoscope/period-reading.ts")});
+  const zd = await import(${JSON.stringify("file://" + ROOT + "/src/features/zodiac/data.ts")});
+  const ORDER = ["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"];
+  const HARMONIOUS = new Set(["conjunction", "sextile", "trine"]);
+  const lines = [];
+
+  // Fixture week (manually audited 2026-12-28): exact focus per sign must stay stable.
+  const fixtureSky = pr.computeWeeklySky("2026-12-28");
+  const fixtureFocus = ORDER.map((s) => pr.computeWeeklySignForecast(fixtureSky, s).focus);
+  lines.push("FIXTURE " + JSON.stringify(fixtureFocus));
+
+  // Ruler-aspect consistency: focus must equal clamp(1..5, 3 + harmonious - tense)
+  // recomputed from the published notableAspects — for the fixture week and the current week.
+  for (const [label, sky] of [["fixture", fixtureSky], ["current", pr.computeWeeklySky()]]) {
+    for (const s of ORDER) {
+      const ruler = zd.ZODIAC_PROFILES[s].ruler;
+      const rulerAspects = sky.notableAspects.filter((a) => a.a === ruler || a.b === ruler);
+      const harmonious = rulerAspects.filter((a) => HARMONIOUS.has(a.type)).length;
+      const tense = rulerAspects.length - harmonious;
+      const expected = Math.max(1, Math.min(5, 3 + harmonious - tense));
+      const got = pr.computeWeeklySignForecast(sky, s).focus;
+      if (expected !== got) lines.push("MISMATCH " + label + " " + s + " expected " + expected + " got " + got);
+    }
+  }
+
+  // Bilingual distinctness on the fixture week.
+  const dup = ORDER.filter((s) => {
+    const f = pr.computeWeeklySignForecast(fixtureSky, s);
+    return !f.anchor.zh || !f.anchor.en || f.anchor.zh === f.anchor.en;
+  });
+  if (dup.length) lines.push("BILINGUAL " + dup.join(","));
+  console.log(lines.join("\\n"));
+`;
+const focusOut = execFileSync(process.execPath, ["--experimental-strip-types", "--loader", loader, "--input-type=module", "-e", focusScript], {
+  cwd: ROOT,
+  encoding: "utf8",
+  stdio: ["ignore", "pipe", "pipe"],
+});
+check("weekly focus fixture week matches audited exact scores", () => {
+  const line = focusOut.split("\n").find((l) => l.startsWith("FIXTURE "));
+  assert.ok(line, "fixture line missing");
+  assert.deepEqual(JSON.parse(line.slice("FIXTURE ".length)), [4, 2, 4, 3, 4, 4, 2, 3, 2, 2, 3, 3]);
+});
+check("weekly focus equals clamp of ruler harmonious/tense aspects in notableAspects", () => {
+  assert.ok(!focusOut.includes("MISMATCH"), focusOut);
+});
+check("weekly anchor prose differs between zh and en", () => {
+  assert.ok(!focusOut.includes("BILINGUAL"), focusOut);
+});
+check("weekly page renders aria-label focus and dimmed-star class", () => {
+  const src = readFileSync(join(ROOT, "src/app/[locale]/horoscope/weekly/page.tsx"), "utf8");
+  assert.ok(src.includes('aria-label={`${forecast.focus}/5`}'), "aria-label focus missing");
+  assert.ok(src.includes('step <= forecast.focus ? "" : "opacity-25"'), "dimmed-star opacity missing");
+  assert.ok(src.includes("FOCUS_STEPS = [1, 2, 3, 4, 5]"), "focus steps missing");
 });
 
 console.log(`\nWeekly/monthly verification: ${passed} checks passed.`);
