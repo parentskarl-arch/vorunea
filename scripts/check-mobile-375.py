@@ -210,7 +210,21 @@ def main():
             "returnByValue": True,
         })
         cdp.call("Page.navigate", {"url": BASE + "/en/daily-draw"})
-        time.sleep(1.3)
+
+        def wait_until(expression: str, timeout: float = 15.0):
+            deadline = time.time() + timeout
+            while time.time() < deadline:
+                val = cdp.call("Runtime.evaluate", {"expression": expression, "returnByValue": True})["result"].get("value")
+                if val:
+                    return True
+                time.sleep(0.25)
+            return False
+
+        # Wait for client hydration (the SSR baseline disables interactive buttons).
+        wait_until("""(() => {
+          const b = Array.from(document.querySelectorAll('button')).find(x => (x.textContent || '').includes('Check in'));
+          return Boolean(b && !b.disabled && Object.keys(b).some(k => k.startsWith('__reactFiber')));
+        })()""")
         click_js = """(label) => {
           const btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes(label));
           if (!btn || btn.disabled) return false;
@@ -240,7 +254,7 @@ def main():
         interaction_ok = True
         for name, label, expected in steps:
             clicked_ok = click(label)
-            time.sleep(0.25)
+            wait_until(f"JSON.parse(localStorage.getItem('astra.points.v1') || 'null')?.balance === {expected}")
             actual = balance()
             step_ok = clicked_ok and actual == expected
             interaction_ok = interaction_ok and step_ok
@@ -271,14 +285,14 @@ def main():
             )
         })
         cdp.call("Page.navigate", {"url": BASE + "/en"})
-        time.sleep(1.6)
+        wait_until("Boolean(document.querySelector('aside[aria-label=\"Keep Vorunea on your home screen\"]'))")
         shown = cdp.call("Runtime.evaluate", {
-            "expression": "Boolean(document.querySelector('aside[aria-label=\"Keep ASTRA on your home screen\"]'))",
+            "expression": "Boolean(document.querySelector('aside[aria-label=\"Keep Vorunea on your home screen\"]'))",
             "returnByValue": True,
         })["result"]["value"]
         clicked = cdp.call("Runtime.evaluate", {
             "expression": """(() => {
-              const btn = document.querySelector('aside[aria-label="Keep ASTRA on your home screen"] button[aria-label]');
+              const btn = document.querySelector('aside[aria-label="Keep Vorunea on your home screen"] button[aria-label]');
               if (!btn) return false;
               btn.click();
               return true;
@@ -287,7 +301,7 @@ def main():
         })["result"]["value"]
         time.sleep(0.3)
         dismissed = clicked and not cdp.call("Runtime.evaluate", {
-            "expression": "Boolean(document.querySelector('aside[aria-label=\"Keep ASTRA on your home screen\"]'))",
+            "expression": "Boolean(document.querySelector('aside[aria-label=\"Keep Vorunea on your home screen\"]'))",
             "returnByValue": True,
         })["result"]["value"]
         print(f"{'PASS' if shown and dismissed else 'FAIL'} ios-install-hint: shown={shown} dismiss={dismissed}")

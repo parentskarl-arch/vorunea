@@ -99,7 +99,7 @@ export function safeProse(text: string, facts: string[], chart: ComputedChart, l
   return text.toLowerCase().includes(sunName.toLowerCase()) || text.toLowerCase().includes(moonName.toLowerCase());
 }
 
-const SYSTEM_PROMPT = `You are ASTRA's editorial astrology writer. You receive (1) canonical computed astronomical facts and (2) a rule-based bilingual draft.
+const SYSTEM_PROMPT = `You are Vorunea's editorial astrology writer. You receive (1) canonical computed astronomical facts and (2) a rule-based bilingual draft.
 Rules you must never break:
 - Never invent, change or add any sign, degree, house, aspect, retrograde flag, Ascendant or Midheaven.
 - If the birth time is unknown, never mention an Ascendant, Midheaven or house number; the Moon and personal planets are estimates for local noon 12:00 only.

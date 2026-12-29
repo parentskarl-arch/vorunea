@@ -33,8 +33,8 @@ export function ShareCompatibilityButtons({
 
   const fileName = compatibilityFileName(locale);
   const shareText = locale === "zh"
-    ? `我的 ASTRA 爱情合盘：${reading.headline}，共振指数 ${metrics.score}/100（规则指标，不预测关系结果）。${metrics.estimated ? "含当地中午 12:00 估算。" : ""}`
-    : `My ASTRA synastry: ${reading.headline}, resonance index ${metrics.score}/100 (rule index, not a relationship forecast).${metrics.estimated ? " Includes local noon (12:00) estimates." : ""}`;
+    ? `我的 Vorunea 爱情合盘：${reading.headline}，共振指数 ${metrics.score}/100（规则指标，不预测关系结果）。${metrics.estimated ? "含当地中午 12:00 估算。" : ""}`
+    : `My Vorunea synastry: ${reading.headline}, resonance index ${metrics.score}/100 (rule index, not a relationship forecast).${metrics.estimated ? " Includes local noon (12:00) estimates." : ""}`;
 
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 

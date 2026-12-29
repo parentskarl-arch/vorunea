@@ -12,7 +12,7 @@ const FONT = "'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaH
 
 const COPY = {
   zh: {
-    eyebrow: "ASTRA · LOVE COMPATIBILITY",
+    eyebrow: "Vorunea · LOVE COMPATIBILITY",
     title: "双人星盘共振",
     score: "共振指数",
     dimension: "关系维度",
@@ -21,7 +21,7 @@ const COPY = {
     footer: "真实星历计算 · 规则指标，不预测关系结果",
   },
   en: {
-    eyebrow: "ASTRA · LOVE COMPATIBILITY",
+    eyebrow: "Vorunea · LOVE COMPATIBILITY",
     title: "Cosmic Resonance",
     score: "Resonance index",
     dimension: "Relationship dimensions",

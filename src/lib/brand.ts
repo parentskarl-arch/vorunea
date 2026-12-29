@@ -8,5 +8,5 @@
  * occurrences (\\bASTRA\\b) and updates this constant. Environment variable
  * keys such as ASTRA_AI_API_KEY and ASTRA_BASE_URL are intentionally untouched.
  */
-export const BRAND_NAME = "ASTRA" as const;
+export const BRAND_NAME = "Vorunea" as const;
 export const BRAND_TAGLINE = "Your Cosmic Guide" as const;

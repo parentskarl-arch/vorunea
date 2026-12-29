@@ -1,6 +1,6 @@
 /**
- * Ten-persona full-flow simulation against the live ASTRA server.
- * Produces reports/simulation-results.json and reports/ASTRA-ten-persona-report.html.
+ * Ten-persona full-flow simulation against the live Vorunea server.
+ * Produces reports/simulation-results.json and reports/Vorunea-ten-persona-report.html.
  * Run: node scripts/simulate-ten-users.mjs
  */
 import assert from "node:assert/strict";
@@ -439,7 +439,7 @@ async function runPersona(persona, index) {
 
 async function main() {
   mkdirSync(REPORT_DIR, { recursive: true });
-  console.log(`ASTRA ten-persona simulation @ ${BASE} (${TODAY})`);
+  console.log(`Vorunea ten-persona simulation @ ${BASE} (${TODAY})`);
   // Pre-resolve city ids so every persona can act as a compatibility partner in any order.
   for (const persona of PERSONAS) {
     const r = await req(`/api/cities?q=${encodeURIComponent(persona.cityQuery ?? persona.city)}&locale=${persona.locale}`, {

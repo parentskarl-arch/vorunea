@@ -52,7 +52,7 @@ const GLYPH_FONT = "'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols 2',syst
 
 const COPY = {
   zh: {
-    eyebrow: "ASTRA · MY BIRTH CHART",
+    eyebrow: "Vorunea · MY BIRTH CHART",
     title: "你的星象速览",
     subtitle: "太阳 · 月亮 · 上升 · 四元素",
     sun: "太阳",
@@ -67,7 +67,7 @@ const COPY = {
     footer: "真实星历计算 · 仅供娱乐与自我探索",
   },
   en: {
-    eyebrow: "ASTRA · MY BIRTH CHART",
+    eyebrow: "Vorunea · MY BIRTH CHART",
     title: "Your Cosmic Snapshot",
     subtitle: "Sun · Moon · Ascendant · Elements",
     sun: "Sun",
@@ -258,7 +258,7 @@ function renderWheel(chart: ComputedChart, locale: Locale): string {
 
   parts.push(
     `<text x="${CX}" y="${CY - 14}" text-anchor="middle" fill="#F3D08A" font-family="${GLYPH_FONT}" font-size="16">✦</text>`,
-    `<text x="${CX}" y="${CY + 4}" text-anchor="middle" fill="#E9CC92" font-family="${FONT}" font-size="10" letter-spacing="2.6">ASTRA</text>`,
+    `<text x="${CX}" y="${CY + 4}" text-anchor="middle" fill="#E9CC92" font-family="${FONT}" font-size="10" letter-spacing="2.6">Vorunea</text>`,
     `<text x="${CX}" y="${CY + 20}" text-anchor="middle" fill="#8E9AB8" font-family="${FONT}" font-size="7.5">${chart.timeUnknown
       ? (locale === "zh" ? "时间未知 · 等宫制未启用" : "Time unknown · no houses")
       : (locale === "zh" ? "等宫制 · 12 宫" : "Equal House · 12 houses")}</text>`
@@ -350,7 +350,7 @@ export function buildShareCardSvg({ chart, reading, locale, siteOrigin }: ShareC
     elementSvg,
     `<line x1="72" y1="1660" x2="1008" y2="1660" stroke="#C9A96A" stroke-opacity="0.28"/>`,
     disclaimerSvg,
-    `<text x="72" y="1814" font-family="${FONT}" font-size="22" letter-spacing="4" fill="#F3D08A">✦ ASTRA</text>`,
+    `<text x="72" y="1814" font-family="${FONT}" font-size="22" letter-spacing="4" fill="#F3D08A">✦ Vorunea</text>`,
     `<text x="1008" y="1814" text-anchor="end" font-family="${FONT}" font-size="20" fill="#9AA6C4">${escapeXml(c.footer)}</text>`,
     `<text x="1008" y="1856" text-anchor="end" font-family="${FONT}" font-size="19" fill="${publicOrigin ? "#C9A96A" : "#8E9AB8"}">${escapeXml(publicOrigin || c.eyebrow)}</text>`,
     `</svg>`,

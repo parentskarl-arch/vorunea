@@ -1,6 +1,6 @@
 # Third-Party Notices / 第三方许可声明
 
-本文件列明 ASTRA 产品使用的第三方软件、数据与字体资源的许可证及归属。ASTRA 为闭源商业项目，源码不公开；下表所列开源组件按其各自许可证使用，并保留相应版权与许可声明。
+本文件列明 Vorunea 产品使用的第三方软件、数据与字体资源的许可证及归属。Vorunea 为闭源商业项目，源码不公开；下表所列开源组件按其各自许可证使用，并保留相应版权与许可声明。
 
 _Version / 版本：2026-12-29。依据 `package-lock.json` 的依赖树（共 461 个包）逐项核对。_
 
@@ -51,7 +51,7 @@ _Version / 版本：2026-12-29。依据 `package-lock.json` 的依赖树（共 4
 ## 4. 合规说明 / Compliance Notes
 
 - **MIT / ISC / BSD / Apache-2.0 / CC0-1.0**：允许商业闭源使用与再分发；分发包含这些代码的产品时须随附版权声明与许可文本（本文件即用于满足该义务）。Apache-2.0 另要求标注修改过的文件。
-- **LGPL-3.0-or-later（`@img/sharp-libvips-*`）**：`sharp` 在服务端通过动态链接使用 libvips。以 SaaS/Web 服务形式提供 ASTRA 时不触发源码开放义务；若未来分发包含该原生库的客户端或独立安装包，须按 LGPL-3.0 提供对应动态链接替换机制与许可文本。
+- **LGPL-3.0-or-later（`@img/sharp-libvips-*`）**：`sharp` 在服务端通过动态链接使用 libvips。以 SaaS/Web 服务形式提供 Vorunea 时不触发源码开放义务；若未来分发包含该原生库的客户端或独立安装包，须按 LGPL-3.0 提供对应动态链接替换机制与许可文本。
 - **MPL-2.0（`lightningcss`、`axe-core`）**：仅出现在构建与开发依赖中，不随生产产物分发；若修改其源文件并以二进制形式分发，须按 MPL-2.0 公开被修改文件的源码。
 - **CC BY 4.0（GeoNames 城市库、`caniuse-lite`）**：须保留署名与许可链接；GeoNames 署名在产品服务条款页与 README 中均已呈现。
 - **明确不使用**：Swiss Ephemeris（AGPL-3.0 需全项目开源或商业授权），已在项目技术决策中排除。
@@ -59,7 +59,7 @@ _Version / 版本：2026-12-29。依据 `package-lock.json` 的依赖树（共 4
 ## 5. 字体与品牌资产 / Fonts and Brand Assets
 
 - 界面字体由 `next/font/google` 加载 Geist / Geist Mono（SIL Open Font License 1.1），运行时由 Google Fonts 提供，仅加载字体文件，不收集用户出生资料。
-- 品牌星芒图标、PWA 图标与分享卡 SVG 模板由 `scripts/build-pwa-icons.py` 与 `src/features/*/share-card.ts` 在本项目内生成，版权归 ASTRA 项目所有。
+- 品牌星芒图标、PWA 图标与分享卡 SVG 模板由 `scripts/build-pwa-icons.py` 与 `src/features/*/share-card.ts` 在本项目内生成，版权归 Vorunea 项目所有。
 
 ## 6. 更新方式 / Maintenance
 

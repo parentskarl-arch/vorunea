@@ -1,6 +1,6 @@
 {
   "Nav": {
-    "brand": "ASTRA",
+    "brand": "Vorunea",
     "home": "Home",
     "horoscope": "Daily",
     "birthChart": "Birth Chart",
@@ -13,7 +13,7 @@
     "chinese": "简体中文"
   },
   "HomePage": {
-    "eyebrow": "ASTRA · YOUR COSMIC GUIDE",
+    "eyebrow": "Vorunea · YOUR COSMIC GUIDE",
     "headline": "Discover your",
     "headlineAccent": "cosmic blueprint",
     "description": "Start with your birth chart, then look at who you are, how you connect, and where you're headed next.",
@@ -50,7 +50,7 @@
     "drawBannerCta": "Draw today's card",
     "zodiacTitle": "The twelve signs",
     "zodiacSubtitle": "Every sign has a story. Pick yours to begin.",
-    "disclaimer": "ASTRA offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice, and makes no guarantees about life outcomes."
+    "disclaimer": "Vorunea offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice, and makes no guarantees about life outcomes."
   },
   "Zodiac": {
     "names": {
@@ -250,7 +250,7 @@
     },
     "methodTitle": "How this is calculated",
     "methodText": "Sun, Moon and planetary longitudes plus the Moon phase are computed by astronomy-engine at 12:00 UTC of the selected date. The 1–5 focus indicator starts at 3 and adds +1 or +2 for a harmonious Moon-to-sign angle (within one sign width) or ±1 for the sign's ruling body forming a Ptolemaic aspect, then is clamped to 1–5. The note matches the resulting theme; the small step rotates deterministically by date. Results are identical for every visitor on the same date.",
-    "disclaimer": "ASTRA daily horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
+    "disclaimer": "Vorunea daily horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
   },
   "PlaceholderPage": {
     "comingSoon": "Coming in the next sprint",
@@ -259,7 +259,7 @@
   "Footer": {
     "tagline": "Astrology for curious minds, in English and 中文.",
     "disclaimer": "For entertainment and self-exploration only.",
-    "rights": "ASTRA · Project preview",
+    "rights": "Vorunea · Project preview",
     "privacy": "Privacy & data",
     "terms": "Terms & copyright",
     "start": "For creators"
@@ -332,14 +332,14 @@
   "Privacy": {
     "eyebrow": "PRIVACY & YOUR DATA",
     "title": "Privacy Policy",
-    "intro": "ASTRA is designed to work without an account. Your birth details are personal information; this page explains exactly what happens to them and how to erase them.",
+    "intro": "Vorunea is designed to work without an account. Your birth details are personal information; this page explains exactly what happens to them and how to erase them.",
     "saveConsent": "I agree to save this birth profile in my browser's local storage only (never uploaded).",
     "privacyLink": "Read the privacy policy",
     "saveButton": "Save on this device",
     "saved": "Saved on this device",
     "saveFailed": "Browser storage is unavailable.",
     "controlsTitle": "Your local data",
-    "controlsIntro": "All items below live on this device only. Export gives you a JSON copy; clearing removes every ASTRA browser key, including your consent and counters.",
+    "controlsIntro": "All items below live on this device only. Export gives you a JSON copy; clearing removes every Vorunea browser key, including your consent and counters.",
     "savedProfiles": "Saved birth profiles",
     "localEventKinds": "Local event types",
     "localEventsTitle": "Anonymous local event counts",
@@ -349,11 +349,11 @@
     "clearConfirm": "Erase everything on this device?",
     "clearConfirmYes": "Yes, erase",
     "clearConfirmNo": "Cancel",
-    "cleared": "All local ASTRA data has been erased.",
+    "cleared": "All local Vorunea data has been erased.",
     "sections": {
       "overview": {
-        "title": "1. What ASTRA collects",
-        "body": "ASTRA does not require registration and does not collect your name, email address, phone number or precise location. Birth details you enter are processed to calculate the chart; they are only stored if you explicitly opt in, and then only in your browser's local storage on your own device."
+        "title": "1. What Vorunea collects",
+        "body": "Vorunea does not require registration and does not collect your name, email address, phone number or precise location. Birth details you enter are processed to calculate the chart; they are only stored if you explicitly opt in, and then only in your browser's local storage on your own device."
       },
       "birthDetails": {
         "title": "2. Birth details and local storage",
@@ -365,7 +365,7 @@
       },
       "aiProcessing": {
         "title": "4. Optional AI interpretation",
-        "body": "If an AI provider is configured on the server, only the calculated chart facts (signs, degrees, houses and aspects) and the chosen language are sent for wording refinement — never your name, exact birth timestamp, coordinates or timezone. Without a configured key, ASTRA uses a transparent rule-based interpretation engine."
+        "body": "If an AI provider is configured on the server, only the calculated chart facts (signs, degrees, houses and aspects) and the chosen language are sent for wording refinement — never your name, exact birth timestamp, coordinates or timezone. Without a configured key, Vorunea uses a transparent rule-based interpretation engine."
       },
       "sharing": {
         "title": "5. Share cards",
@@ -373,11 +373,11 @@
       },
       "analytics": {
         "title": "6. Analytics and rate limiting",
-        "body": "ASTRA counts anonymous product events such as chart_generated or share_created to understand usage. Events contain only an event name and a coarse campaign source (for example youtube or direct) — no birth details, no cookies, no cross-site advertising trackers. Server-side rate limiting temporarily keeps a per-IP request counter in memory to protect the calculation API; it is not linked to your chart."
+        "body": "Vorunea counts anonymous product events such as chart_generated or share_created to understand usage. Events contain only an event name and a coarse campaign source (for example youtube or direct) — no birth details, no cookies, no cross-site advertising trackers. Server-side rate limiting temporarily keeps a per-IP request counter in memory to protect the calculation API; it is not linked to your chart."
       },
       "rights": {
         "title": "7. Your controls",
-        "body": "You can export all locally stored ASTRA data as JSON, delete individual saved profiles, or erase every ASTRA browser key with one click. Because there is no account and no server-side profile database, erasing local data removes all personal birth information held by ASTRA."
+        "body": "You can export all locally stored Vorunea data as JSON, delete individual saved profiles, or erase every Vorunea browser key with one click. Because there is no account and no server-side profile database, erasing local data removes all personal birth information held by Vorunea."
       },
     "points": {
       "title": "8. Daily Draw and Starlight",
@@ -385,14 +385,14 @@
     },
     "disclaimer": {
       "title": "9. Scope and disclaimer",
-      "body": "ASTRA offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2026-12-29."
+      "body": "Vorunea offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2026-12-29."
     }
   }
 },
   "StartPage": {
     "eyebrow": "FROM THE VIDEO TO YOUR OWN CHART",
     "title": "Your Moon sign is only the beginning",
-    "subtitle": "The videos explain the signs. ASTRA calculates your real birth chart from your date, time and birthplace — then explains what those placements mean in English or 中文.",
+    "subtitle": "The videos explain the signs. Vorunea calculates your real birth chart from your date, time and birthplace — then explains what those placements mean in English or 中文.",
     "sourceLabel": "Traffic source",
     "sourceDetected": "Arrived from {source}",
     "ctaPrimary": "Create my birth chart",
@@ -404,7 +404,7 @@
     "step2Body": "Sun, Moon, Ascendant, planets, houses and aspects are computed from real ephemeris data — never invented.",
     "step3Title": "Read and share safely",
     "step3Body": "Get a bilingual personal reading and a privacy-safe share card that hides your birth date, time and place.",
-    "note": "Unknown birth time? ASTRA never guesses your Ascendant. Estimated values are clearly marked."
+    "note": "Unknown birth time? Vorunea never guesses your Ascendant. Estimated values are clearly marked."
   },
   "ProfileReuse": {
     "inheritedBanner": "Your recent birth details have been filled in automatically.",
@@ -433,7 +433,7 @@
     "sourceNote": "Weather data from Open-Meteo, calculated independently of your chart; it never changes the horoscope focus indicator."
   },
   "Install": {
-    "title": "Keep ASTRA on your home screen",
+    "title": "Keep Vorunea on your home screen",
     "androidBody": "Install for a full-screen chart, with no sign-up and no permissions required.",
     "iosBody": "Tap Share, then Add to Home Screen for a full-screen chart. No sign-up needed.",
     "install": "Install",
@@ -485,12 +485,12 @@
   "Terms": {
     "eyebrow": "Terms & copyright",
     "title": "Terms of Service & Copyright Notice",
-    "intro": "This page explains what ASTRA offers, who owns what, how you may use generated content, and the licences and attribution owed to third-party data and components.",
+    "intro": "This page explains what Vorunea offers, who owns what, how you may use generated content, and the licences and attribution owed to third-party data and components.",
     "version": "Terms version: 2026-12-29.",
     "sections": {
       "nature": {
         "title": "1. Nature of the service",
-        "body": "ASTRA offers astrology-inspired cultural entertainment and self-exploration grounded in real astronomical calculation. It does not provide scientific, medical, financial or legal advice, and makes no guarantee about love, money, career or life outcomes. Planetary positions come from an astronomical engine; the written readings are cultural expression, not deterministic prediction. When birth time is unknown, ASTRA never invents an Ascendant, Midheaven or house cusps, and every estimate is clearly marked."
+        "body": "Vorunea offers astrology-inspired cultural entertainment and self-exploration grounded in real astronomical calculation. It does not provide scientific, medical, financial or legal advice, and makes no guarantee about love, money, career or life outcomes. Planetary positions come from an astronomical engine; the written readings are cultural expression, not deterministic prediction. When birth time is unknown, Vorunea never invents an Ascendant, Midheaven or house cusps, and every estimate is clearly marked."
       },
       "ownership": {
         "title": "2. Platform intellectual property",
@@ -498,11 +498,11 @@
       },
       "yourContent": {
         "title": "3. Your content and sharing licence",
-        "body": "Birth details you enter are personal information; see our Privacy & data page for storage and erasure. You may freely save and share chart images generated by the share-card feature. Please keep the ASTRA credit, estimate markers and sky basis intact, and do not alter the calculated source or remove disclaimers. You retain your rights in your own birth details and captions; the platform claims no ownership over them."
+        "body": "Birth details you enter are personal information; see our Privacy & data page for storage and erasure. You may freely save and share chart images generated by the share-card feature. Please keep the Vorunea credit, estimate markers and sky basis intact, and do not alter the calculated source or remove disclaimers. You retain your rights in your own birth details and captions; the platform claims no ownership over them."
       },
       "aiBoundary": {
         "title": "4. AI-generated content boundary",
-        "body": "ASTRA defaults to a transparent rule-based engine that writes bilingual readings from calculated astronomical facts. Only when an AI provider is configured on the server may wording be refined, and only calculated chart facts and the target language are sent — never your name, exact birth timestamp, coordinates or timezone. The platform claims no exclusive copyright over AI-generated wording and does not guarantee that such wording alone can be registered; human-written copy, editorial structure and arrangement of astronomical data are protected under section 2."
+        "body": "Vorunea defaults to a transparent rule-based engine that writes bilingual readings from calculated astronomical facts. Only when an AI provider is configured on the server may wording be refined, and only calculated chart facts and the target language are sent — never your name, exact birth timestamp, coordinates or timezone. The platform claims no exclusive copyright over AI-generated wording and does not guarantee that such wording alone can be registered; human-written copy, editorial structure and arrangement of astronomical data are protected under section 2."
       },
       "thirdParty": {
         "title": "5. Third-party data and open-source licences",
@@ -510,7 +510,7 @@
       },
       "trademarks": {
         "title": "6. Trademarks and brand marks",
-        "body": "The ASTRA name, star emblem and share-card watermark are used as brand identifiers. This service is not affiliated with or endorsed by any same-named astronomy, automotive, pharmaceutical or financial organisation. Brand names and marks are protected under trademark law and may not be used in a confusing manner."
+        "body": "The Vorunea name, star emblem and share-card watermark are used as brand identifiers. This service is not affiliated with or endorsed by any same-named astronomy, automotive, pharmaceutical or financial organisation. Brand names and marks are protected under trademark law and may not be used in a confusing manner."
       },
       "acceptableUse": {
         "title": "7. Acceptable and prohibited use",

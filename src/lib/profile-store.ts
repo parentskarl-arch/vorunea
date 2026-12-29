@@ -1,7 +1,7 @@
 /**
  * Device-local birth profile store.
  *
- * ASTRA runs without an account. Birth details are personal information, so they
+ * Vorunea runs without an account. Birth details are personal information, so they
  * stay in the visitor's browser localStorage and are only written after explicit
  * opt-in consent. Nothing here is transmitted to the server or to third parties.
  */
@@ -184,7 +184,7 @@ export function exportLocalData(): string {
   );
 }
 
-/** Irreversibly removes every ASTRA browser key, including consent and counters. */
+/** Irreversibly removes every Vorunea browser key, including consent and counters. */
 export function clearAllLocalData(): void {
   clearSessionProfile();
   const store = storage();

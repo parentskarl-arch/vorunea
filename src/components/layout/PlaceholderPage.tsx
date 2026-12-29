@@ -6,7 +6,7 @@ export async function PlaceholderPage({ title }: { title: string }) {
 
   return (
     <main className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center px-5 text-center">
-      <p className="text-xs tracking-[0.35em] text-[var(--accent)]">ASTRA</p>
+      <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea</p>
       <h1 className="mt-5 text-3xl font-semibold sm:text-4xl">{title}</h1>
       <p className="mt-4 text-sm text-[var(--muted)]">{t("comingSoon")}</p>
       <Link

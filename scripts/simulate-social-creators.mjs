@@ -358,7 +358,7 @@ async function runCreator(creator, index) {
 
 async function main() {
   mkdirSync(REPORT_DIR, { recursive: true });
-  console.log(`ASTRA ten-creator share simulation @ ${BASE} (${TODAY})`);
+  console.log(`Vorunea ten-creator share simulation @ ${BASE} (${TODAY})`);
   for (const c of CREATORS) {
     const r = await req(`/api/cities?q=${encodeURIComponent(c.cityQuery ?? c.city)}&locale=${c.locale}`, {
       ip: "198.51.100.59",

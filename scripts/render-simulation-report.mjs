@@ -99,7 +99,7 @@ const totalRequests = data.personas.reduce((n, p) =>
 
 const html = `<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASTRA 十人全流程模拟测试报告</title>
+<title>Vorunea 十人全流程模拟测试报告</title>
 <style>
 :root{--bg:#f6f7fb;--card:#fff;--ink:#151b2e;--muted:#64708a;--line:#e3e7f0;--gold:#b89148;--navy:#0f172a;--ok:#147d54;--okbg:#e7f7ef;--bad:#c0392b;--badbg:#fdecea}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -145,7 +145,7 @@ footer{margin-top:26px;color:var(--muted);font-size:11.5px;text-align:center}
 @media(max-width:780px){.kpis{grid-template-columns:repeat(2,1fr)}table{display:block;overflow-x:auto}}
 </style></head><body><div class="wrap">
 <header>
-  <div class="eyebrow">ASTRA · QA SIMULATION REPORT</div>
+  <div class="eyebrow">Vorunea · QA SIMULATION REPORT</div>
   <h1>十国十星座用户全流程模拟测试报告</h1>
   <p>测试日期 ${esc(data.date)} · 被测环境 ${esc(data.baseUrl)} · 真实 API + 真实天文计算引擎 · 每用户独立 IP 隔离</p>
 </header>
@@ -216,8 +216,8 @@ footer{margin-top:26px;color:var(--muted);font-size:11.5px;text-align:center}
   </ul>
 </section>
 
-<footer>ASTRA QA · 十人全流程模拟 · ${esc(data.date)} · 基于真实计算与真实响应生成</footer>
+<footer>Vorunea QA · 十人全流程模拟 · ${esc(data.date)} · 基于真实计算与真实响应生成</footer>
 </div></body></html>`;
 
-writeFileSync("reports/ASTRA-ten-persona-report.html", html, "utf8");
-console.log("Wrote reports/ASTRA-ten-persona-report.html");
+writeFileSync("reports/Vorunea-ten-persona-report.html", html, "utf8");
+console.log("Wrote reports/Vorunea-ten-persona-report.html");

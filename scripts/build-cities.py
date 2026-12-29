@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the offline GeoNames city dataset used by ASTRA's global city search.
+"""Build the offline GeoNames city dataset used by Vorunea's global city search.
 
 Source: https://download.geonames.org/export/dump/cities15000.zip (CC BY 4.0)
 Attribution: GeoNames — https://www.geonames.org/

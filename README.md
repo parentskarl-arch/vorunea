@@ -1,4 +1,4 @@
-# ASTRA — Your Cosmic Guide
+# Vorunea — Your Cosmic Guide
 
 面向全球市场的中英双语 AI 占星 Web App（Phase 1：出生星盘、十二星座、每日运势、隐私与数据安全、SEO 与内测准备；Phase 2：AI 占星师与爱情合盘已上线）。
 
@@ -117,7 +117,7 @@ astra/
 ## 出生星盘（Birth Chart）计算引擎与授权决策
 
 - 计算库：`astronomy-engine` 2.1.19（**MIT**）负责太阳、月亮与十颗行星的地心黄经；`tz-lookup` 6.1.25（**CC0-1.0**）按经纬度解析 IANA 时区；上升点与中天由局部恒星时 + 纬度 + 真黄赤交角显式公式计算。
-- 未采用 Swiss Ephemeris：其双许可为 AGPL（需整个 ASTRA 开源）或 Professional 商业授权 700 CHF / 6 年，与 lean 预算及闭源商业定位冲突。
+- 未采用 Swiss Ephemeris：其双许可为 AGPL（需整个 Vorunea 开源）或 Professional 商业授权 700 CHF / 6 年，与 lean 预算及闭源商业定位冲突。
 - 严格分层：`calculator.ts`（纯天文计算 + 等宫制十二宫 + 五大主要相位固定容许度）→ `interpretation.ts`（双语规则解读）→ `/api/birth-chart`（zod 校验与服务端编排）→ `ChartWheel.tsx`（深空金色 SVG 星盘）与 `BirthChartForm.tsx`（行星位置表、相位列表、宫位表）。AI 解读尚未接入；接入后也只能基于已计算 JSON 生成文字，不得推断星盘位置。
 - 宫位制明确为 **Equal House（等宫制）**：自上升点起每宫 30°，界面与 README 均标注，不冒充 Placidus 等分宫制；相位采用托勒密五相位（合 0° / 六合 60° / 刑 90° / 三合 120° / 对分 180°），容许度分别为 8° / 6° / 7° / 7° / 8°。
 - 全球城市库：离线内置 **GeoNames `cities15000`（CC BY 4.0）共 34,318 个城市**，含英文/当地名、简体中文名（12,355 城）、ISO 国家代码、admin1 州/省、人口与 IANA 时区；数据文件 `src/features/birth-chart/data/cities.json`，由 `python3 scripts/build-cities.py /tmp/cities15000.txt` 可复现生成，并保留 159 个旧版 slug 别名。搜索走服务端 `/api/cities`，支持中英文、别名、同名城市按国家/州区分；不在列表中可展开「高级选项」手动输入经纬度。数据来源归属：GeoNames (https://www.geonames.org/)。
@@ -131,7 +131,7 @@ astra/
 ## 分享图导出（手机保存 / 社媒分享）
 
 - 结果页提供「保存星盘图片」与「分享到社媒」两个按钮，全部在浏览器本地完成，出生资料不上传第三方。
-- `share-card.ts` 生成 **1080×1920（9:16）** 自包含深空金色 SVG：完整星盘、太阳/月亮/上升、解读摘要、四元素分布、免责声明与 ASTRA 品牌水印；**不显示出生年月日、出生时间、出生地点、经纬度或时区**，下载文件名也不含出生资料，避免分享到社媒时泄露个人隐私。未知出生时间时显式标注「≈ 按当地中午 12:00 估算 · 虚线相位为估算」且不画 ASC/MC/宫位；太阳换座日在太阳字段加 `≈`。本地开发地址（`127.0.0.1` / `localhost`）不会印在分享图上，仅部署到正式域名后显示域名水印。
+- `share-card.ts` 生成 **1080×1920（9:16）** 自包含深空金色 SVG：完整星盘、太阳/月亮/上升、解读摘要、四元素分布、免责声明与 Vorunea 品牌水印；**不显示出生年月日、出生时间、出生地点、经纬度或时区**，下载文件名也不含出生资料，避免分享到社媒时泄露个人隐私。未知出生时间时显式标注「≈ 按当地中午 12:00 估算 · 虚线相位为估算」且不画 ASC/MC/宫位；太阳换座日在太阳字段加 `≈`。本地开发地址（`127.0.0.1` / `localhost`）不会印在分享图上，仅部署到正式域名后显示域名水印。
 - `share-image.ts` 将 SVG 栅格化为 PNG，并分层处理分享：支持 Web Share API 文件分享的设备（iOS Safari 15+ / Android Chrome 等）可直接把图片发到微信、朋友圈、小红书、Instagram；不支持的浏览器自动降级为「保存图片 + 长按预览图保存」弹层，适配微信内置浏览器。
 
 ## 十二星座内容系统与每日运势（Day 3）
@@ -148,13 +148,13 @@ astra/
 - `/ai-astrologer` 与 `/api/ai-astrologer`：五段式个性化深度解读（核心身份 / 情绪底层 / 亲密吸引 / 行动边界 / 成长方向），附关键行星落点、个人相位与「本次引用的计算事实」折叠面板；支持 5 类主题快捷提问与自由提问。涉及明确人生结果、彩票、投资、婚期、医疗法律判断的问题固定拒答，不预测、不给出确定性承诺。
 - 可选 LLM：服务端设置 `ASTRA_AI_API_KEY`（或 `OPENAI_API_KEY`）后，可选用 OpenAI 兼容接口对已验证事实与规则草稿做文字润色；输出必须通过事实校验（不新增星盘度数、不虚构上升/中天/宫位、不含确定性承诺），否则自动回退规则解读。未配置密钥时界面明确标注「规则解读」，不冒充 AI 生成。
 - `/compatibility` 与 `/api/compatibility`：基于两人 `ComputedChart` 计算交叉相位（太阳/月亮/水星/金星/火星 + 已知上升，托勒密五相位容许度 7°/5°/6°/6°/7°），输出情绪默契、吸引与火花、沟通节奏、生活节拍四维分数与共振指数。公式公开：`50 + 和谐相位加权 − 紧张相位加权 + 合相加权 + 太阳元素关系修正`，限制 30–95；它是关系观察指标，**不是匹配成功率或关系寿命预测**。任一方出生时间未知时按当地中午 12:00 估算，明确标注并排除该方上升交叉相位。
-- 隐私安全的合盘分享卡：`compatibility/share-card.ts` 生成 1080×1920 自包含 SVG（共振指数、四维条、交叉相位与估算标记），不含双方出生年月日、时间、地点、坐标或姓名；下载文件名固定 `ASTRA-爱情合盘.png` / `ASTRA-compatibility.png`。
+- 隐私安全的合盘分享卡：`compatibility/share-card.ts` 生成 1080×1920 自包含 SVG（共振指数、四维条、交叉相位与估算标记），不含双方出生年月日、时间、地点、坐标或姓名；下载文件名固定 `Vorunea-爱情合盘.png` / `Vorunea-compatibility.png`。
 - `node scripts/verify-phase2.mjs` 提供 **21 项**端到端验收（双语键集、页面渲染、深度解读结构与天文独立核对、未知时间安全、确定性、主题问答、拒答边界、DST 二选一与跳时、输入校验、共振几何与边界、独立 A/B 报错、分享卡隐私结构）。
 
 ## 隐私、安全、SEO 与内测准备（Day 8–10）
 
 - **免注册与本地档案**：出生资料默认不保存；星盘/占星师/合盘结果页提供显式勾选的「保存到本机」按钮（`SaveProfileButton`），勾选后才写入浏览器 `localStorage`，最多 10 条并自动去重。`src/lib/profile-store.ts` 提供同意标记、读取、单条删除、JSON 导出与一键清除。任何保存动作都不向服务器上传出生档案。
-- **隐私政策与删除入口**：`/[locale]/privacy` 用中英双语说明收集范围、服务端单次计算、可选 AI 处理边界、分享卡脱敏、匿名统计与用户权利；页面内置 `PrivacyControls`，可查看本机档案/事件计数、逐条删除、导出 JSON、二次确认后清空全部 ASTRA 本机键。
+- **隐私政策与删除入口**：`/[locale]/privacy` 用中英双语说明收集范围、服务端单次计算、可选 AI 处理边界、分享卡脱敏、匿名统计与用户权利；页面内置 `PrivacyControls`，可查看本机档案/事件计数、逐条删除、导出 JSON、二次确认后清空全部 Vorunea 本机键。
 - **API 限流与安全头**：`src/lib/rate-limit.ts` 以每 IP + 路由的内存令牌桶保护全部 6 个 API（星盘 60 次/分、AI 占星师 40 次/分、合盘 20 次/分、城市与运势 120 次/分、事件 60 次/分），超限返回 `429` + `Retry-After` + `X-RateLimit-*`；`next.config.ts` 统一注入 CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`。
 - **SEO 与 YouTube 引流**：`sitemap.ts` 生成 2 种语言 × 20 条路径（含 24 个星座详情页）及 hreflang；`robots.txt` 放行页面、屏蔽 `/api/`；每个页面生成 locale 准确的 canonical 与 hreflang；`/[locale]/start` 为视频引流落地页，读取 `utm_source` 归一为 youtube/shorts/organic/direct/referral，三步引导用户进入出生星盘。
 - **匿名转化统计**：`src/lib/analytics.ts` 只记录事件名与粗略来源，不含出生资料、Cookie 或跨站追踪；浏览器本地计数 + `/api/events` 服务端内存聚合（重启清零），`GET /api/events` 返回当日总量、按事件与按来源分布。
@@ -192,9 +192,9 @@ astra/
 ### 内测部署步骤（Vercel）
 
 1. 在 Vercel 导入本仓库，Framework Preset 选择 Next.js，Node 版本 22。
-2. 设置 `NEXT_PUBLIC_SITE_URL=https://你的域名`（用于 canonical、Open Graph、robots.txt 与 sitemap.xml）；如需启用 AI 文字润色，再设置服务端 `ASTRA_AI_API_KEY`，绝不添加 `NEXT_PUBLIC_` 前缀。
-3. 部署后访问 `https://你的域名/en`、`/zh`、`/robots.txt`、`/sitemap.xml` 核验。
-4. YouTube 视频描述使用 `https://你的域名/en/start?utm_source=youtube` 或 `...&utm_source=shorts`，在 `/api/events` 查看匿名转化计数。
+2. 设置 `NEXT_PUBLIC_SITE_URL=https://vorunea.com`（用于 canonical、Open Graph、robots.txt 与 sitemap.xml）；如需启用 AI 文字润色，再设置服务端 `ASTRA_AI_API_KEY`，绝不添加 `NEXT_PUBLIC_` 前缀。
+3. 部署后访问 `https://vorunea.com/en`、`/zh`、`/robots.txt`、`/sitemap.xml` 核验。
+4. YouTube 视频描述使用 `https://vorunea.com/en/start?utm_source=youtube` 或 `...&utm_source=shorts`，在 `/api/events` 查看匿名转化计数。
 5. 保持免注册模式；到达商业化上线节点时，与支付一起一次性创建 Supabase 项目、执行 `supabase/schema.sql` 并接入 Supabase Auth + Stripe，不单独提前上线注册登录。
 
 ### 全量验收
@@ -237,7 +237,7 @@ python3 scripts/check-mobile-375.py  # 25 项
 
 - **服务条款与版权页**：`/[locale]/terms` 中英双语八节，覆盖服务性质（娱乐与自我探索、非科学预测）、平台知识产权归属、用户输入与分享卡授权、AI 生成内容边界、第三方数据与许可署名、商标性使用、禁止行为与条款更新；已接入页脚、sitemap 与 canonical / hreflang。
 - **第三方许可清单**：`THIRD_PARTY_NOTICES.md` 逐项核对 `package-lock.json` 的 461 个包，列明核心运行时依赖、GeoNames `cities15000`（CC BY 4.0）署名义务、MIT / ISC / BSD / Apache-2.0 / CC0-1.0 的保留声明义务，以及 `sharp` 传递依赖 LGPL-3.0、`lightningcss` MPL-2.0 的合规边界。
-- **品牌单一真源**：`src/lib/brand.ts` 的 `BRAND_NAME` 为对外品牌名唯一配置入口；`node scripts/rename-brand.mjs <NewName> [--dry-run]` 同步替换源码、双语消息、PWA manifest、脚本与文档中的独立品牌词，不触碰 `ASTRA_AI_API_KEY` / `ASTRA_BASE_URL` 等环境变量键。布局元数据、首页标题与页脚直接引用该常量。
+- **品牌单一真源**：当前品牌为 **Vorunea**（`vorunea.com`，中文呼名「沃露奈」）；`src/lib/brand.ts` 的 `BRAND_NAME` 为对外品牌名唯一配置入口；`node scripts/rename-brand.mjs <NewName> [--dry-run]` 同步替换源码、双语消息、PWA manifest、脚本与文档中的独立品牌词，不触碰 `ASTRA_AI_API_KEY` / `ASTRA_BASE_URL` 等环境变量键。布局元数据、首页标题与页脚直接引用该常量。
 - **原创内容存证清单**：`node scripts/build-evidence-manifest.mjs` 生成 `evidence/content-hashes.json`，记录 22 项原创文案、规则、SVG 模板与许可声明的 SHA-256 及整体指纹 `aggregateSha256`，供提交可信时间戳或作品登记时作为时间证据；不宣称 AI 生成文字的独家版权。
 
 ## Day 1 验收清单

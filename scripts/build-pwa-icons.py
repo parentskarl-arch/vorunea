@@ -1,4 +1,4 @@
-"""Render ASTRA PWA icons from the brand emblem using deterministic supersampled geometry."""
+"""Render Vorunea PWA icons from the brand emblem using deterministic supersampled geometry."""
 
 from pathlib import Path
 from PIL import Image, ImageDraw

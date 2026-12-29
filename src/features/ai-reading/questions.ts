@@ -130,8 +130,8 @@ export function interpretTopic(
       topic,
       outOfScope: true,
       answer: locale === "zh"
-        ? `这个问题涉及具体结果、财务或医疗法律判断，ASTRA 不做这类预测，也不提供相关建议。能做的是回到你已算出的星盘事实：${pn("Sun")}${sn(chart.sunSign)}、${pn("Moon")}${sn(chart.moonSign)}，更值得此刻追问的是「我真正想要什么、我能做哪一步」。如果你想聊性格、亲密关系、工作方向或成长课题，换个问法我再继续。`
-        : `That asks for a definite outcome, financial, medical or legal judgement. ASTRA does not predict those and cannot advise on them. What I can do is stay with the calculated chart: ${pn("Sun")} in ${sn(chart.sunSign)}, ${pn("Moon")} in ${sn(chart.moonSign)} — a more useful question here is what you want and what one step is actually yours to take. Ask about identity, love, work, relationships or growth and I will go deeper.`,
+        ? `这个问题涉及具体结果、财务或医疗法律判断，Vorunea 不做这类预测，也不提供相关建议。能做的是回到你已算出的星盘事实：${pn("Sun")}${sn(chart.sunSign)}、${pn("Moon")}${sn(chart.moonSign)}，更值得此刻追问的是「我真正想要什么、我能做哪一步」。如果你想聊性格、亲密关系、工作方向或成长课题，换个问法我再继续。`
+        : `That asks for a definite outcome, financial, medical or legal judgement. Vorunea does not predict those and cannot advise on them. What I can do is stay with the calculated chart: ${pn("Sun")} in ${sn(chart.sunSign)}, ${pn("Moon")} in ${sn(chart.moonSign)} — a more useful question here is what you want and what one step is actually yours to take. Ask about identity, love, work, relationships or growth and I will go deeper.`,
     };
   }
 

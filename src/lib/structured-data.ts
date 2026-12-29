@@ -81,7 +81,7 @@ export function homeStructuredData(locale: Locale) {
         "@type": "WebApplication",
         "@id": `${base}/#application`,
         name: BRAND_NAME,
-        alternateName: lang === "zh" ? "ASTRA 占星" : `${BRAND_NAME} Astrology`,
+        alternateName: lang === "zh" ? "Vorunea 占星" : `${BRAND_NAME} Astrology`,
         url: `${base}/${lang}`,
         description: copy.description,
         applicationCategory: "LifestyleApplication",

@@ -25,7 +25,7 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: `/zodiac/${sign}`,
-    title: `${name} · ASTRA`,
+    title: `${name} · Vorunea`,
     description: ZODIAC_PROFILES[sign as ZodiacSignId].overview[locale === "zh" ? "zh" : "en"],
   });
 }

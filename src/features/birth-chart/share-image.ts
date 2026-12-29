@@ -29,11 +29,11 @@ export async function svgToPngBlob(svg: string): Promise<Blob> {
 
 /** Privacy-safe filename: never includes birth date, time or place. */
 export function shareFileName(locale: "en" | "zh"): string {
-  return locale === "zh" ? "ASTRA-出生星盘.png" : "ASTRA-birth-chart.png";
+  return locale === "zh" ? "Vorunea-出生星盘.png" : "Vorunea-birth-chart.png";
 }
 
 export function compatibilityFileName(locale: "en" | "zh"): string {
-  return locale === "zh" ? "ASTRA-爱情合盘.png" : "ASTRA-compatibility.png";
+  return locale === "zh" ? "Vorunea-爱情合盘.png" : "Vorunea-compatibility.png";
 }
 
 export function triggerPngDownload(blob: Blob, fileName: string): void {

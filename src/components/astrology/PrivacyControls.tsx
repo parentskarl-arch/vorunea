@@ -34,7 +34,7 @@ export function PrivacyControls() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "ASTRA-my-local-data.json";
+    link.download = "Vorunea-my-local-data.json";
     link.click();
     URL.revokeObjectURL(url);
   }

@@ -35,8 +35,8 @@ export function ShareChartButtons({
   const sunText = `${tZodiac(chart.sunSign)}${chart.sunSignEstimated ? " ≈" : ""}`;
   const moonText = `${tZodiac(chart.moonSign)}${chart.timeUnknown ? " ≈" : ""}`;
   const shareText = locale === "zh"
-    ? `我的 ASTRA 出生星盘：太阳${sunText} · 月亮${moonText}${chart.risingSign ? ` · 上升${tZodiac(chart.risingSign)}` : ""}。${reading.summary}`
-    : `My ASTRA birth chart: Sun in ${sunText} · Moon in ${moonText}${chart.risingSign ? ` · Ascendant in ${tZodiac(chart.risingSign)}` : ""}. ${reading.summary}`;
+    ? `我的 Vorunea 出生星盘：太阳${sunText} · 月亮${moonText}${chart.risingSign ? ` · 上升${tZodiac(chart.risingSign)}` : ""}。${reading.summary}`
+    : `My Vorunea birth chart: Sun in ${sunText} · Moon in ${moonText}${chart.risingSign ? ` · Ascendant in ${tZodiac(chart.risingSign)}` : ""}. ${reading.summary}`;
 
   useEffect(() => {
     return () => {

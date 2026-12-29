@@ -274,7 +274,7 @@ export function ChartWheel({
         fontSize="10"
         letterSpacing="2.6"
       >
-        ASTRA
+        Vorunea
       </text>
       <text x={CX} y={CY + 20} textAnchor="middle" fill="#8E9AB8" fontSize="9.5">
         {chart.timeUnknown

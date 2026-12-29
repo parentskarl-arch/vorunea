@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-29T08:17:33.234Z",
-  "gitHead": "dd23b61d1e882b612036463575bc14de375ebe4c",
+  "generatedAt": "2026-12-29T08:36:38.057Z",
+  "gitHead": "ac23abc058f4934c54a445934bf079261a3bb908",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 22,
-  "aggregateSha256": "bcf73fda1a9dda0e521dff6f6c2620ea3ce5d740c80977c054a44bfa1b46e70f",
+  "aggregateSha256": "84b6680de3620ae3ac99a744056bad3e41813f8764c9bb3f753ff7fe58f9f7e2",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -33,8 +33,8 @@
     },
     {
       "path": "src/features/ai-reading/questions.ts",
-      "bytes": 18549,
-      "sha256": "ce7228bc39a6417b73f04bbe6289d6e8ba6fb94004c4ada43335dc6150ea37bf"
+      "bytes": 18553,
+      "sha256": "8440cae39952733f78ec07b3e23f348bf289d5e4751ced7041cd2193e50995ca"
     },
     {
       "path": "src/features/ai-reading/free-question.ts",
@@ -53,8 +53,8 @@
     },
     {
       "path": "src/features/ai-reading/llm.ts",
-      "bytes": 8224,
-      "sha256": "8cf820156d889650b6d143698ec81844b2e5414da01e037e5d2ad7c1f8938320"
+      "bytes": 8226,
+      "sha256": "6bf1c682782c4a8be10d919d05e97c4748febaf8545a42fa0ec6cf8dfc375c38"
     },
     {
       "path": "src/features/daily-draw/fortune.ts",
@@ -73,18 +73,18 @@
     },
     {
       "path": "src/features/birth-chart/share-card.ts",
-      "bytes": 18358,
-      "sha256": "d9e72ab3f1967b741e7a6c6f64287165ccf396a769429383cef9e6dfeb279378"
+      "bytes": 18366,
+      "sha256": "e6816f91debaaca762dd25202f938e73a555067b40713801e8e8830f9cfe046c"
     },
     {
       "path": "src/features/compatibility/share-card.ts",
-      "bytes": 6222,
-      "sha256": "e3ba7a52e6d29fdb19b4a5ea267bc5399a9e1f58cf39c22f7fa2d76c20086e98"
+      "bytes": 6226,
+      "sha256": "424943b03403842c418660a25faac84510a80d004e1c2828b5dac44bbe004bae"
     },
     {
       "path": "src/components/astrology/ChartWheel.tsx",
-      "bytes": 9641,
-      "sha256": "c07a3d699562c5fab32d3fba76df03a04c18cc8ebd270459d13b086dbe4f4906"
+      "bytes": 9643,
+      "sha256": "b72e2a587b02700a6a3e99531057f7300c99c678cca6959890486c50615a3996"
     },
     {
       "path": "public/brand/logo.svg",
@@ -93,28 +93,28 @@
     },
     {
       "path": "public/manifest.webmanifest",
-      "bytes": 1298,
-      "sha256": "77cbe2250809ead41751de916ce3eaebe5e4de495bcf0d887f84540574e2fe34"
+      "bytes": 1302,
+      "sha256": "9c68786e86dfe5918175965aa8002becfdbd7c7f2a616e5023af46e679139fce"
     },
     {
       "path": "messages/en.json",
-      "bytes": 30516,
-      "sha256": "a504a513cf664b8527bab686e6660c13f23db195331c82bdc6a57b36bc17b43b"
+      "bytes": 30566,
+      "sha256": "4352bc84b521ba8b9c0772d4203d840c537f561ce777294ddaedbd6367bbde3b"
     },
     {
       "path": "messages/zh.json",
-      "bytes": 28774,
-      "sha256": "8240aef7ce5daec1d72c3e6ef3270fe44d5170e71242c0c29929e4e294838f5d"
+      "bytes": 28822,
+      "sha256": "5a344f0d2f3bd9299585e7c197264c90f29d8ded9e4f3e2089e72d0d4d709c46"
     },
     {
       "path": "src/lib/brand.ts",
-      "bytes": 543,
-      "sha256": "4f411c1955bf994ff7c0207e5bcb5938dd2f4321836910daf003c0ad63b87a34"
+      "bytes": 545,
+      "sha256": "f5979f7cd4fbf4901446902a2692f7d0f8e2608b4b1f41b5d921b02221269c8e"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 4847,
-      "sha256": "85952b6bc1a8f94fcfa146acd143cd3531fb0fabe23476bf626d7a95f973537b"
+      "bytes": 4855,
+      "sha256": "fe0b64a75c10706be8e75303793b4a81e61dcf0a05d07e7ea3fcfa4700096c59"
     }
   ]
 }

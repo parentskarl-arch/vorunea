@@ -1,7 +1,7 @@
 /**
  * Tab-scoped birth profile handoff.
  *
- * ASTRA asks for birth details once and reuses them across My Birth Chart,
+ * Vorunea asks for birth details once and reuses them across My Birth Chart,
  * AI Astrologer and Love Compatibility within the same browser tab. The draft
  * lives only in sessionStorage, never in localStorage, URLs or server requests:
  * closing the tab erases it, and nothing is persisted without explicit consent.

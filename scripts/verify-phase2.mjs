@@ -179,7 +179,7 @@ await checkAsync("AI Astrologer refuses definite-outcome questions in both langu
   const zh = await post("/api/ai-astrologer", { ...personA, question: "我什么时候结婚，会中彩票吗？" });
   assert.equal(zh.status, 200);
   assert.equal(zh.data.outOfScope, true);
-  assert.ok(zh.data.answer.includes("ASTRA 不做这类预测"));
+  assert.ok(zh.data.answer.includes("Vorunea 不做这类预测"));
 });
 
 // 10. DST ambiguity and nonexistent local time on AI Astrologer API
@@ -348,7 +348,7 @@ check("compatibility share card takes no birth details and uses a privacy-safe f
   assert.ok(!/birthDate|birthTime|placeLabel|utcIso|timezone|\blat\b|\blon\b/.test(code),
     "share card must not reference personal birth details");
   const imageSource = readFileSync("src/features/birth-chart/share-image.ts", "utf8");
-  assert.ok(imageSource.includes("ASTRA-爱情合盘.png") && imageSource.includes("ASTRA-compatibility.png"));
+  assert.ok(imageSource.includes("Vorunea-爱情合盘.png") && imageSource.includes("Vorunea-compatibility.png"));
 });
 
 console.log(`\nPhase 2 checks: ${passed}/21 passed`);

@@ -63,7 +63,7 @@ check("Chinese card includes big three, reading and brand, no birth details", ()
   assert.ok(zhSvg.includes("太阳 · 月亮 · 上升 · 四元素"));
   assert.ok(zhSvg.includes("太阳") && zhSvg.includes("月亮") && zhSvg.includes("上升"));
   assert.ok(zhSvg.includes(zh.reading.summary.slice(0, 8)));
-  assert.ok(zhSvg.includes("✦ ASTRA"));
+  assert.ok(zhSvg.includes("✦ Vorunea"));
   assert.ok(zhSvg.includes("仅供娱乐与自我探索"));
   assert.ok(!zhSvg.includes("127.0.0.1") && !zhSvg.includes("localhost"));
   for (const secret of ["贵阳", "1975-04-04", "13:15", "05:15", "Asia/Shanghai", "26.5833", "106.7167"]) {
@@ -128,7 +128,7 @@ check("Downloaded PNG filename carries no birth date, time or place", () => {
   const src = readFileSync(new URL("../src/features/birth-chart/share-image.ts", import.meta.url), "utf8");
   const fn = src.slice(src.indexOf("export function shareFileName"), src.indexOf("export function triggerPngDownload"));
   assert.ok(!/birthDate|placeLabel|birthTime/.test(fn));
-  assert.ok(fn.includes("ASTRA-出生星盘.png") && fn.includes("ASTRA-birth-chart.png"));
+  assert.ok(fn.includes("Vorunea-出生星盘.png") && fn.includes("Vorunea-birth-chart.png"));
 });
 
 check("Sun sign-change day and bilingual 12:00 consistency", () => {

@@ -67,7 +67,7 @@ const cond = data.counts["条件分享（部署正式域名后）"] ?? 0;
 const no = data.counts["不愿意分享"] ?? 0;
 const html = `<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASTRA 十位星座社交达人分享意愿模拟报告</title>
+<title>Vorunea 十位星座社交达人分享意愿模拟报告</title>
 <style>
 :root{--bg:#f6f7fb;--card:#fff;--ink:#151b2e;--muted:#64708a;--line:#e3e7f0;--gold:#b89148;--yes:#147d54;--yesbg:#e7f7ef;--cond:#a76a11;--condbg:#fdf3e2;--no:#c0392b;--nobg:#fdecea}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -108,7 +108,7 @@ footer{margin-top:26px;color:var(--muted);font-size:11.5px;text-align:center}
 @media(max-width:780px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto}}
 </style></head><body><div class="wrap">
 <header>
-  <div class="eyebrow">ASTRA · CREATOR SHARE SIMULATION</div>
+  <div class="eyebrow">Vorunea · CREATOR SHARE SIMULATION</div>
   <h1>十位星座社交达人分享意愿模拟报告</h1>
   <p>测试日期 ${esc(data.date)} · 被测环境 ${esc(data.baseUrl)} · 真实 API + 真实分享卡 SVG 渲染 + 透明加权判定模型</p>
 </header>
@@ -166,8 +166,8 @@ footer{margin-top:26px;color:var(--muted);font-size:11.5px;text-align:center}
   <p class="sub">原始数据：<code>reports/social-creators-results.json</code>；复跑：<code>node scripts/simulate-social-creators.mjs &amp;&amp; node scripts/render-social-report.mjs</code>。</p>
 </section>
 
-<footer>ASTRA QA · 十位社交达人分享意愿模拟 · ${esc(data.date)} · 基于真实计算与真实响应生成</footer>
+<footer>Vorunea QA · 十位社交达人分享意愿模拟 · ${esc(data.date)} · 基于真实计算与真实响应生成</footer>
 </div></body></html>`;
 
-writeFileSync("reports/ASTRA-social-creators-report.html", html, "utf8");
-console.log("Wrote reports/ASTRA-social-creators-report.html");
+writeFileSync("reports/Vorunea-social-creators-report.html", html, "utf8");
+console.log("Wrote reports/Vorunea-social-creators-report.html");

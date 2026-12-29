@@ -99,12 +99,15 @@ ok("brand.ts defines BRAND_NAME and key runtime files import it", () => {
   assert.ok(renameScript.includes("src/lib/brand.ts"));
 });
 ok("rename-brand dry-run preserves environment variable keys", () => {
-  const out = execFileSync("node", ["scripts/rename-brand.mjs", "Vorunea", "--dry-run"], {
+  const brand = fs.readFileSync(path.join(ROOT, "src/lib/brand.ts"), "utf8");
+  const current = brand.match(/export const BRAND_NAME\s*=\s*"([^"]+)"/)?.[1];
+  const probe = current === "Vorunea" ? "Zorunea" : "Vorunea";
+  const out = execFileSync("node", ["scripts/rename-brand.mjs", probe, "--dry-run"], {
     cwd: ROOT,
     encoding: "utf8",
   });
   assert.ok(out.startsWith("[dry-run]"));
-  const renamed = execFileSync("node", ["scripts/rename-brand.mjs", "Vorunea", "--dry-run"], {
+  const renamed = execFileSync("node", ["scripts/rename-brand.mjs", probe, "--dry-run"], {
     cwd: ROOT,
     encoding: "utf8",
   });
