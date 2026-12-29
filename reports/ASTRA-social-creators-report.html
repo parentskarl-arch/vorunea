@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA 十位星座社交达人分享意愿模拟报告</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#151b2e;--muted:#64708a;--line:#e3e7f0;--gold:#b89148;--yes:#147d54;--yesbg:#e7f7ef;--cond:#a76a11;--condbg:#fdf3e2;--no:#c0392b;--nobg:#fdecea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+header{background:linear-gradient(135deg,#0f172a,#1b2748);color:#fff;border-radius:20px;padding:34px 38px}
+header .eyebrow{font-size:11px;letter-spacing:.28em;color:#d5b26e}
+header h1{margin:10px 0 8px;font-size:27px;font-weight:650}
+header p{margin:0;color:#c3cbe0;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.kpi .v{font-size:28px;font-weight:700}.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.yes .v{color:var(--yes)}.kpi.cond .v{color:var(--cond)}.kpi.no .v{color:var(--no)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin:18px 0}
+h2{margin:0 0 14px;font-size:17px;font-weight:650;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:4px;height:18px;background:var(--gold);border-radius:2px}
+.callout{background:#f9f6ef;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:13px 16px;margin:12px 0;color:#3a352c}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f8f9fc;color:var(--muted);font-weight:600;white-space:nowrap}
+td.num{text-align:center;white-space:nowrap}
+.sub{font-size:11px;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge.yes{background:var(--yesbg);color:var(--yes)}.badge.cond{background:var(--condbg);color:var(--cond)}.badge.no{background:var(--nobg);color:var(--no)}
+.tag{display:inline-block;background:#eef1f8;color:#33415f;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700}
+.card{border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin:12px 0;background:#fcfcfe}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.trait{margin:6px 0 12px;color:var(--muted);font-size:12.5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mini{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.barrow{display:grid;grid-template-columns:72px 1fr 28px;align-items:center;gap:8px;font-size:11.5px;margin:3px 0}
+.bar{height:7px;background:#e9edf5;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.barrow em{font-style:normal;color:var(--muted);text-align:right}
+.facts ul{margin:0;padding-left:16px;font-size:12px}.facts li{margin:2px 0}
+.why{margin:10px 0 0;font-size:12px;background:#f5f7fb;border-radius:8px;padding:8px 11px}
+ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
+code{background:#eef1f8;border-radius:4px;padding:1px 5px;font-size:11.5px}
+footer{margin-top:26px;color:var(--muted);font-size:11.5px;text-align:center}
+@media(max-width:780px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}table{display:block;overflow-x:auto}}
+</style></head><body><div class="wrap">
+<header>
+  <div class="eyebrow">ASTRA · CREATOR SHARE SIMULATION</div>
+  <h1>十位星座社交达人分享意愿模拟报告</h1>
+  <p>测试日期 2026-12-29 · 被测环境 http://127.0.0.1:3000 · 真实 API + 真实分享卡 SVG 渲染 + 透明加权判定模型</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi yes"><div class="v">7 / 10</div><div class="l">当前本地预览下愿意分享</div></div>
+  <div class="kpi cond"><div class="v">2 / 10</div><div class="l">条件分享（部署正式域名后）</div></div>
+  <div class="kpi no"><div class="v">1 / 10</div><div class="l">不愿意分享</div></div>
+  <div class="kpi"><div class="v">9 / 10</div><div class="l">正式域名部署后合计愿意分享</div></div>
+</div>
+
+<section>
+  <h2>结论先行</h2>
+  <div class="callout"><strong>10 人中有 7 人现在就愿意分享，2 人卡在「本地预览不显示域名水印」，正式部署后合计 9 人愿意分享，1 人不愿意。</strong> 隐私脱敏 10/10 通过，不是分享阻碍；真正影响达人转发的是「域名水印是否可引流」与「单盘内容厚度是否够当选题」。</div>
+  <ul>
+    <li><strong>隐私不是阻力</strong>：10 张本地卡与 10 张正式域名卡共 20 次渲染，生日、时间、地名、经纬度、时区、姓名全部零出现；连最严格的隐私派 C06 也给出「愿意分享」。</li>
+    <li><strong>域名水印是最大增量</strong>：当前 <code>siteOrigin = window.location.origin</code>，本地 <code>127.0.0.1</code> 不印水印；部署正式域名后显示 <code>astra.example.com</code>，两位引流型达人 C02、C08 从不发转为愿意发，愿意分享人数由 7 升至 9。</li>
+    <li><strong>估算标注是双刃剑</strong>：C07（未知出生时间平权号）正因带 12:00 估算标注而愿意分享，C01/C06/C09/C10 则把估算视为硬红线；当前 10 位达人仅 1 位未知时间，两条路线不冲突。</li>
+    <li><strong>唯一拒绝者 C09</strong>：「星盘图解课」要求 12 宫 + ≥14 相位 + 足够解读厚度，其实测盘只有 12 个相位、0 逆行、解读 939 字符，未达其专业选题门槛，本地 69 分 / 部署 72 分，均低于门槛 75。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>判定模型（可复核）</h2>
+  <p>每位达人都有明确的<strong>分享动机</strong>、<strong>个人红线</strong>（任一触发直接判「不愿意分享」）、<strong>5 维权重</strong>与<strong>通过门槛</strong>。5 个维度全部由真实执行结果计算，不靠主观打分：</p>
+  <ul>
+    <li><code>visual</code> 可晒度：三件套齐全 100，未知时间 −30，缺上升 −20。</li>
+    <li><code>privacy</code> 隐私安全：分享卡零出生资料泄露 100，否则 0。</li>
+    <li><code>depth</code> 内容厚度：解读正文字数（按中/英各自基线归一化）+ 相位数量 + 逆行行星数量。</li>
+    <li><code>relevance</code> 动机命中：该达人关注的实测条件满足 100，否则 40（如合盘 ≥60、聚焦 ≥3、逆行 ≥1、域名水印存在）。</li>
+    <li><code>brand</code> 引流可识别：正式域名水印存在 100，本地预览无水印 30。</li>
+  </ul>
+  <p>先评当前本地预览（<code>http://127.0.0.1:3000</code>），再评正式域名（<code>https://astra.example.com</code>）：本地分 ≥ 门槛 → <strong>愿意分享</strong>；否则部署分 ≥ 门槛 → <strong>条件分享（部署正式域名后）</strong>；两者皆不达标或触发红线 → <strong>不愿意分享</strong>。这是基于实测信号的行为模拟，不等同于真人问卷。</p>
+</section>
+
+<section>
+  <h2>十位达人总览</h2>
+  <table><thead><tr><th>达人 / 平台</th><th>地区 / 星座</th><th>分享动机</th><th>逆行 / 相位 / 宫位</th><th>运势聚焦 / 合盘</th><th>本地分 → 部署分</th><th>判定</th></tr></thead>
+  <tbody><tr>
+    <td><strong>C01</strong> 小星配置簿<div class="sub">小红书 · 12.8 万</div></td>
+    <td>中国 · 贵阳<div class="sub">双子座 · ZH</div></td>
+    <td>晒完整三件套配置</td>
+    <td class="num">4 / 13 / 12</td>
+    <td class="num">3 / 56</td>
+    <td class="num">95 → 98<div class="sub">门槛 70</div></td>
+    <td><span class="badge yes">愿意分享</span></td>
+  </tr>
+<tr>
+    <td><strong>C02</strong> Maya SunMoonRising<div class="sub">TikTok · 310K</div></td>
+    <td>美国 · New York City<div class="sub">狮子座 · EN</div></td>
+    <td>三件套 + 域名引流</td>
+    <td class="num">4 / 13 / 12</td>
+    <td class="num">4 / 67</td>
+    <td class="num">66 → 99<div class="sub">门槛 70</div></td>
+    <td><span class="badge cond">条件分享（部署正式域名后）</span></td>
+  </tr>
+<tr>
+    <td><strong>C03</strong> 合盘研究所<div class="sub">抖音 · 48 万</div></td>
+    <td>法国 · Paris<div class="sub">天秤座 · ZH</div></td>
+    <td>晒合盘共振分数</td>
+    <td class="num">3 / 12 / 12</td>
+    <td class="num">4 / 66</td>
+    <td class="num">93 → 97<div class="sub">门槛 72</div></td>
+    <td><span class="badge yes">愿意分享</span></td>
+  </tr>
+<tr>
+    <td><strong>C04</strong> Retrograde Watch<div class="sub">Instagram · 86K</div></td>
+    <td>英国 · London<div class="sub">水瓶座 · EN</div></td>
+    <td>逆行 + 相位细节</td>
+    <td class="num">2 / 16 / 12</td>
+    <td class="num">3 / 51</td>
+    <td class="num">88 → 92<div class="sub">门槛 70</div></td>
+    <td><span class="badge yes">愿意分享</span></td>
+  </tr>
+<tr>
+    <td><strong>C05</strong> 今日月亮打卡<div class="sub">X / 小红书 · 6.3 万</div></td>
+    <td>日本 · Tokyo<div class="sub">处女座 · ZH</div></td>
+    <td>每日运势聚焦</td>
+    <td class="num">3 / 16 / 12</td>
+    <td class="num">5 / 64</td>
+    <td class="num">94 → 98<div class="sub">门槛 70</div></td>
+    <td><span class="badge yes">愿意分享</span></td>
+  </tr>
+<tr>
+    <td><strong>C06</strong> Privacy First Astro<div class="sub">YouTube · 54K</div></td>
+    <td>德国 · Berlin<div class="sub">天蝎座 · EN</div></td>
+    <td>绝对隐私 + 精确时间</td>
+    <td class="num">0 / 15 / 12</td>
+    <td class="num">5 / 72</td>
+    <td class="num">89 → 92<div class="sub">门槛 75</div></td>
+    <td><span class="badge yes">愿意分享</span></td>
+  </tr>
+<tr>
+    <td><strong>C07</strong> 不知时也能算<div class="sub">TikTok · 9.1 万</div></td>
+    <td>加拿大 · Vancouver<div class="sub">双鱼座 · ZH</div></td>
+    <td>未知时间估算平权</td>
+    <td class="num">2 / 18 / 0</td>
+    <td class="num">2 / 57</td>
+    <td class="num">86 → 90<div class="sub">门槛 70</div></td>
+    <td><span class="badge yes">愿意分享</span></td>
+  </tr>
+<tr>
+    <td><strong>C08</strong> Astro Shorts BR<div class="sub">YouTube Shorts · 220K</div></td>
+    <td>巴西 · Sao Paulo<div class="sub">射手座 · EN</div></td>
+    <td>域名水印引流</td>
+    <td class="num">2 / 15 / 12</td>
+    <td class="num">1 / 46</td>
+    <td class="num">58 → 98<div class="sub">门槛 70</div></td>
+    <td><span class="badge cond">条件分享（部署正式域名后）</span></td>
+  </tr>
+<tr>
+    <td><strong>C09</strong> 星盘图解课<div class="sub">视频号 / B 站 · 19 万</div></td>
+    <td>澳大利亚 · Sydney<div class="sub">摩羯座 · ZH</div></td>
+    <td>完整宫位与专业厚度</td>
+    <td class="num">0 / 12 / 12</td>
+    <td class="num">4 / 60</td>
+    <td class="num">69 → 72<div class="sub">门槛 75</div></td>
+    <td><span class="badge no">不愿意分享</span></td>
+  </tr>
+<tr>
+    <td><strong>C10</strong> Atelier Ciel<div class="sub">Pinterest · 41K</div></td>
+    <td>印度 · Mumbai<div class="sub">金牛座 · EN</div></td>
+    <td>卡片审美与干净排版</td>
+    <td class="num">4 / 16 / 12</td>
+    <td class="num">5 / 48</td>
+    <td class="num">92 → 99<div class="sub">门槛 72</div></td>
+    <td><span class="badge yes">愿意分享</span></td>
+  </tr></tbody></table>
+  <p class="sub">共执行 220 条流程与分享卡断言，通过 220 条；合盘按相邻达人轮换配对（C10 与 C01 配对）。</p>
+</section>
+
+<section>
+  <h2>逐人评分与判定依据</h2>
+  <article class="card">
+    <div class="card-head"><div><span class="tag">C01</span> <strong>小星配置簿</strong> · 中国 贵阳 · 双子座 · 小红书</div><span class="badge yes">愿意分享</span></div>
+    <p class="trait">星盘配置晒图号，只发太阳/月亮/上升齐全的高颜值卡，拒绝任何估算标记</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 95 / 部署后 98 / 门槛 70）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:87%"></i></div><em>87</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 4 · 相位 13 · 宫位 12</li>
+          <li>解读正文 933 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 3 星 · 轮换合盘 56 分（Maya SunMoonRising）</li>
+          <li>隐私脱敏 通过 · 估算标注 无</li>
+          <li>动机命中：本地 是 / 部署 是</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+<article class="card">
+    <div class="card-head"><div><span class="tag">C02</span> <strong>Maya SunMoonRising</strong> · 美国 New York City · 狮子座 · TikTok</div><span class="badge cond">条件分享（部署正式域名后）</span></div>
+    <p class="trait">Sun/Moon/Rising 三件套梗图号，靠卡片右下角域名把粉丝导回主页</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 66 / 部署后 99 / 门槛 70）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:88%"></i></div><em>88</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:40%"></i></div><em>40</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 4 · 相位 13 · 宫位 12</li>
+          <li>解读正文 2869 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 4 星 · 轮换合盘 67 分（合盘研究所）</li>
+          <li>隐私脱敏 通过 · 估算标注 无</li>
+          <li>动机命中：本地 否 / 部署 是</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>本地预览缺域名水印，正式域名部署后满足动机；分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+<article class="card">
+    <div class="card-head"><div><span class="tag">C03</span> <strong>合盘研究所</strong> · 法国 Paris · 天秤座 · 抖音</div><span class="badge yes">愿意分享</span></div>
+    <p class="trait">CP 合盘博主，只晒共振分数够高的配对，低分怕掉粉</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 93 / 部署后 97 / 门槛 72）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:78%"></i></div><em>78</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 3 · 相位 12 · 宫位 12</li>
+          <li>解读正文 935 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 4 星 · 轮换合盘 66 分（Retrograde Watch）</li>
+          <li>隐私脱敏 通过 · 估算标注 无</li>
+          <li>动机命中：本地 是 / 部署 是</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+<article class="card">
+    <div class="card-head"><div><span class="tag">C04</span> <strong>Retrograde Watch</strong> · 英国 London · 水瓶座 · Instagram</div><span class="badge yes">愿意分享</span></div>
+    <p class="trait">逆行与相位考据号，盘里没有逆行行星就不发</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 88 / 部署后 92 / 门槛 70）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:79%"></i></div><em>79</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 2 · 相位 16 · 宫位 12</li>
+          <li>解读正文 3016 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 3 星 · 轮换合盘 51 分（今日月亮打卡）</li>
+          <li>隐私脱敏 通过 · 估算标注 无</li>
+          <li>动机命中：本地 是 / 部署 是</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+<article class="card">
+    <div class="card-head"><div><span class="tag">C05</span> <strong>今日月亮打卡</strong> · 日本 Tokyo · 处女座 · X / 小红书</div><span class="badge yes">愿意分享</span></div>
+    <p class="trait">每日运势日更号，只看当天星象聚焦强度，够强才发截图</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 94 / 部署后 98 / 门槛 70）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:84%"></i></div><em>84</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 3 · 相位 16 · 宫位 12</li>
+          <li>解读正文 935 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 5 星 · 轮换合盘 64 分（Privacy First Astro）</li>
+          <li>隐私脱敏 通过 · 估算标注 无</li>
+          <li>动机命中：本地 是 / 部署 是</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+<article class="card">
+    <div class="card-head"><div><span class="tag">C06</span> <strong>Privacy First Astro</strong> · 德国 Berlin · 天蝎座 · YouTube</div><span class="badge yes">愿意分享</span></div>
+    <p class="trait">隐私与原教旨精确时间派，任何估算标签都不发，宁愿停更</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 89 / 部署后 92 / 门槛 75）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:61%"></i></div><em>61</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 0 · 相位 15 · 宫位 12</li>
+          <li>解读正文 2911 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 5 星 · 轮换合盘 72 分（不知时也能算）</li>
+          <li>隐私脱敏 通过 · 估算标注 无</li>
+          <li>动机命中：本地 是 / 部署 是</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+<article class="card">
+    <div class="card-head"><div><span class="tag">C07</span> <strong>不知时也能算</strong> · 加拿大 Vancouver · 双鱼座 · TikTok</div><span class="badge yes">愿意分享</span></div>
+    <p class="trait">专门替不知道出生时间的人发声，只发带 12:00 估算标注的卡</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 86 / 部署后 90 / 门槛 70）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:50%"></i></div><em>50</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:83%"></i></div><em>83</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 2 · 相位 18 · 宫位 0</li>
+          <li>解读正文 1026 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 2 星 · 轮换合盘 57 分（Astro Shorts BR）</li>
+          <li>隐私脱敏 通过 · 估算标注 有</li>
+          <li>动机命中：本地 是 / 部署 是</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>未知出生时间，分享卡带 12:00 估算标注；分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+<article class="card">
+    <div class="card-head"><div><span class="tag">C08</span> <strong>Astro Shorts BR</strong> · 巴西 Sao Paulo · 射手座 · YouTube Shorts</div><span class="badge cond">条件分享（部署正式域名后）</span></div>
+    <p class="trait">纯引流号，分享卡没有自己域名就不发，发了也带不来粉丝</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 58 / 部署后 98 / 门槛 70）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:77%"></i></div><em>77</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:40%"></i></div><em>40</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 2 · 相位 15 · 宫位 12</li>
+          <li>解读正文 2996 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 1 星 · 轮换合盘 46 分（星盘图解课）</li>
+          <li>隐私脱敏 通过 · 估算标注 无</li>
+          <li>动机命中：本地 否 / 部署 是</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>本地预览缺域名水印，正式域名部署后满足动机；分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+<article class="card">
+    <div class="card-head"><div><span class="tag">C09</span> <strong>星盘图解课</strong> · 澳大利亚 Sydney · 摩羯座 · 视频号 / B 站</div><span class="badge no">不愿意分享</span></div>
+    <p class="trait">专业教学号，要求 12 宫齐全、相位够多、解读够厚才拿来当样例</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 69 / 部署后 72 / 门槛 75）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:56%"></i></div><em>56</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:40%"></i></div><em>40</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 0 · 相位 12 · 宫位 12</li>
+          <li>解读正文 939 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 4 星 · 轮换合盘 60 分（Atelier Ciel）</li>
+          <li>隐私脱敏 通过 · 估算标注 无</li>
+          <li>动机命中：本地 否 / 部署 否</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>实测内容未达到其选题门槛（相位/逆行/厚度不足）；分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+<article class="card">
+    <div class="card-head"><div><span class="tag">C10</span> <strong>Atelier Ciel</strong> · 印度 Mumbai · 金牛座 · Pinterest</div><span class="badge yes">愿意分享</span></div>
+    <p class="trait">审美向占星卡片收藏号，排版干净、无估算字样、无占位补丁才上墙</p>
+    <div class="grid">
+      <div class="bars"><div class="mini">本地预览维度分（加权总分 92 / 部署后 99 / 门槛 72）</div><div class="barrow"><span>visual</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>privacy</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>depth</span><div class="bar"><i style="width:94%"></i></div><em>94</em></div><div class="barrow"><span>relevance</span><div class="bar"><i style="width:100%"></i></div><em>100</em></div><div class="barrow"><span>brand</span><div class="bar"><i style="width:30%"></i></div><em>30</em></div></div>
+      <div class="facts">
+        <div class="mini">实测信号</div>
+        <ul>
+          <li>逆行 4 · 相位 16 · 宫位 12</li>
+          <li>解读正文 2995 字符 · 问答 5/5 差异</li>
+          <li>今日运势聚焦 5 星 · 轮换合盘 48 分（小星配置簿）</li>
+          <li>隐私脱敏 通过 · 估算标注 无</li>
+          <li>动机命中：本地 是 / 部署 是</li>
+        </ul>
+      </div>
+    </div>
+    <p class="why"><strong>判定依据：</strong>分享卡零出生资料泄露；正式域名水印可用（astra.example.com）</p>
+  </article>
+</section>
+
+<section>
+  <h2>推荐动作</h2>
+  <ul>
+    <li><strong>部署正式域名是分享转化的直接开关</strong>：两位引流型达人由此从不发转为愿意发，合计愿意分享 9/10；上线时务必设置 <code>NEXT_PUBLIC_SITE_URL</code> 为正式域名。</li>
+    <li><strong>给内容偏薄的盘提供「加料」入口</strong>：C09 这类专业教学号因相位少、无逆行而不发，可在解读页增加「换一个案例 / 查看更多相位」或展示外行星相位，提高单个星盘的可选题率。</li>
+    <li><strong>分享卡保留估算标注</strong>：C07 证明标注不会劝退未知时间人群，反而是其分享理由；不要为追求美观隐藏估算提示。</li>
+  </ul>
+  <p class="sub">原始数据：<code>reports/social-creators-results.json</code>；复跑：<code>node scripts/simulate-social-creators.mjs &amp;&amp; node scripts/render-social-report.mjs</code>。</p>
+</section>
+
+<footer>ASTRA QA · 十位社交达人分享意愿模拟 · 2026-12-29 · 基于真实计算与真实响应生成</footer>
+</div></body></html>

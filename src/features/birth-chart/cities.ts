@@ -22,14 +22,32 @@ export interface City {
 
 type RawCity = [string, string, string, string, string, number, number, string, number, string];
 
+interface FoldedCity {
+  en: string;
+  zh: string;
+  country: string;
+  admin1: string;
+  aliases: string[];
+}
+
 interface CityIndex {
   all: City[];
   byId: Map<string, City>;
   aliases: Record<string, string>;
-  terms: Map<string, string[]>;
+  folded: Map<string, FoldedCity>;
 }
 
 let cache: CityIndex | null = null;
+
+/** Fold diacritics so "São Paulo" matches "Sao Paulo", "Zürich" matches "Zurich", etc. */
+export function foldCityText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 function loadIndex(): CityIndex {
   if (cache) return cache;
@@ -50,12 +68,18 @@ function loadIndex(): CityIndex {
     timezone,
     population,
   }));
-  const terms = new Map<string, string[]>();
-  for (const [id, , , , , , , , , aliasStr] of raw) {
-    terms.set(id, aliasStr ? aliasStr.split("|") : []);
+  const folded = new Map<string, FoldedCity>();
+  for (const [id, en, zh, country, admin1, , , , , aliasStr] of raw) {
+    folded.set(id, {
+      en: foldCityText(en),
+      zh: foldCityText(zh),
+      country: foldCityText(country),
+      admin1: foldCityText(admin1),
+      aliases: aliasStr ? aliasStr.split("|").map(foldCityText) : [],
+    });
   }
   const byId = new Map(all.map((city) => [city.id, city]));
-  cache = { all, byId, aliases, terms };
+  cache = { all, byId, aliases, folded };
   return cache;
 }
 
@@ -70,18 +94,15 @@ export function findCityById(id: string): City | undefined {
 }
 
 export function searchCities(query: string, locale: Locale = "en", limit = 12): City[] {
-  const { all, terms } = loadIndex();
-  const cleaned = query.trim().toLowerCase().replace(/\s+/g, " ");
+  const { all, folded } = loadIndex();
+  const cleaned = foldCityText(query);
   const tokens = cleaned.split(/[\s,，]+/).filter(Boolean);
   if (tokens.length === 0) return all.slice(0, limit);
 
   const scored: Array<{ city: City; score: number }> = [];
   for (const city of all) {
-    const en = city.en.toLowerCase();
-    const zh = city.zh.toLowerCase();
-    const country = city.country.toLowerCase();
-    const admin1 = city.admin1.toLowerCase();
-    const aliases = terms.get(city.id) ?? [];
+    const f = folded.get(city.id)!;
+    const { en, zh, country, admin1, aliases } = f;
     let score = 0;
     let matchedAll = true;
 

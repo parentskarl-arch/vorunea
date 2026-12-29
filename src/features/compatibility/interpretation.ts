@@ -94,8 +94,8 @@ export function interpretCompatibility(
     const elementLine = {
       same: "两人太阳同属一象，看世界的基本语汇相近，容易理解彼此的出发点，也需留意在相同盲点上一起打转。",
       complementary: "两人太阳属于互补元素（火与风、土与水），一个带来动量，一个提供质感，日常协作常常省力。",
-      contrast: "两人太阳属于对照元素，节奏与优先序的差异更明显；这种差异不是坏消息，但 Needs 需要被明确说出来。",
-    }[elementKey].replace("Needs", "需求");
+      contrast: "两人太阳属于对照元素，节奏与优先序的差异更明显；这种差异不是坏消息，但需求需要被明确说出来。",
+    }[elementKey];
 
     const scoreLabel = metrics.score >= 75
       ? "高共振（规则指标）"
@@ -131,7 +131,7 @@ export function interpretCompatibility(
       dimensionLabels: dimensionLabels.zh,
       strengths,
       watchOuts,
-      advice: `把「吸引」与「安心」分开谈：${pn("Venus")}说${aVenus.love.zh}；${pn("Moon")}说${bMoon.love.zh}。${primaryTension ? `当${labelAspect(primaryTension)}的张力出现时，先复述对方要的是什么，再谈自己的方案。` : "定期确认彼此对节奏的期待，比一次性定下所有规则更有用。"}${estimateNote ? ` ${estimateNote}` : ""}`,
+      advice: `把「被什么吸引」和「什么让人安心」分开谈：一方金星${sn(aVenus.id)}、月亮${sn(aMoon.id)}，看重${aVenus.keywords.zh[0]}与${aMoon.keywords.zh[0]}；另一方金星${sn(bVenus.id)}、月亮${sn(bMoon.id)}，看重${bVenus.keywords.zh[0]}与${bMoon.keywords.zh[0]}。两边都点明了，再谈怎么配合。${primaryTension ? `遇到${labelAspect(primaryTension)}的张力时，先复述对方要的，再讲自己的方案。` : "定期确认彼此对节奏的期待，比一次性定下所有规则更有用。"}${estimateNote ? ` ${estimateNote}` : ""}`,
       method: "共振指数 = 50 + 和谐交叉相位加权 − 紧张相位加权 + 合相加权 + 太阳元素关系修正，限制在 30–95。权重来自行星主题与容许度，0–100 只是关系观察指标，不是匹配成功率或关系寿命预测。",
       disclaimer: "本合盘为基于双方真实星历位置的规则化占星解读，仅供娱乐与自我探索，不构成情感、心理、医疗、财务或法律建议，也不预测关系结果、婚姻或分手。",
       topAspects,
@@ -178,7 +178,7 @@ export function interpretCompatibility(
     dimensionLabels: dimensionLabels.en,
     strengths,
     watchOuts,
-    advice: `Separate attraction from emotional safety: ${pn("Venus")} describes ${aVenus.love.en.replace(/^./, (c) => c.toLowerCase())} while ${pn("Moon")} describes ${bMoon.love.en.replace(/^./, (c) => c.toLowerCase())} ${primaryTension ? `When ${labelAspect(primaryTension)} friction appears, reflect what the other person is asking for before presenting your own solution.` : "Checking in about pacing periodically works better than fixing every rule once."}${estimateNote ? ` ${estimateNote}` : ""}`,
+    advice: `Separate attraction from emotional safety: one person's ${sn(aVenus.id)} Venus and ${sn(aMoon.id)} Moon lean toward ${aVenus.keywords.en[0]} and ${aMoon.keywords.en[0]}; the other's ${sn(bVenus.id)} Venus and ${sn(bMoon.id)} Moon lean toward ${bVenus.keywords.en[0]} and ${bMoon.keywords.en[0]}. Naming both sides before negotiating works better than assuming.${primaryTension ? ` When ${labelAspect(primaryTension)} friction appears, reflect what the other person is asking for before presenting your own solution.` : " Checking in about pacing periodically works better than fixing every rule once."}${estimateNote ? ` ${estimateNote}` : ""}`,
     method: "Resonance index = 50 + weighted supportive cross-aspects − weighted tense aspects + conjunction weight + solar-element adjustment, clamped to 30–95. Weights follow planetary themes and orb tightness; the 0–100 score is a rule index, not a success rate or relationship forecast.",
     disclaimer: "This synastry is a rule-based astrological reading derived from both calculated charts. For entertainment and self-exploration only; it is not relationship, psychological, medical, financial or legal advice, and predicts no outcome, marriage or breakup.",
     topAspects,

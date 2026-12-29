@@ -15,7 +15,7 @@
     "eyebrow": "ASTRA · 你的专属星象指南",
     "headline": "探索属于你的",
     "headlineAccent": "星象密码",
-    "description": "把出生星盘变成一场持续自我探索的旅程。基于真实星历计算，由 AI 占星师用你熟悉的语言，解读性格、关系与未来可能。",
+    "description": "先算一张属于你的出生星盘，再慢慢聊性格、关系，和接下来往哪儿走。",
     "primaryCta": "探索我的出生星盘",
     "secondaryCta": "查看今日运势",
     "betaNote": "第一阶段预览 · 占星内容用于娱乐与自我探索，不构成科学预测。",
@@ -202,7 +202,7 @@
   },
   "HoroscopePage": {
     "title": "每日运势",
-    "subtitle": "依据真实月亮与行星位置，为十二星座生成当日星象提醒——不是随机套模板的运势生成器。",
+    "subtitle": "今天月亮走到哪儿、和谁打了角度，十二星座各有一句对应的提醒。",
     "dateLabel": "日期",
     "dateSubmit": "查看",
     "dateInvalid": "所选日期超出可查询范围（近 30 天），已显示今日内容。",
@@ -273,34 +273,34 @@
   },
   "AstrologerPage": {
     "title": "AI 占星师",
-    "subtitle": "基于你已算出的出生星盘，提供深度解读与主题问答。事实由天文计算决定，文字不编造任何星盘位置。",
+    "subtitle": "从你的出生星盘出发，聊聊性格、关系与接下来的方向。",
     "profileTitle": "填写出生资料",
-    "profileHint": "与出生星盘使用同一套资料即可。不填出生时间时，上升、中天与宫位不计算，月亮等位置按当地中午 12:00 估算并明确标注。",
-    "loading": "正在解读你的星盘…",
-    "generateReading": "生成我的个性解读",
-    "refreshReading": "重新生成解读",
-    "errorGeneric": "解读生成失败，请重试。",
-    "readingEyebrow": "个性化深度解读",
+    "profileHint": "本标签页刚填过的出生资料已自动带入，可直接修改。不填出生时间时，上升、中天与宫位不计算，月亮等位置按当地中午 12:00 估算并明确标注。",
+    "loading": "正在看你的星盘…",
+    "generateReading": "看看我的解读",
+    "refreshReading": "再读一次",
+    "errorGeneric": "这次没读出来，再试一次吧。",
+    "readingEyebrow": "你的星盘解读",
     "modeAi": "AI 辅助润色",
     "modeRule": "规则解读",
-    "strengthsTitle": "自然优势",
-    "blindSpotsTitle": "需要留意的盲点",
-    "growthTitle": "成长课题",
-    "placementsTitle": "关键行星落点",
-    "aspectsTitle": "主要个人相位",
-    "noAspects": "本盘个人行星间没有紧密的托勒密主要相位。",
-    "factsTitle": "本次解读引用的计算事实",
-    "goCompatibility": "体验爱情合盘 →",
-    "goChart": "返回出生星盘 →",
-    "chatTitle": "向占星师提问",
-    "chatHint": "点选主题或用你自己的话提问。回答严格基于已算出的星盘；涉及明确人生结果、财务、医疗或法律判断的问题会被拒答。",
-    "questionPlaceholder": "问问你的感情模式、事业方向或成长课题…",
-    "ask": "提问",
-    "scopeBadge": "超出范围"
+    "strengthsTitle": "你的长处",
+    "blindSpotsTitle": "容易忽略的地方",
+    "growthTitle": "下一步可以留意什么",
+    "placementsTitle": "主要行星落点",
+    "aspectsTitle": "行星之间的角度",
+    "noAspects": "这张盘里，个人行星之间没有形成紧密的主要角度。",
+    "factsTitle": "这次用到的星盘数据",
+    "goCompatibility": "去看看两个人的合盘 →",
+    "goChart": "回到出生星盘 →",
+    "chatTitle": "接着问点具体的",
+    "chatHint": "点一个想问的，或者直接用你自己的话问。回答只依据这张盘；涉及具体结果、钱或医疗法律的问题不能答。",
+    "questionPlaceholder": "比如：我为什么总在同一种关系里卡住？",
+    "ask": "问",
+    "scopeBadge": "这个问题不能答"
   },
   "CompatibilityPage": {
     "title": "爱情合盘",
-    "subtitle": "用两份真实计算星盘的交叉相位、情绪与吸引维度观察关系。共振指数是透明规则指标，不是对感情下结论。",
+    "subtitle": "把两张星盘放在一起，看看哪些地方自然合拍、哪些地方容易较劲。分数只是参考，不是给感情下结论。",
     "personA": "一方",
     "personB": "另一方",
     "personHint": "出生时间可选；未填时该方行星按当地中午 12:00 估算，且不纳入上升交叉相位。",
@@ -349,7 +349,7 @@
       },
       "birthDetails": {
         "title": "2. 出生资料与本地存储",
-        "body": "出生日期、时间、出生地或经纬度用于天文计算。保存档案为可选项，默认关闭。已保存的档案只留在本机，不会写入我们的服务器，可在下方逐条删除或一键清空。"
+        "body": "出生日期、时间、出生地或经纬度用于天文计算。在同一标签页的出生星盘、AI 占星师与爱情合盘之间切换时，资料会临时保留在会话存储中，免去重复填写；关闭标签页即清除。永久保存档案为可选项，默认关闭。已保存的档案只留在本机，不会写入我们的服务器，可在下方逐条删除或一键清空。"
       },
       "calculation": {
         "title": "3. 服务端计算",
@@ -393,5 +393,31 @@
     "step3Title": "解读并安全分享",
     "step3Body": "获得中英双语个人解读，以及隐藏出生年月日、时间与地点的隐私分享卡。",
     "note": "不知道出生时间？ASTRA 不会虚构上升星座，所有估算值都会明确标注。"
+  },
+  "ProfileReuse": {
+    "inheritedBanner": "已自动带入你刚才使用的出生资料。",
+    "sessionNote": "仅在当前浏览器标签页临时保留，关闭标签页即清除；不会自动存入本机档案。",
+    "clearButton": "清空重填",
+    "savedTitle": "使用已保存的出生资料",
+    "savedUse": "带入"
+  },
+  "WeatherContext": {
+    "eyebrow": "当地天气 · 情境参考",
+    "title": "今天你所在的地方",
+    "changeCity": "换城市",
+    "chooseCity": "选择城市",
+    "cityPlaceholder": "输入城市名，例如 贵阳、New York",
+    "noCity": "选一个城市，看看当地天气给今天添了点什么。",
+    "loading": "正在读取当地天气…",
+    "unavailable": "暂时取不到当地天气，不影响今天的星象内容。",
+    "sensitivityLabel": "你对天气的敏感度",
+    "sensitivity": {
+      "default": "默认（舒适区规则）",
+      "summer-lover": "偏爱暖和晴天",
+      "summer-hater": "怕热、厌夏",
+      "rain-hater": "雨天容易低落",
+      "unaffected": "天气不太影响我"
+    },
+    "sourceNote": "气象数据来自 Open-Meteo，与星盘计算独立，不改变运势聚焦指数。"
   }
 }

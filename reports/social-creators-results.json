@@ -1,0 +1,1856 @@
+{
+  "date": "2026-12-29",
+  "baseUrl": "http://127.0.0.1:3000",
+  "prodOrigin": "https://astra.example.com",
+  "totalChecks": 220,
+  "failedChecks": 0,
+  "passedChecks": 220,
+  "counts": {
+    "愿意分享": 7,
+    "条件分享（部署正式域名后）": 2,
+    "不愿意分享": 1
+  },
+  "results": [
+    {
+      "id": "C01",
+      "name": "小星配置簿",
+      "country": "中国",
+      "city": "贵阳",
+      "cityQuery": "贵阳",
+      "countryCode": "CN",
+      "expectedCity": "Guiyang",
+      "expectedTimeZone": "Asia/Shanghai",
+      "expectedSign": "gemini",
+      "birthDate": "1994-06-08",
+      "birthTime": "14:20",
+      "locale": "zh",
+      "platform": "小红书",
+      "followers": "12.8 万",
+      "persona": "星盘配置晒图号，只发太阳/月亮/上升齐全的高颜值卡，拒绝任何估算标记",
+      "motive": "晒完整三件套配置",
+      "redLine": "estimated",
+      "weights": {
+        "visual": 30,
+        "privacy": 20,
+        "depth": 15,
+        "relevance": 30,
+        "brand": 5
+      },
+      "minScore": 70,
+      "cityId": "1809461",
+      "ip": "198.51.100.60",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "Guiyang · Asia/Shanghai"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "gemini / 月 gemini / 升 libra"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "31749 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "3 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/zh/zodiac/gemini"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "933 字符"
+        },
+        {
+          "name": "预设问题「我到底是个什么样的人？」",
+          "status": "PASS",
+          "detail": "174 字符"
+        },
+        {
+          "name": "预设问题「我为什么总被同一种人吸引？」",
+          "status": "PASS",
+          "detail": "153 字符"
+        },
+        {
+          "name": "预设问题「最近工作卡住了怎么办？」",
+          "status": "PASS",
+          "detail": "145 字符"
+        },
+        {
+          "name": "预设问题「跟人相处时，我容易卡在哪儿？」",
+          "status": "PASS",
+          "detail": "231 字符"
+        },
+        {
+          "name": "预设问题「接下来我最该补的一课是什么？」",
+          "status": "PASS",
+          "detail": "154 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 Maya SunMoonRising · 56 分"
+        },
+        {
+          "name": "页面 /zh/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/compatibility",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/horoscope",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/privacy",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/start",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": false,
+        "hasAsc": true,
+        "retrogradeCount": 4,
+        "aspectCount": 13,
+        "houses": 12,
+        "readingChars": 933,
+        "dailyFocus": 3,
+        "synastryScore": 56,
+        "partner": "Maya SunMoonRising",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": false,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": true,
+        "motiveDeployed": true,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 86.82,
+          "relevance": 100,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 86.82,
+          "relevance": 100,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 95,
+        "deployed": 98,
+        "threshold": 70
+      },
+      "decision": "愿意分享"
+    },
+    {
+      "id": "C02",
+      "name": "Maya SunMoonRising",
+      "country": "美国",
+      "city": "New York City",
+      "countryCode": "US",
+      "expectedCity": "New York City",
+      "expectedTimeZone": "America/New_York",
+      "expectedSign": "leo",
+      "birthDate": "1985-08-02",
+      "birthTime": "16:30",
+      "locale": "en",
+      "platform": "TikTok",
+      "followers": "310K",
+      "persona": "Sun/Moon/Rising 三件套梗图号，靠卡片右下角域名把粉丝导回主页",
+      "motive": "三件套 + 域名引流",
+      "redLine": "estimated",
+      "weights": {
+        "visual": 25,
+        "privacy": 15,
+        "depth": 10,
+        "relevance": 25,
+        "brand": 25
+      },
+      "minScore": 70,
+      "cityId": "5128581",
+      "ip": "198.51.100.61",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "New York City · America/New_York"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "leo / 月 pisces / 升 sagittarius"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "32200 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "4 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/en/zodiac/leo"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "2869 字符"
+        },
+        {
+          "name": "预设问题「What am I actual」",
+          "status": "PASS",
+          "detail": "499 字符"
+        },
+        {
+          "name": "预设问题「Why do I keep fa」",
+          "status": "PASS",
+          "detail": "509 字符"
+        },
+        {
+          "name": "预设问题「Work feels stuck」",
+          "status": "PASS",
+          "detail": "456 字符"
+        },
+        {
+          "name": "预设问题「Where do I tend 」",
+          "status": "PASS",
+          "detail": "693 字符"
+        },
+        {
+          "name": "预设问题「What's the one t」",
+          "status": "PASS",
+          "detail": "496 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 合盘研究所 · 67 分"
+        },
+        {
+          "name": "页面 /en/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/compatibility",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/horoscope",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/privacy",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/start",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": false,
+        "hasAsc": true,
+        "retrogradeCount": 4,
+        "aspectCount": 13,
+        "houses": 12,
+        "readingChars": 2869,
+        "dailyFocus": 4,
+        "synastryScore": 67,
+        "partner": "合盘研究所",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": false,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": false,
+        "motiveDeployed": true,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 87.75333333333333,
+          "relevance": 40,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 87.75333333333333,
+          "relevance": 100,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 66,
+        "deployed": 99,
+        "threshold": 70
+      },
+      "decision": "条件分享（部署正式域名后）"
+    },
+    {
+      "id": "C03",
+      "name": "合盘研究所",
+      "country": "法国",
+      "city": "Paris",
+      "countryCode": "FR",
+      "expectedCity": "Paris",
+      "expectedTimeZone": "Europe/Paris",
+      "expectedSign": "libra",
+      "birthDate": "1996-10-04",
+      "birthTime": "18:20",
+      "locale": "zh",
+      "platform": "抖音",
+      "followers": "48 万",
+      "persona": "CP 合盘博主，只晒共振分数够高的配对，低分怕掉粉",
+      "motive": "晒合盘共振分数",
+      "redLine": "synastryLow",
+      "weights": {
+        "visual": 15,
+        "privacy": 20,
+        "depth": 15,
+        "relevance": 45,
+        "brand": 5
+      },
+      "minScore": 72,
+      "cityId": "2988507",
+      "ip": "198.51.100.62",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "Paris · Europe/Paris"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "libra / 月 cancer / 升 pisces"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "31643 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "4 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/zh/zodiac/libra"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "935 字符"
+        },
+        {
+          "name": "预设问题「我到底是个什么样的人？」",
+          "status": "PASS",
+          "detail": "174 字符"
+        },
+        {
+          "name": "预设问题「我为什么总被同一种人吸引？」",
+          "status": "PASS",
+          "detail": "171 字符"
+        },
+        {
+          "name": "预设问题「最近工作卡住了怎么办？」",
+          "status": "PASS",
+          "detail": "134 字符"
+        },
+        {
+          "name": "预设问题「跟人相处时，我容易卡在哪儿？」",
+          "status": "PASS",
+          "detail": "227 字符"
+        },
+        {
+          "name": "预设问题「接下来我最该补的一课是什么？」",
+          "status": "PASS",
+          "detail": "144 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 Retrograde Watch · 66 分"
+        },
+        {
+          "name": "页面 /zh/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/compatibility",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/horoscope",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/privacy",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/start",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": false,
+        "hasAsc": true,
+        "retrogradeCount": 3,
+        "aspectCount": 12,
+        "houses": 12,
+        "readingChars": 935,
+        "dailyFocus": 4,
+        "synastryScore": 66,
+        "partner": "Retrograde Watch",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": false,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": true,
+        "motiveDeployed": true,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 77.9,
+          "relevance": 100,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 77.9,
+          "relevance": 100,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 93,
+        "deployed": 97,
+        "threshold": 72
+      },
+      "decision": "愿意分享"
+    },
+    {
+      "id": "C04",
+      "name": "Retrograde Watch",
+      "country": "英国",
+      "city": "London",
+      "countryCode": "GB",
+      "expectedCity": "London",
+      "expectedTimeZone": "Europe/London",
+      "expectedSign": "aquarius",
+      "birthDate": "1990-02-04",
+      "birthTime": "23:15",
+      "locale": "en",
+      "platform": "Instagram",
+      "followers": "86K",
+      "persona": "逆行与相位考据号，盘里没有逆行行星就不发",
+      "motive": "逆行 + 相位细节",
+      "redLine": "noRetrograde",
+      "weights": {
+        "visual": 15,
+        "privacy": 20,
+        "depth": 40,
+        "relevance": 20,
+        "brand": 5
+      },
+      "minScore": 70,
+      "cityId": "2643743",
+      "ip": "198.51.100.63",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "London · Europe/London"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "aquarius / 月 gemini / 升 libra"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "32470 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "3 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/en/zodiac/aquarius"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "3016 字符"
+        },
+        {
+          "name": "预设问题「What am I actual」",
+          "status": "PASS",
+          "detail": "515 字符"
+        },
+        {
+          "name": "预设问题「Why do I keep fa」",
+          "status": "PASS",
+          "detail": "533 字符"
+        },
+        {
+          "name": "预设问题「Work feels stuck」",
+          "status": "PASS",
+          "detail": "476 字符"
+        },
+        {
+          "name": "预设问题「Where do I tend 」",
+          "status": "PASS",
+          "detail": "733 字符"
+        },
+        {
+          "name": "预设问题「What's the one t」",
+          "status": "PASS",
+          "detail": "525 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 今日月亮打卡 · 51 分"
+        },
+        {
+          "name": "页面 /en/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/compatibility",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/horoscope",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "页面 /en/privacy",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/start",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": false,
+        "hasAsc": true,
+        "retrogradeCount": 2,
+        "aspectCount": 16,
+        "houses": 12,
+        "readingChars": 3016,
+        "dailyFocus": 3,
+        "synastryScore": 51,
+        "partner": "今日月亮打卡",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": false,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": true,
+        "motiveDeployed": true,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 79.21333333333334,
+          "relevance": 100,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 79.21333333333334,
+          "relevance": 100,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 88,
+        "deployed": 92,
+        "threshold": 70
+      },
+      "decision": "愿意分享"
+    },
+    {
+      "id": "C05",
+      "name": "今日月亮打卡",
+      "country": "日本",
+      "city": "Tokyo",
+      "countryCode": "JP",
+      "expectedCity": "Tokyo",
+      "expectedTimeZone": "Asia/Tokyo",
+      "expectedSign": "virgo",
+      "birthDate": "1992-09-10",
+      "birthTime": "06:50",
+      "locale": "zh",
+      "platform": "X / 小红书",
+      "followers": "6.3 万",
+      "persona": "每日运势日更号，只看当天星象聚焦强度，够强才发截图",
+      "motive": "每日运势聚焦",
+      "redLine": "weakDaily",
+      "weights": {
+        "visual": 20,
+        "privacy": 20,
+        "depth": 15,
+        "relevance": 40,
+        "brand": 5
+      },
+      "minScore": 70,
+      "cityId": "1850147",
+      "ip": "198.51.100.64",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "Tokyo · Asia/Tokyo"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "virgo / 月 aquarius / 升 libra"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "32068 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "5 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/zh/zodiac/virgo"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "935 字符"
+        },
+        {
+          "name": "预设问题「我到底是个什么样的人？」",
+          "status": "PASS",
+          "detail": "168 字符"
+        },
+        {
+          "name": "预设问题「我为什么总被同一种人吸引？」",
+          "status": "PASS",
+          "detail": "147 字符"
+        },
+        {
+          "name": "预设问题「最近工作卡住了怎么办？」",
+          "status": "PASS",
+          "detail": "139 字符"
+        },
+        {
+          "name": "预设问题「跟人相处时，我容易卡在哪儿？」",
+          "status": "PASS",
+          "detail": "218 字符"
+        },
+        {
+          "name": "预设问题「接下来我最该补的一课是什么？」",
+          "status": "PASS",
+          "detail": "150 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 Privacy First Astro · 64 分"
+        },
+        {
+          "name": "页面 /zh/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/compatibility",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "页面 /zh/horoscope",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "页面 /zh/privacy",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/start",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": false,
+        "hasAsc": true,
+        "retrogradeCount": 3,
+        "aspectCount": 16,
+        "houses": 12,
+        "readingChars": 935,
+        "dailyFocus": 5,
+        "synastryScore": 64,
+        "partner": "Privacy First Astro",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": false,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": true,
+        "motiveDeployed": true,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 83.9,
+          "relevance": 100,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 83.9,
+          "relevance": 100,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 94,
+        "deployed": 98,
+        "threshold": 70
+      },
+      "decision": "愿意分享"
+    },
+    {
+      "id": "C06",
+      "name": "Privacy First Astro",
+      "country": "德国",
+      "city": "Berlin",
+      "countryCode": "DE",
+      "expectedCity": "Berlin",
+      "expectedTimeZone": "Europe/Berlin",
+      "expectedSign": "scorpio",
+      "birthDate": "1991-11-12",
+      "birthTime": "03:40",
+      "locale": "en",
+      "platform": "YouTube",
+      "followers": "54K",
+      "persona": "隐私与原教旨精确时间派，任何估算标签都不发，宁愿停更",
+      "motive": "绝对隐私 + 精确时间",
+      "redLine": "estimated",
+      "weights": {
+        "visual": 20,
+        "privacy": 40,
+        "depth": 20,
+        "relevance": 15,
+        "brand": 5
+      },
+      "minScore": 75,
+      "cityId": "2950159",
+      "ip": "198.51.100.65",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "Berlin · Europe/Berlin"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "scorpio / 月 capricorn / 升 libra"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "32384 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "5 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/en/zodiac/scorpio"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "2911 字符"
+        },
+        {
+          "name": "预设问题「What am I actual」",
+          "status": "PASS",
+          "detail": "494 字符"
+        },
+        {
+          "name": "预设问题「Why do I keep fa」",
+          "status": "PASS",
+          "detail": "527 字符"
+        },
+        {
+          "name": "预设问题「Work feels stuck」",
+          "status": "PASS",
+          "detail": "481 字符"
+        },
+        {
+          "name": "预设问题「Where do I tend 」",
+          "status": "PASS",
+          "detail": "710 字符"
+        },
+        {
+          "name": "预设问题「What's the one t」",
+          "status": "PASS",
+          "detail": "525 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 不知时也能算 · 72 分"
+        },
+        {
+          "name": "页面 /en/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/compatibility",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "页面 /en/horoscope",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "页面 /en/privacy",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/start",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": false,
+        "hasAsc": true,
+        "retrogradeCount": 0,
+        "aspectCount": 15,
+        "houses": 12,
+        "readingChars": 2911,
+        "dailyFocus": 5,
+        "synastryScore": 72,
+        "partner": "不知时也能算",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": false,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": true,
+        "motiveDeployed": true,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 61.31333333333333,
+          "relevance": 100,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 61.31333333333333,
+          "relevance": 100,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 89,
+        "deployed": 92,
+        "threshold": 75
+      },
+      "decision": "愿意分享"
+    },
+    {
+      "id": "C07",
+      "name": "不知时也能算",
+      "country": "加拿大",
+      "city": "Vancouver",
+      "countryCode": "CA",
+      "expectedCity": "Vancouver",
+      "expectedTimeZone": "America/Vancouver",
+      "expectedSign": "pisces",
+      "birthDate": "1997-03-14",
+      "birthTime": null,
+      "locale": "zh",
+      "platform": "TikTok",
+      "followers": "9.1 万",
+      "persona": "专门替不知道出生时间的人发声，只发带 12:00 估算标注的卡",
+      "motive": "未知时间估算平权",
+      "redLine": "notEstimated",
+      "weights": {
+        "visual": 15,
+        "privacy": 25,
+        "depth": 15,
+        "relevance": 40,
+        "brand": 5
+      },
+      "minScore": 70,
+      "cityId": "6173331",
+      "ip": "198.51.100.66",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "Vancouver · America/Vancouver"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "pisces / 月 gemini / 升 未知"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "28187 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "2 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/zh/zodiac/pisces"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "1026 字符"
+        },
+        {
+          "name": "预设问题「我到底是个什么样的人？」",
+          "status": "PASS",
+          "detail": "194 字符"
+        },
+        {
+          "name": "预设问题「我为什么总被同一种人吸引？」",
+          "status": "PASS",
+          "detail": "206 字符"
+        },
+        {
+          "name": "预设问题「最近工作卡住了怎么办？」",
+          "status": "PASS",
+          "detail": "187 字符"
+        },
+        {
+          "name": "预设问题「跟人相处时，我容易卡在哪儿？」",
+          "status": "PASS",
+          "detail": "198 字符"
+        },
+        {
+          "name": "预设问题「接下来我最该补的一课是什么？」",
+          "status": "PASS",
+          "detail": "173 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 Astro Shorts BR · 57 分"
+        },
+        {
+          "name": "页面 /zh/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/compatibility",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/horoscope",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/privacy",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/start",
+          "status": "PASS",
+          "detail": "3ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": true,
+        "hasAsc": false,
+        "retrogradeCount": 2,
+        "aspectCount": 18,
+        "houses": 0,
+        "readingChars": 1026,
+        "dailyFocus": 2,
+        "synastryScore": 57,
+        "partner": "Astro Shorts BR",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": true,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": true,
+        "motiveDeployed": true,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 50,
+          "privacy": 100,
+          "depth": 83.03999999999999,
+          "relevance": 100,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 50,
+          "privacy": 100,
+          "depth": 83.03999999999999,
+          "relevance": 100,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 86,
+        "deployed": 90,
+        "threshold": 70
+      },
+      "decision": "愿意分享"
+    },
+    {
+      "id": "C08",
+      "name": "Astro Shorts BR",
+      "country": "巴西",
+      "city": "Sao Paulo",
+      "countryCode": "BR",
+      "expectedCity": "Sao Paulo",
+      "expectedTimeZone": "America/Sao_Paulo",
+      "expectedSign": "sagittarius",
+      "birthDate": "1999-12-05",
+      "birthTime": "11:05",
+      "locale": "en",
+      "platform": "YouTube Shorts",
+      "followers": "220K",
+      "persona": "纯引流号，分享卡没有自己域名就不发，发了也带不来粉丝",
+      "motive": "域名水印引流",
+      "redLine": "none",
+      "weights": {
+        "visual": 15,
+        "privacy": 15,
+        "depth": 10,
+        "relevance": 25,
+        "brand": 35
+      },
+      "minScore": 70,
+      "cityId": "3448439",
+      "ip": "198.51.100.67",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "Sao Paulo · America/Sao_Paulo"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "sagittarius / 月 scorpio / 升 aquarius"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "32387 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "1 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/en/zodiac/sagittarius"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "2996 字符"
+        },
+        {
+          "name": "预设问题「What am I actual」",
+          "status": "PASS",
+          "detail": "523 字符"
+        },
+        {
+          "name": "预设问题「Why do I keep fa」",
+          "status": "PASS",
+          "detail": "525 字符"
+        },
+        {
+          "name": "预设问题「Work feels stuck」",
+          "status": "PASS",
+          "detail": "461 字符"
+        },
+        {
+          "name": "预设问题「Where do I tend 」",
+          "status": "PASS",
+          "detail": "731 字符"
+        },
+        {
+          "name": "预设问题「What's the one t」",
+          "status": "PASS",
+          "detail": "515 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 星盘图解课 · 46 分"
+        },
+        {
+          "name": "页面 /en/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/compatibility",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/horoscope",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "页面 /en/privacy",
+          "status": "PASS",
+          "detail": "3ms"
+        },
+        {
+          "name": "页面 /en/start",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": false,
+        "hasAsc": true,
+        "retrogradeCount": 2,
+        "aspectCount": 15,
+        "houses": 12,
+        "readingChars": 2996,
+        "dailyFocus": 1,
+        "synastryScore": 46,
+        "partner": "星盘图解课",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": false,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": false,
+        "motiveDeployed": true,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 77.44666666666666,
+          "relevance": 40,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 77.44666666666666,
+          "relevance": 100,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 58,
+        "deployed": 98,
+        "threshold": 70
+      },
+      "decision": "条件分享（部署正式域名后）"
+    },
+    {
+      "id": "C09",
+      "name": "星盘图解课",
+      "country": "澳大利亚",
+      "city": "Sydney",
+      "countryCode": "AU",
+      "expectedCity": "Sydney",
+      "expectedTimeZone": "Australia/Sydney",
+      "expectedSign": "capricorn",
+      "birthDate": "1988-01-06",
+      "birthTime": "09:10",
+      "locale": "zh",
+      "platform": "视频号 / B 站",
+      "followers": "19 万",
+      "persona": "专业教学号，要求 12 宫齐全、相位够多、解读够厚才拿来当样例",
+      "motive": "完整宫位与专业厚度",
+      "redLine": "estimated",
+      "weights": {
+        "visual": 20,
+        "privacy": 20,
+        "depth": 35,
+        "relevance": 20,
+        "brand": 5
+      },
+      "minScore": 75,
+      "cityId": "2147714",
+      "ip": "198.51.100.68",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "Sydney · Australia/Sydney"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "capricorn / 月 leo / 升 aquarius"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "31637 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "4 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/zh/zodiac/capricorn"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "939 字符"
+        },
+        {
+          "name": "预设问题「我到底是个什么样的人？」",
+          "status": "PASS",
+          "detail": "153 字符"
+        },
+        {
+          "name": "预设问题「我为什么总被同一种人吸引？」",
+          "status": "PASS",
+          "detail": "156 字符"
+        },
+        {
+          "name": "预设问题「最近工作卡住了怎么办？」",
+          "status": "PASS",
+          "detail": "142 字符"
+        },
+        {
+          "name": "预设问题「跟人相处时，我容易卡在哪儿？」",
+          "status": "PASS",
+          "detail": "215 字符"
+        },
+        {
+          "name": "预设问题「接下来我最该补的一课是什么？」",
+          "status": "PASS",
+          "detail": "142 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 Atelier Ciel · 60 分"
+        },
+        {
+          "name": "页面 /zh/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /zh/compatibility",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "页面 /zh/horoscope",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "页面 /zh/privacy",
+          "status": "PASS",
+          "detail": "3ms"
+        },
+        {
+          "name": "页面 /zh/start",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": false,
+        "hasAsc": true,
+        "retrogradeCount": 0,
+        "aspectCount": 12,
+        "houses": 12,
+        "readingChars": 939,
+        "dailyFocus": 4,
+        "synastryScore": 60,
+        "partner": "Atelier Ciel",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": false,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": false,
+        "motiveDeployed": false,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 55.559999999999995,
+          "relevance": 40,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 55.559999999999995,
+          "relevance": 40,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 69,
+        "deployed": 72,
+        "threshold": 75
+      },
+      "decision": "不愿意分享"
+    },
+    {
+      "id": "C10",
+      "name": "Atelier Ciel",
+      "country": "印度",
+      "city": "Mumbai",
+      "countryCode": "IN",
+      "expectedCity": "Mumbai",
+      "expectedTimeZone": "Asia/Kolkata",
+      "expectedSign": "taurus",
+      "birthDate": "1987-05-02",
+      "birthTime": "01:30",
+      "locale": "en",
+      "platform": "Pinterest",
+      "followers": "41K",
+      "persona": "审美向占星卡片收藏号，排版干净、无估算字样、无占位补丁才上墙",
+      "motive": "卡片审美与干净排版",
+      "redLine": "estimated",
+      "weights": {
+        "visual": 35,
+        "privacy": 20,
+        "depth": 10,
+        "relevance": 25,
+        "brand": 10
+      },
+      "minScore": 72,
+      "cityId": "1275339",
+      "ip": "198.51.100.69",
+      "checks": [
+        {
+          "name": "城市命中与时区",
+          "status": "PASS",
+          "detail": "Mumbai · Asia/Kolkata"
+        },
+        {
+          "name": "出生星盘计算",
+          "status": "PASS",
+          "detail": "taurus / 月 gemini / 升 aquarius"
+        },
+        {
+          "name": "分享卡 1080×1920 且隐私零泄露",
+          "status": "PASS",
+          "detail": "32464 字节 · 零泄露"
+        },
+        {
+          "name": "域名水印区分本地与正式部署",
+          "status": "PASS",
+          "detail": "本地预览无域名水印 / 正式域名显示 astra.example.com"
+        },
+        {
+          "name": "每日运势聚焦",
+          "status": "PASS",
+          "detail": "5 星 · lastQuarter"
+        },
+        {
+          "name": "本命星座详情页",
+          "status": "PASS",
+          "detail": "/en/zodiac/taurus"
+        },
+        {
+          "name": "五段深度解读",
+          "status": "PASS",
+          "detail": "rule · 5 段"
+        },
+        {
+          "name": "解读语言一致",
+          "status": "PASS",
+          "detail": "2995 字符"
+        },
+        {
+          "name": "预设问题「What am I actual」",
+          "status": "PASS",
+          "detail": "523 字符"
+        },
+        {
+          "name": "预设问题「Why do I keep fa」",
+          "status": "PASS",
+          "detail": "522 字符"
+        },
+        {
+          "name": "预设问题「Work feels stuck」",
+          "status": "PASS",
+          "detail": "454 字符"
+        },
+        {
+          "name": "预设问题「Where do I tend 」",
+          "status": "PASS",
+          "detail": "741 字符"
+        },
+        {
+          "name": "预设问题「What's the one t」",
+          "status": "PASS",
+          "detail": "493 字符"
+        },
+        {
+          "name": "预设问答 5/5 差异",
+          "status": "PASS",
+          "detail": "5/5"
+        },
+        {
+          "name": "轮换合盘",
+          "status": "PASS",
+          "detail": "与 小星配置簿 · 48 分"
+        },
+        {
+          "name": "页面 /en/birth-chart",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/ai-astrologer",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/compatibility",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "页面 /en/horoscope",
+          "status": "PASS",
+          "detail": "1ms"
+        },
+        {
+          "name": "页面 /en/privacy",
+          "status": "PASS",
+          "detail": "3ms"
+        },
+        {
+          "name": "页面 /en/start",
+          "status": "PASS",
+          "detail": "2ms"
+        },
+        {
+          "name": "分享事件写入",
+          "status": "PASS",
+          "detail": "share_created / youtube"
+        }
+      ],
+      "issues": [],
+      "signals": {
+        "estimated": false,
+        "hasAsc": true,
+        "retrogradeCount": 4,
+        "aspectCount": 16,
+        "houses": 12,
+        "readingChars": 2995,
+        "dailyFocus": 5,
+        "synastryScore": 48,
+        "partner": "小星配置簿",
+        "privacyClean": true,
+        "domainWatermark": true,
+        "localDomainWatermark": false,
+        "estimateMarked": false,
+        "placeholderFree": true,
+        "langClean": true,
+        "answersUnique": 5,
+        "motiveLocal": true,
+        "motiveDeployed": true,
+        "redLineViolated": false
+      },
+      "dimensions": {
+        "local": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 93.93333333333334,
+          "relevance": 100,
+          "brand": 30
+        },
+        "deployed": {
+          "visual": 100,
+          "privacy": 100,
+          "depth": 93.93333333333334,
+          "relevance": 100,
+          "brand": 100
+        }
+      },
+      "scores": {
+        "local": 92,
+        "deployed": 99,
+        "threshold": 72
+      },
+      "decision": "愿意分享"
+    }
+  ]
+}

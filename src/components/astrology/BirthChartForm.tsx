@@ -17,6 +17,9 @@ import type { Locale, ZodiacSignId } from "@/types";
 import { ChartWheel } from "./ChartWheel";
 import { ShareChartButtons } from "./ShareChartButtons";
 import { SaveProfileButton } from "./SaveProfileButton";
+import { ProfileReuseBar } from "./ProfileReuseBar";
+import type { BirthProfileState } from "./BirthProfileFields";
+import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
 import { trackEvent } from "@/lib/analytics";
 
 interface BirthChartResult {
@@ -89,6 +92,7 @@ export function BirthChartForm() {
   const [dstOptions, setDstOptions] = useState<DstOption[] | null>(null);
   const [pendingPayload, setPendingPayload] = useState<Record<string, unknown> | null>(null);
   const [result, setResult] = useState<BirthChartResult | null>(null);
+  const [inherited, setInherited] = useState(false);
 
   const signName = (sign: ZodiacSignId) => `${tZodiac(sign)} ${SIGN_GLYPHS[sign]}`;
   const planetNames = t.raw("planetNames") as Record<string, string>;
@@ -129,6 +133,46 @@ export function BirthChartForm() {
     };
   }, [cityOpen, cityQuery, locale]);
 
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const saved = readSessionProfile();
+      if (!saved) return;
+      applyProfile(saved);
+      setInherited(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  function applyProfile(state: BirthProfileState) {
+    setBirthDate(state.birthDate);
+    setBirthTime(state.birthTime);
+    setTimeUnknown(state.timeUnknown);
+    setCityQuery(state.cityQuery);
+    setSelectedCity(state.selectedCity);
+    setCustomMode(state.customMode);
+    setPlaceLabel(state.placeLabel);
+    setLat(state.lat);
+    setLon(state.lon);
+    setError(null);
+    setDstOptions(null);
+    setPendingPayload(null);
+  }
+
+  function currentProfile(dstChoice?: "first" | "second"): BirthProfileState {
+    return {
+      birthDate,
+      birthTime,
+      timeUnknown,
+      cityQuery,
+      selectedCity,
+      customMode,
+      placeLabel,
+      lat,
+      lon,
+      dstChoice,
+    };
+  }
+
   async function submit(payload: Record<string, unknown>, dstChoice?: "first" | "second") {
     setBusy(true);
     setLoadingStep("resolving");
@@ -153,6 +197,7 @@ export function BirthChartForm() {
       setDstOptions(null);
       setPendingPayload(null);
       setResult(data as BirthChartResult);
+      writeSessionProfile(currentProfile(dstChoice));
       trackEvent("chart_generated");
     } catch (err) {
       console.error("[birth-chart] request failed", err);
@@ -211,11 +256,25 @@ export function BirthChartForm() {
     await submit(payload);
   }
 
+  function clearForm() {
+    clearSessionProfile();
+    applyProfile({
+      birthDate: "",
+      birthTime: "",
+      timeUnknown: false,
+      cityQuery: "",
+      selectedCity: null,
+      customMode: false,
+      placeLabel: "",
+      lat: "",
+      lon: "",
+    });
+    setInherited(false);
+  }
+
   function reset() {
+    clearForm();
     setResult(null);
-    setError(null);
-    setDstOptions(null);
-    setPendingPayload(null);
   }
 
   const inputClass =
@@ -282,6 +341,8 @@ export function BirthChartForm() {
             placeLabel: chart.placeLabel,
             lat: chart.lat,
             lon: chart.lon,
+            cityId: selectedCity?.id,
+            city: selectedCity ?? undefined,
           }}
         />
 
@@ -514,8 +575,18 @@ export function BirthChartForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-9"
+      className="mx-auto max-w-2xl space-y-5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-9"
     >
+      <ProfileReuseBar
+        inherited={inherited}
+        onClear={clearForm}
+        onPickSaved={(state) => {
+          applyProfile(state);
+          setInherited(false);
+          writeSessionProfile(state);
+        }}
+        locale={locale}
+      />
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="birthDate" className={labelClass}>{t("dateLabel")}</label>
@@ -604,6 +675,7 @@ export function BirthChartForm() {
         </div>
 
         <details
+          open={customMode}
           className="mt-4 rounded-xl border border-[var(--border-subtle)] px-4 py-3"
           onToggle={(e) => {
             setCustomMode(e.currentTarget.open);

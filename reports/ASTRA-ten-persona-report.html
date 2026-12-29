@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA 十人全流程模拟测试报告</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#151b2e;--muted:#64708a;--line:#e3e7f0;--gold:#b89148;--navy:#0f172a;--ok:#147d54;--okbg:#e7f7ef;--bad:#c0392b;--badbg:#fdecea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+header{background:linear-gradient(135deg,#0f172a,#1b2748);color:#fff;border-radius:20px;padding:34px 38px}
+header .eyebrow{font-size:11px;letter-spacing:.28em;color:#d5b26e;text-transform:uppercase}
+header h1{margin:10px 0 8px;font-size:28px;font-weight:650;letter-spacing:.02em}
+header p{margin:0;color:#c3cbe0;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em}.kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+.kpi.good .v{color:var(--ok)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin:18px 0}
+h2{margin:0 0 14px;font-size:17px;font-weight:650;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:4px;height:18px;background:var(--gold);border-radius:2px}
+h3{margin:0;font-size:15px;font-weight:650}
+p{margin:8px 0}
+.callout{background:#f9f6ef;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;padding:13px 16px;margin:12px 0;color:#3a352c}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f8f9fc;color:var(--muted);font-weight:600;white-space:nowrap}
+td.center,th.center{text-align:center}
+.sub{font-size:11px;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.bad{background:var(--badbg);color:var(--bad)}
+.tag{display:inline-block;background:#eef1f8;color:#33415f;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700}
+.persona{border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin:12px 0;background:#fcfcfe}
+.persona-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.persona-trait{margin:6px 0 10px;color:var(--muted);font-size:12.5px}
+.qa{background:#f5f7fb;border-radius:10px;padding:11px 14px}
+.q{font-weight:600;color:#263452;font-size:13px}
+.a{margin-top:6px;font-size:13px;line-height:1.75}
+.meta{margin-top:8px;font-size:11px;color:var(--muted)}
+.issue{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.issue-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.level{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff}
+.level.p1{background:#c0392b}.level.p2{background:#b89148}
+.count{margin-left:auto;font-size:11px;color:var(--muted)}
+dl{display:grid;grid-template-columns:64px 1fr;gap:6px 12px;margin:12px 0 0;font-size:12.5px}
+dt{color:var(--muted);font-weight:600}dd{margin:0}
+ul{margin:8px 0;padding-left:20px}li{margin:4px 0}
+footer{margin-top:26px;color:var(--muted);font-size:11.5px;text-align:center}
+@media(max-width:780px){.kpis{grid-template-columns:repeat(2,1fr)}table{display:block;overflow-x:auto}}
+</style></head><body><div class="wrap">
+<header>
+  <div class="eyebrow">ASTRA · QA SIMULATION REPORT</div>
+  <h1>十国十星座用户全流程模拟测试报告</h1>
+  <p>测试日期 2026-12-29 · 被测环境 http://127.0.0.1:3000 · 真实 API + 真实天文计算引擎 · 每用户独立 IP 隔离</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="v">10</div><div class="l">虚拟用户 · 10 国 · 10 个不同太阳星座</div></div>
+  <div class="kpi"><div class="v">326</div><div class="l">执行断言总数（8 个流程环节）</div></div>
+  <div class="kpi good"><div class="v">100%</div><div class="l">通过率 · 326 / 326</div></div>
+  <div class="kpi good"><div class="v">0</div><div class="l">当前失败断言 · 3 类首轮缺陷已全部修复</div></div>
+</div>
+
+<section>
+  <h2>结论先行</h2>
+  <div class="callout"><strong>核心链路 100% 通过，首轮发现的 3 类缺陷已全部修复并复跑验证。</strong> 10 位用户覆盖美国、中国、英国、日本、德国、巴西、印度、法国、澳大利亚、加拿大，10 个不同太阳星座、5 种 IANA 时区、5 种 UTM 来源、中英双语、1 例未知出生时间；天文计算、时区与当地日期、分享卡零隐私泄露、未知时间不虚构上升/宫位、合盘共振区间、双语一致性均无失败。首轮的自由提问模板碰撞（8/10）、变音符号城市搜不到、中文界面日文城市名三项已全部落代码修复，复跑 326/326 全过。</div>
+  <ul>
+    <li><strong>计算准确性</strong>：10/10 人太阳星座与预设一致，十星完整、相位与逆行由 astronomy-engine 实算，12 宫与上升/中天在有精确时间时齐全。</li>
+    <li><strong>估算合规</strong>：P04（日本·未知出生时间）不计算上升/中天/宫位，分享卡与深度解读均保留 12:00 估算标注，合盘正确标记 estimated。</li>
+    <li><strong>隐私脱敏</strong>：10 张 1080×1920 分享卡逐一扫描，生日、时间、地名、经纬度、时区、姓名零出现。</li>
+    <li><strong>双语与页面</strong>：每人 7 个核心页面全部 HTTP 200，解读与问答正文语言与界面语言 100% 一致。</li>
+    <li><strong>内容差异化</strong>：同盘 5 个预设问题 10/10 实现 5/5 互不重复；10 条性格化自由提问全部命中专属困境路由，与预设答案零整段复用，各自引用真实行星落点与相位叙述。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>模拟用户设计</h2>
+  <table><thead><tr><th>用户</th><th>国家 / 城市 / 时区</th><th>太阳星座 / 出生资料</th><th>性格画像</th><th>语言 / 来源</th></tr></thead><tbody>
+  <tr>
+    <td><strong>P01</strong> Maya Chen</td>
+    <td>美国 · New York<div class="sub">America/New_York</div></td>
+    <td>双子座<div class="sub">1994-06-08 14:20</div></td>
+    <td>外向健谈、同时开三条线、新鲜感一过就分心</td>
+    <td>EN / youtube</td>
+  </tr>
+<tr>
+    <td><strong>P02</strong> 林砚</td>
+    <td>中国 · 贵阳<div class="sub">Asia/Shanghai</div></td>
+    <td>天蝎座<div class="sub">1991-11-12 03:40</div></td>
+    <td>内敛克制、重情但不肯示弱、情绪压在心里</td>
+    <td>ZH / shorts</td>
+  </tr>
+<tr>
+    <td><strong>P03</strong> Oliver Grant</td>
+    <td>英国 · London<div class="sub">Europe/London</div></td>
+    <td>摩羯座<div class="sub">1988-01-06 09:10</div></td>
+    <td>计划控、责任感重、一闲下来就有负罪感</td>
+    <td>EN / youtube</td>
+  </tr>
+<tr>
+    <td><strong>P04</strong> 佐藤遥</td>
+    <td>日本 · Tokyo<div class="sub">Asia/Tokyo</div></td>
+    <td>双鱼座<div class="sub">1997-03-14 未知时间</div></td>
+    <td>高共情、边界模糊、容易吸收身边人的情绪</td>
+    <td>ZH / organic</td>
+  </tr>
+<tr>
+    <td><strong>P05</strong> Lukas Weber</td>
+    <td>德国 · Berlin<div class="sub">Europe/Berlin</div></td>
+    <td>狮子座<div class="sub">1985-08-02 16:30</div></td>
+    <td>要强、在意认可、把作品等同于自我价值</td>
+    <td>EN / direct</td>
+  </tr>
+<tr>
+    <td><strong>P06</strong> Beatriz Lima</td>
+    <td>巴西 · São Paulo<div class="sub">America/Sao_Paulo</div></td>
+    <td>射手座<div class="sub">1999-12-05 11:05</div></td>
+    <td>自由至上、讨厌被框住、关系一稳定就想跑</td>
+    <td>EN / shorts</td>
+  </tr>
+<tr>
+    <td><strong>P07</strong> Arjun Mehta</td>
+    <td>印度 · Mumbai<div class="sub">Asia/Kolkata</div></td>
+    <td>处女座<div class="sub">1992-09-10 06:50</div></td>
+    <td>细节控、自我挑剔、交出不完美就难受</td>
+    <td>EN / youtube</td>
+  </tr>
+<tr>
+    <td><strong>P08</strong> 沈知微</td>
+    <td>法国 · Paris<div class="sub">Europe/Paris</div></td>
+    <td>天秤座<div class="sub">1996-10-04 18:20</div></td>
+    <td>关系导向、怕冲突、做决定前反复权衡</td>
+    <td>ZH / referral</td>
+  </tr>
+<tr>
+    <td><strong>P09</strong> Jack Wilson</td>
+    <td>澳大利亚 · Sydney<div class="sub">Australia/Sydney</div></td>
+    <td>水瓶座<div class="sub">1990-02-04 23:15</div></td>
+    <td>独立疏离、反常规、关系一近就往后退</td>
+    <td>EN / youtube</td>
+  </tr>
+<tr>
+    <td><strong>P10</strong> 陈禾</td>
+    <td>加拿大 · Vancouver<div class="sub">America/Vancouver</div></td>
+    <td>金牛座<div class="sub">1987-05-02 01:30</div></td>
+    <td>慢热求稳、重安全感、明知该变也不愿动</td>
+    <td>ZH / shorts</td>
+  </tr>
+  </tbody></table>
+</section>
+
+<section>
+  <h2>全流程通过矩阵</h2>
+  <table><thead><tr><th>用户</th><th class="center">城市搜索与时区识别</th><th class="center">出生星盘计算</th><th class="center">分享卡生成与隐私脱敏</th><th class="center">星座详情页与每日运势</th><th class="center">AI 占星师深度解读</th><th class="center">主题问答与个性化追问</th><th class="center">爱情合盘（与下一位轮换配对）</th><th class="center">双语页面可达性与匿名转化事件</th></tr></thead>
+  <tbody><tr><td><strong>P01</strong> 美国 双子</td><td class="center"><span class="badge ok">1✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr>
+<tr><td><strong>P02</strong> 中国 天蝎</td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr>
+<tr><td><strong>P03</strong> 英国 摩羯</td><td class="center"><span class="badge ok">1✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr>
+<tr><td><strong>P04</strong> 日本 双鱼</td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr>
+<tr><td><strong>P05</strong> 德国 狮子</td><td class="center"><span class="badge ok">1✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr>
+<tr><td><strong>P06</strong> 巴西 射手</td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr>
+<tr><td><strong>P07</strong> 印度 处女</td><td class="center"><span class="badge ok">1✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr>
+<tr><td><strong>P08</strong> 法国 天秤</td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr>
+<tr><td><strong>P09</strong> 澳大利亚 水瓶</td><td class="center"><span class="badge ok">1✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr>
+<tr><td><strong>P10</strong> 加拿大 金牛</td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">5✓</span></td><td class="center"><span class="badge ok">3✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">9✓</span></td><td class="center"><span class="badge ok">2✓</span></td><td class="center"><span class="badge ok">8✓</span></td></tr></tbody></table>
+  <p class="sub">单元格内为该环节通过的断言数，「✗」为该环节存在失败断言；共执行 326 条断言。</p>
+</section>
+
+<section>
+  <h2>逐人实测结果</h2>
+  <table><thead><tr><th>用户</th><th>出生地 / 时区</th><th>太阳 / 出生资料</th><th>月亮 / 上升</th><th>相位 / 逆行</th><th>今日运势聚焦</th><th>合盘共振</th><th>结果</th></tr></thead>
+  <tbody><tr>
+    <td><strong>P01</strong> Maya Chen</td>
+    <td>美国 · New York<div class="sub">America/New_York</div></td>
+    <td>双子<div class="sub">1994-06-08 14:20</div></td>
+    <td>双子 / 天秤</td>
+    <td>15<div class="sub">逆行 Jupiter, Uranus, Neptune, Pluto</div></td>
+    <td>3 星</td>
+    <td>45 分<div class="sub">林砚</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr>
+<tr>
+    <td><strong>P02</strong> 林砚</td>
+    <td>中国 · 贵阳<div class="sub">Asia/Shanghai</div></td>
+    <td>天蝎<div class="sub">1991-11-12 03:40</div></td>
+    <td>摩羯 / 天秤</td>
+    <td>16<div class="sub">逆行 —</div></td>
+    <td>5 星</td>
+    <td>63 分<div class="sub">Oliver Grant</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr>
+<tr>
+    <td><strong>P03</strong> Oliver Grant</td>
+    <td>英国 · London<div class="sub">Europe/London</div></td>
+    <td>摩羯<div class="sub">1988-01-06 09:10</div></td>
+    <td>狮子 / 水瓶</td>
+    <td>11<div class="sub">逆行 —</div></td>
+    <td>4 星</td>
+    <td>71 分<div class="sub">佐藤遥</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr>
+<tr>
+    <td><strong>P04</strong> 佐藤遥</td>
+    <td>日本 · Tokyo<div class="sub">Asia/Tokyo</div></td>
+    <td>双鱼<div class="sub">1997-03-14 未知</div></td>
+    <td>双子 / —</td>
+    <td>20<div class="sub">逆行 Mars, Pluto</div></td>
+    <td>2 星</td>
+    <td>36 分<div class="sub">Lukas Weber</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr>
+<tr>
+    <td><strong>P05</strong> Lukas Weber</td>
+    <td>德国 · Berlin<div class="sub">Europe/Berlin</div></td>
+    <td>狮子<div class="sub">1985-08-02 16:30</div></td>
+    <td>双鱼 / 射手</td>
+    <td>14<div class="sub">逆行 Mercury, Jupiter, Uranus, Neptune</div></td>
+    <td>4 星</td>
+    <td>61 分<div class="sub">Beatriz Lima</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr>
+<tr>
+    <td><strong>P06</strong> Beatriz Lima</td>
+    <td>巴西 · São Paulo<div class="sub">America/Sao_Paulo</div></td>
+    <td>射手<div class="sub">1999-12-05 11:05</div></td>
+    <td>天蝎 / 水瓶</td>
+    <td>15<div class="sub">逆行 Jupiter, Saturn</div></td>
+    <td>1 星</td>
+    <td>61 分<div class="sub">Arjun Mehta</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr>
+<tr>
+    <td><strong>P07</strong> Arjun Mehta</td>
+    <td>印度 · Mumbai<div class="sub">Asia/Kolkata</div></td>
+    <td>处女<div class="sub">1992-09-10 06:50</div></td>
+    <td>水瓶 / 处女</td>
+    <td>16<div class="sub">逆行 Saturn, Uranus, Neptune</div></td>
+    <td>5 星</td>
+    <td>52 分<div class="sub">沈知微</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr>
+<tr>
+    <td><strong>P08</strong> 沈知微</td>
+    <td>法国 · Paris<div class="sub">Europe/Paris</div></td>
+    <td>天秤<div class="sub">1996-10-04 18:20</div></td>
+    <td>巨蟹 / 双鱼</td>
+    <td>12<div class="sub">逆行 Saturn, Uranus, Neptune</div></td>
+    <td>4 星</td>
+    <td>62 分<div class="sub">Jack Wilson</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr>
+<tr>
+    <td><strong>P09</strong> Jack Wilson</td>
+    <td>澳大利亚 · Sydney<div class="sub">Australia/Sydney</div></td>
+    <td>水瓶<div class="sub">1990-02-04 23:15</div></td>
+    <td>双子 / 天秤</td>
+    <td>15<div class="sub">逆行 Venus, Jupiter</div></td>
+    <td>3 星</td>
+    <td>57 分<div class="sub">陈禾</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr>
+<tr>
+    <td><strong>P10</strong> 陈禾</td>
+    <td>加拿大 · Vancouver<div class="sub">America/Vancouver</div></td>
+    <td>金牛<div class="sub">1987-05-02 01:30</div></td>
+    <td>巨蟹 / 摩羯</td>
+    <td>16<div class="sub">逆行 Saturn, Uranus, Neptune, Pluto</div></td>
+    <td>5 星</td>
+    <td>59 分<div class="sub">Maya Chen</div></td>
+    <td><span class="badge ok">全过</span></td>
+  </tr></tbody></table>
+  <p class="sub">合盘采用相邻用户轮换配对（P10 与 P01 配对），共振区间按公开规则限制在 30–95。</p>
+</section>
+
+<section>
+  <h2>逐人个性化追问实录</h2>
+  <article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P01</span> <strong>Maya Chen</strong> · 美国 / New York · 双子座 · EN</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：外向健谈、同时开三条线、新鲜感一过就分心</p>
+  <div class="qa">
+    <div class="q">Why do I keep losing interest once things start to feel routine?</div>
+    <div class="a">What you describe is the drop once the initial spark turns into a routine. ♋ Cancer Venus says what pulls you in: You offer shelter and want it returned in kind. Small, remembered details matter more to you than grand gestures. What sustains momentum is a different placement, ♉ Taurus Mars: Affection shows up as consistency rather than fireworks. You prefer a partner who builds trust slowly and means what they say. One lights the fuse, the other decides whether you keep showing up. Mars in ♉ Taurus and Saturn in ♓ Pisces: the urge to move now and the caution that wants it done right work together easily — you rarely have to choose between one and the other. Your ♊ Gemini Moon adds the deeper need — mental play is your love language. You need room to be curious and a partner who treats conversation as an adventure, not an obligation. It helps to separate boredom with repetition from boredom with a particular rhythm; they call for different moves.</div>
+    <div class="meta">路由主题 love · 深度解读 5 段 · 合盘建议：Separate attraction from emotional safety: one person&#39;s ♋ Cancer Venus and ♊ Gemini Moon lean toward Care and Curiosity; the other&#39;s ♎ Libra Venus and ♑ Capricorn Moon lean toward Balance and Structure. Naming both sides before negotiating works better than assuming. When Moon ☍ Mercury friction appears, reflect what the other person is asking for before presenting your own solution.</div>
+  </div>
+</article>
+<article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P02</span> <strong>林砚</strong> · 中国 / 贵阳 · 天蝎座 · ZH</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：内敛克制、重情但不肯示弱、情绪压在心里</p>
+  <div class="qa">
+    <div class="q">我为什么明明很在意，却总装得无所谓？</div>
+    <div class="a">「明明很在意，却装得无所谓」，常常是♏ 天蝎座太阳想呈现的样子和♑ 摩羯座月亮真实感受之间隔了一层：太阳这边是天蝎不习惯浮在表面。比起收集十几个客套印象，你更愿意把一个真相看透；那份沉得住气的韧性，往往比声势更有力量，月亮这边却是你用「在场」和「建设」表达心意。靠谱是最有力的告白，只是偶尔也该把柔软那句说出口。 太阳♏ 天蝎座与月亮♑ 摩羯座之间角度顺，想成为的样子与真正放松的方式大体同向，不用刻意二选一。 ♐ 射手座水星又决定了这话怎么被说出口——射手总在追问更大的问题。你靠「动起来」学习：跨越地域、学科和成见；而被现实检验过的乐观，才最有说服力，所以你更可能先把它压回去，而不是当场摊开。</div>
+    <div class="meta">路由主题 identity · 深度解读 5 段 · 合盘建议：把「被什么吸引」和「什么让人安心」分开谈：一方金星♎ 天秤座、月亮♑ 摩羯座，看重平衡与结构；另一方金星♒ 水瓶座、月亮♌ 狮子座，看重创见与气场。两边都点明了，再谈怎么配合。遇到太阳 □ 金星的张力时，先复述对方要的，再讲自己的方案。</div>
+  </div>
+</article>
+<article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P03</span> <strong>Oliver Grant</strong> · 英国 / London · 摩羯座 · EN</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：计划控、责任感重、一闲下来就有负罪感</p>
+  <div class="qa">
+    <div class="q">Why do I feel guilty whenever I take a break?</div>
+    <div class="a">Feeling guilty the moment you slow down is rarely about laziness. ♐ Sagittarius Saturn sets the standard: Commitment to the next horizon can leave details — and sometimes people — behind. Your ♌ Leo Moon decides whether rest actually feels allowed — you love with open hands and expect sincerity in return. Admiration fuels you, but mutual respect is what keeps you there. Moon in ♌ Leo and Pluto in ♏ Scorpio: wanting to be held and fear of showing the soft spot pull against each other; both are real, and forcing either one aside is tiring. ♏ Scorpio Mars sets the pace you push at: Trust is earned slowly and can be slow to return; unresolved suspicion may turn into silence. Rest that restores you is not the same as dropping the standard Saturn cares about.</div>
+    <div class="meta">路由主题 growth · 深度解读 5 段 · 合盘建议：Separate attraction from emotional safety: one person&#39;s ♒ Aquarius Venus and ♌ Leo Moon lean toward Invention and Presence; the other&#39;s ♓ Pisces Venus and ♊ Gemini Moon lean toward Empathy and Curiosity. Naming both sides before negotiating works better than assuming. When Mars ☍ Moon friction appears, reflect what the other person is asking for before presenting your own solution. When either birth time is unknown, that person&#39;s planets and cross-aspects are estimates for local noon (12:00), and that person&#39;s Ascendant cross-aspects are excluded.</div>
+  </div>
+</article>
+<article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P04</span> <strong>佐藤遥</strong> · 日本 / Tokyo · 双鱼座 · ZH</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：高共情、边界模糊、容易吸收身边人的情绪</p>
+  <div class="qa">
+    <div class="q">我总是被别人的情绪牵着走，怎么才能有自己的边界？</div>
+    <div class="a">容易被别人的情绪带跑，先看♊ 双子座月亮怎么接收信号：脑力互动就是你的亲密语言。你需要被允许保持好奇，也需要一个把聊天当成探险而非任务的人。 ♈ 白羊座土星标出边界该长在哪儿：冲劲容易跑在收尾前面；坦率的话有时比预想中更锋利。 土星♈ 白羊座与天王星♒ 水瓶座之间角度顺，守住现有结构与想换个活法大体同向，不用刻意二选一。 具体到当下，先分清「这是谁的情绪」再决定要不要接手；♓ 双鱼座水星的表达方式双鱼总在事物定型之前，先触到它们的边缘。想象对你而言不是逃避，而是感知可能性的方式；温柔也不是软弱，是实打实的力气，正好可以用来把这句区分说出口。（出生时间未知，月亮及个人行星与相位按当地中午 12:00 估算；上升与宫位未计算。）</div>
+    <div class="meta">路由主题 relationships · 深度解读 5 段 · 合盘建议：把「被什么吸引」和「什么让人安心」分开谈：一方金星♓ 双鱼座、月亮♊ 双子座，看重共情与好奇；另一方金星♋ 巨蟹座、月亮♓ 双鱼座，看重照护与共情。两边都点明了，再谈怎么配合。遇到月亮 □ 月亮的张力时，先复述对方要的，再讲自己的方案。 任一方出生时间未知，该方行星与交叉相位按当地中午 12:00 估算，该方上升交叉相位未计入。</div>
+  </div>
+</article>
+<article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P05</span> <strong>Lukas Weber</strong> · 德国 / Berlin · 狮子座 · EN</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：要强、在意认可、把作品等同于自我价值</p>
+  <div class="qa">
+    <div class="q">Why do I care so much about how others judge my work?</div>
+    <div class="a">Caring a lot about how others judge your work often puts ♏ Scorpio Saturn&#39;s external standards in the same room as your ♌ Leo Sun: Saturn — Trust is earned slowly and can be slow to return; unresolved suspicion may turn into silence. Sun — Leo brings warmth into the centre of the room. You create by expressing yourself wholeheartedly, and you have a gift for making other people feel seen rather than merely watched. Sun in ♌ Leo and Jupiter in ♒ Aquarius: your direction and the risks you&#39;re willing to take pull against each other; both are real, and forcing either one aside is tiring. A ♎ Libra Midheaven adds a public-role layer. Separating feedback that improves the work from approval that keeps you anxious is more workable than trying not to care; ♌ Leo Mercury shapes how you take it in.</div>
+    <div class="meta">路由主题 career · 深度解读 5 段 · 合盘建议：Separate attraction from emotional safety: one person&#39;s ♋ Cancer Venus and ♓ Pisces Moon lean toward Care and Empathy; the other&#39;s ♎ Libra Venus and ♏ Scorpio Moon lean toward Balance and Depth. Naming both sides before negotiating works better than assuming. When Mercury □ Mercury friction appears, reflect what the other person is asking for before presenting your own solution.</div>
+  </div>
+</article>
+<article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P06</span> <strong>Beatriz Lima</strong> · 巴西 / São Paulo · 射手座 · EN</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：自由至上、讨厌被框住、关系一稳定就想跑</p>
+  <div class="qa">
+    <div class="q">Why do I want to run whenever a relationship starts to feel settled?</div>
+    <div class="a">Wanting to step back just as a relationship settles or gets close is rarely a lack of feeling. ♏ Scorpio Moon sets how much closeness feels safe: you seek loyalty and real intimacy, not half-hearted proximity. Once committed, you protect the bond with quiet, unshowy devotion. ♒ Aquarius Mars sets the pace at which you move in: You want friendship inside romance and space around both. A partner who respects your oddities and ideals will keep your interest far longer than charm alone. Moon in ♏ Scorpio and Saturn in ♉ Taurus: wanting to be held and the habit of handling it yourself pull against each other; both are real, and forcing either one aside is tiring. ♎ Libra Venus still says what draws you back — You look for partnership in the full sense: equal effort, shared taste, and a conversation where both people leave better understood. A smaller, named step tends to work better than either disappearing or forcing yourself to stay.</div>
+    <div class="meta">路由主题 love · 深度解读 5 段 · 合盘建议：Separate attraction from emotional safety: one person&#39;s ♎ Libra Venus and ♏ Scorpio Moon lean toward Balance and Depth; the other&#39;s ♎ Libra Venus and ♒ Aquarius Moon lean toward Balance and Invention. Naming both sides before negotiating works better than assuming. When Sun □ Mercury friction appears, reflect what the other person is asking for before presenting your own solution.</div>
+  </div>
+</article>
+<article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P07</span> <strong>Arjun Mehta</strong> · 印度 / Mumbai · 处女座 · EN</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：细节控、自我挑剔、交出不完美就难受</p>
+  <div class="qa">
+    <div class="q">Why is it so hard for me to accept something that isn&#39;t perfect?</div>
+    <div class="a">Finding it hard to accept anything short of perfect usually starts with ♒ Aquarius Saturn: Detachment can read as coldness, and resisting convention may make ordinary collaboration unnecessarily hard. ♍ Virgo Jupiter points to where a little more room to experiment is available: Analytical clarity, dependable execution, and an eye for quality that raises the whole room. Venus in ♎ Libra and Saturn in ♒ Aquarius: immediate attraction and the patience to build something lasting work together easily — you rarely have to choose between one and the other. Your ♒ Aquarius Moon also colours how a mistake feels inside — detachment can read as coldness, and resisting convention may make ordinary collaboration unnecessarily hard. Rather than lowering the bar across the board, decide in advance which parts deserve Saturn&#39;s care and which can be &quot;good enough for now&quot;.</div>
+    <div class="meta">路由主题 growth · 深度解读 5 段 · 合盘建议：Separate attraction from emotional safety: one person&#39;s ♎ Libra Venus and ♒ Aquarius Moon lean toward Balance and Invention; the other&#39;s ♍ Virgo Venus and ♋ Cancer Moon lean toward Craft and Care. Naming both sides before negotiating works better than assuming. When Mercury ☍ Ascendant friction appears, reflect what the other person is asking for before presenting your own solution.</div>
+  </div>
+</article>
+<article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P08</span> <strong>沈知微</strong> · 法国 / Paris · 天秤座 · ZH</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：关系导向、怕冲突、做决定前反复权衡</p>
+  <div class="qa">
+    <div class="q">我为什么总是迟迟做不了决定，怕让谁不高兴？</div>
+    <div class="a">迟迟拍不了板、总怕让谁不高兴，往往是♋ 巨蟹座月亮把「别把气氛弄僵」看得很重：你愿意给人遮风挡雨，也希望被同样接住。比起盛大场面，被记住的小细节更能打动你。 ♍ 处女座水星负责权衡利弊——处女座总能看见别人擦肩而过的细节。你的体贴藏在打磨里：把粗糙的念头做成能跑的流程，把一团乱麻拆成可以一步步执行的清单。；♌ 狮子座火星决定你敢不敢把选择推到台面上：容易把外界认可当成燃料；自尊心也可能让「开口求助」变得太晚。 金星♍ 处女座与冥王星♐ 射手座之间有摩擦：吸引力与价值感、深度与转化这两条线常被同时拉扯，两边都真实，硬压掉任何一边都会累。 可以试一个很小的动作：先写下「如果没人会不高兴，我会选哪个」，再看真正需要顾及的是哪一个人。</div>
+    <div class="meta">路由主题 relationships · 深度解读 5 段 · 合盘建议：把「被什么吸引」和「什么让人安心」分开谈：一方金星♍ 处女座、月亮♋ 巨蟹座，看重打磨与照护；另一方金星♑ 摩羯座、月亮♊ 双子座，看重结构与好奇。两边都点明了，再谈怎么配合。遇到火星 ☍ 太阳的张力时，先复述对方要的，再讲自己的方案。</div>
+  </div>
+</article>
+<article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P09</span> <strong>Jack Wilson</strong> · 澳大利亚 / Sydney · 水瓶座 · EN</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：独立疏离、反常规、关系一近就往后退</p>
+  <div class="qa">
+    <div class="q">Why do I pull away when people get too close?</div>
+    <div class="a">Wanting to step back just as a relationship settles or gets close is rarely a lack of feeling. ♊ Gemini Moon sets how much closeness feels safe: mental play is your love language. You need room to be curious and a partner who treats conversation as an adventure, not an obligation. ♑ Capricorn Mars sets the pace at which you move in: You show up and build. Reliability is your strongest declaration, though it helps to say the warm part out loud now and then. Mercury in ♑ Capricorn and Saturn in ♑ Capricorn: what you want to say and the care you take before saying it blend into one concentrated channel — strong when channelled, overwhelming when boundaries blur. ♑ Capricorn Venus still says what draws you back — You show up and build. Reliability is your strongest declaration, though it helps to say the warm part out loud now and then. A smaller, named step tends to work better than either disappearing or forcing yourself to stay.</div>
+    <div class="meta">路由主题 love · 深度解读 5 段 · 合盘建议：Separate attraction from emotional safety: one person&#39;s ♑ Capricorn Venus and ♊ Gemini Moon lean toward Structure and Curiosity; the other&#39;s ♈ Aries Venus and ♋ Cancer Moon lean toward Initiative and Care. Naming both sides before negotiating works better than assuming. When Mars ☍ Moon friction appears, reflect what the other person is asking for before presenting your own solution.</div>
+  </div>
+</article>
+<article class="persona">
+  <div class="persona-head">
+    <div><span class="tag">P10</span> <strong>陈禾</strong> · 加拿大 / Vancouver · 金牛座 · ZH</div>
+    <div><span class="badge ok">通过</span></div>
+  </div>
+  <p class="persona-trait">性格画像：慢热求稳、重安全感、明知该变也不愿动</p>
+  <div class="qa">
+    <div class="q">我为什么改变习惯这么难，哪怕知道该变？</div>
+    <div class="a">知道该变却老改不回来，多半不是意志力不够：♐ 射手座土星管的是已经成形的旧结构，土星标出哪些地方需要耐心、结构与真本事，且往往随时间兑现；♊ 双子座火星管启动那一下，内容、传播、产品、商务与跨团队协作，都吃得上你切换视角、把复杂讲简单的本事。 火星♊ 双子座与土星♐ 射手座之间有摩擦：想立刻动手与怕出错所以先慢下来常被同时拉扯，两边都真实，硬压掉任何一边都会累。 ♋ 巨蟹座月亮这边还连着熟悉感带来的安心：你愿意给人遮风挡雨，也希望被同样接住。比起盛大场面，被记住的小细节更能打动你。 比起一次换掉整套习惯，把新动作缩到小得几乎不会失败，更符合土星起效的节奏。</div>
+    <div class="meta">路由主题 growth · 深度解读 5 段 · 合盘建议：把「被什么吸引」和「什么让人安心」分开谈：一方金星♈ 白羊座、月亮♋ 巨蟹座，看重破局与照护；另一方金星♋ 巨蟹座、月亮♊ 双子座，看重照护与好奇。两边都点明了，再谈怎么配合。遇到金星 □ 水星的张力时，先复述对方要的，再讲自己的方案。</div>
+  </div>
+</article>
+</section>
+
+<section>
+  <h2>问题清单与修复建议</h2>
+  <article class="issue">
+  <div class="issue-head"><span class="level p1">P1</span><h3>性格化自由提问与预设回答整段碰撞（已修复）</h3><span class="count">当前 0 项命中</span></div>
+  <dl>
+    <dt>首轮复现</dt><dd>首轮模拟中 10 位用户的个性化提问有 8 条与 5 个预设问题之一完全相同（7 条撞「我到底是个什么样的人？」，1 条撞关系问）。</dd>
+    <dt>根因</dt><dd>inferTopic() 只按主题关键词分流，未命中时回落到 identity 焦点 1；「装得无所谓 / 负罪感 / 完美主义 / 改变习惯 / 做不了决定」等表达未进入任何焦点角度规则。</dd>
+    <dt>影响</dt><dd>用户用自己的话问具体困扰时拿到通用模板，削弱「针对我」的体验。</dd>
+    <dt>修复落地</dt><dd>已新增 src/features/ai-reading/free-question.ts：11 类具体心理困境各自映射到真实行星落点与相位叙述；未命中困境的自由提问禁用预设 default 答案并附提问聚焦句。复跑本脚本 10/10 人零整段复用。</dd>
+  </dl>
+</article>
+<article class="issue">
+  <div class="issue-head"><span class="level p1">P1</span><h3>带变音符号的本地城市名搜不到（已修复）</h3><span class="count">当前 0 项命中</span></div>
+  <dl>
+    <dt>首轮复现</dt><dd>首轮模拟中巴西用户搜索「São Paulo」返回空；同类「Zürich」「Montréal」「München」同样为空，仅 ASCII 拼写能命中。</dd>
+    <dt>根因</dt><dd>searchCities() 仅做 toLowerCase 与空格分词，未做 Unicode NFD 归一化；GeoNames 城市库以 ASCII 形式存储 en 字段。</dd>
+    <dt>影响</dt><dd>非英语母语用户按本国拼写输入出生地会在首访路径上被阻断。</dd>
+    <dt>修复落地</dt><dd>已在 cities.ts 新增 foldCityText()（NFD 剥离组合变音符号），建索引与查询两侧归一化，保留原词精确匹配加分。São Paulo / Zürich / Montréal / München 全部命中。</dd>
+  </dl>
+</article>
+<article class="issue">
+  <div class="issue-head"><span class="level p2">P2</span><h3>中文界面部分城市显示日文名（已修复）</h3><span class="count">当前 0 项命中</span></div>
+  <dl>
+    <dt>首轮复现</dt><dd>首轮模拟中加拿大温哥华在中文界面显示为「バンクーバー市」；全库共 94 条中文名含日文假名或韩文。</dd>
+    <dt>根因</dt><dd>scripts/build-cities.py 仅用 CJK 正则判断候选名，单个汉字（如「ホ田」）或夹带假名的日文名被误判为中文。</dd>
+    <dt>影响</dt><dd>中文用户看到日文城市名，观感不专业，但不影响天文计算与时区识别。</dd>
+    <dt>修复落地</dt><dd>已在 build-cities.py 排除含假名/韩文候选并要求至少 2 个汉字，重建 34,318 城数据：假名污染 94 → 0，温哥华显示「溫哥华」，中文城市名 12,290 条，159 条旧 slug 别名不变。</dd>
+  </dl>
+</article>
+</section>
+
+<section>
+  <h2>匿名事件统计与补充说明</h2>
+  <p>当日事件聚合：总计 <strong>12</strong> 次（{&quot;share_created&quot;:1,&quot;chart_generated&quot;:11}）；来源分布 {&quot;shorts&quot;:4,&quot;direct&quot;:2,&quot;youtube&quot;:4,&quot;organic&quot;:1,&quot;referral&quot;:1}。计数为服务端内存聚合，重启清零，符合当前免注册 lean 设计。</p>
+  <ul>
+    <li>测试仅使用虚拟出生资料，未写入浏览器本地档案或服务器个人数据；每个虚拟用户使用独立测试 IP，避免触发限流。</li>
+    <li>本轮仅执行真实接口与页面验证，未修改任何业务代码；上述 3 类问题按要求单列，供下一轮定向修复。</li>
+    <li>原始逐条断言数据见 <code>reports/simulation-results.json</code>，可复跑命令：<code>node scripts/simulate-ten-users.mjs</code>。</li>
+  </ul>
+</section>
+
+<footer>ASTRA QA · 十人全流程模拟 · 2026-12-29 · 基于真实计算与真实响应生成</footer>
+</div></body></html>

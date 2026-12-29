@@ -9,10 +9,13 @@ import json
 import math
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CJK = re.compile(r"[\u4e00-\u9fff]")
+HAN = re.compile(r"[\u4e00-\u9fff]")
+NON_CHINESE_SCRIPT = re.compile(r"[\u3040-\u30ff\uac00-\ud7af]")
 LATIN = re.compile(r"^[a-z0-9 .'\-]+$")
 # Common traditional-only characters used to prefer Simplified Chinese display names.
 TRADITIONAL_SIMPLIFIED = dict(zip(
@@ -24,6 +27,11 @@ TRADITIONAL_SIMPLIFIED = dict(zip(
     "电车动画馆园区桥镇县乡岛屿庄楼阁宫广场",
 ))
 TRADITIONAL = set(TRADITIONAL_SIMPLIFIED)
+# High-traffic cities where GeoNames has no usable Simplified Chinese alternate.
+ZH_OVERRIDES = {
+    "2657896": "苏黎世",  # Zürich
+    "6173331": "温哥华",  # Vancouver
+}
 
 
 def to_simplified(text: str) -> str:
@@ -34,7 +42,15 @@ OLD_CITY = re.compile(
 
 
 def pick_chinese_name(name: str, ascii_name: str, alternates: list[str], country: str) -> str:
-    candidates = [c.strip() for c in [name, *alternates] if CJK.search(c) and 2 <= len(c.strip()) <= 24]
+    # GeoNames alternates often include Japanese/Korean names; a single Han character
+    # (e.g. "ホ田") is not a Chinese city name either.
+    candidates = [
+        c.strip()
+        for c in [name, *alternates]
+        if not NON_CHINESE_SCRIPT.search(c)
+        and len(HAN.findall(c)) >= 2
+        and 2 <= len(c.strip()) <= 24
+    ]
     if not candidates:
         return ascii_name or name
     # Prefer Simplified Chinese (fewer traditional-only characters), then shorter names.
@@ -42,13 +58,27 @@ def pick_chinese_name(name: str, ascii_name: str, alternates: list[str], country
     return to_simplified(candidates[0])
 
 
+def fold_latin(text: str) -> str:
+    """Strip combining diacritics so 'Zürich' -> 'zurich', 'São Paulo' -> 'sao paulo'."""
+    decomposed = unicodedata.normalize("NFD", text)
+    return "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+
+
 def build_aliases(name: str, ascii_name: str, alternates: list[str]) -> str:
     tokens: set[str] = set()
-    for raw in [name, ascii_name, *alternates]:
+
+    def add(raw: str) -> None:
         value = raw.strip().lower()
-        if value and LATIN.match(value) and 2 <= len(value) <= 40:
-            tokens.add(value)
-        if len(tokens) >= 10:
+        folded = fold_latin(value)
+        for candidate in (value, folded):
+            if candidate and LATIN.match(candidate) and 2 <= len(candidate) <= 40:
+                tokens.add(candidate)
+
+    # Local names first: GeoNames' ascii_name uses German transliteration
+    # ("Zuerich", "Muenchen"), while users type "Zürich" / "München".
+    for raw in [name, ascii_name, *alternates]:
+        add(raw)
+        if len(tokens) >= 16:
             break
     return "|".join(sorted(tokens))
 
@@ -86,7 +116,7 @@ def main() -> None:
         timezone = fields[17]
         if not timezone or "/" not in timezone and timezone != "Etc/UTC":
             continue
-        zh = pick_chinese_name(name, ascii_name, alternates, country)
+        zh = ZH_OVERRIDES.get(geonameid) or pick_chinese_name(name, ascii_name, alternates, country)
         aliases = build_aliases(name, ascii_name, alternates)
         rows.append([geonameid, ascii_name, zh, country, admin1, lat, lon, timezone, population, aliases])
 

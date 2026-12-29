@@ -218,7 +218,7 @@ await check("profile-store: opt-in consent, dedupe, export and erase", async () 
     if (store.size !== 0) throw new Error("clear did not remove all keys");
     console.log("store-ok");
   `;
-  const out = execFileSync(process.execPath, ["--experimental-strip-types", "--input-type=module", "-e", script], {
+  const out = execFileSync(process.execPath, ["--experimental-strip-types", "--loader", loader, "--input-type=module", "-e", script], {
     cwd: process.cwd(),
     encoding: "utf8",
   });

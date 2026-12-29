@@ -14,6 +14,7 @@ import {
   PLANET_THEMES,
 } from "./knowledge";
 import { PLANET_NAMES, SIGN_NAMES } from "./labels";
+import { renderAspect } from "./aspect-prose";
 
 /**
  * Layer 2 -> structured reading.
@@ -146,6 +147,9 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
     };
   });
 
+  const aspectNote = (index: number) =>
+    matchedAspects[index] ? ` ${renderAspect(chart, locale, matchedAspects[index])}` : "";
+
   const houseOf = (p: PlanetPlacement) => (asc === null ? null : getHouseNumber(p.longitude, asc));
   const sunHouse = houseOf(sun);
   const moonHouse = houseOf(moon);
@@ -154,67 +158,67 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
   const sunHouseNote = sunHouse === null
     ? ""
     : locale === "zh"
-      ? `落在第 ${sunHouse} 宫（${HOUSE_THEMES[sunHouse - 1].zh}），让这份自我表达更常在那片生活场景里被看见。`
-      : `in house ${sunHouse} (${HOUSE_THEMES[sunHouse - 1].en}), so this identity tends to be expressed most visibly in that area of life.`;
+      ? `第 ${sunHouse} 宫（${HOUSE_THEMES[sunHouse - 1].zh}）是它最常露面的生活场景。`
+      : `House ${sunHouse} (${HOUSE_THEMES[sunHouse - 1].en}) is where that shows up most often.`;
   const moonHouseNote = moonHouse === null
     ? ""
     : locale === "zh"
-      ? `月亮位于第 ${moonHouse} 宫（${HOUSE_THEMES[moonHouse - 1].zh}），安全感往往与这一块日常紧密相连。`
-      : `With the Moon in house ${moonHouse} (${HOUSE_THEMES[moonHouse - 1].en}), a sense of safety is closely tied to that area of life.`;
+      ? `月亮在第 ${moonHouse} 宫（${HOUSE_THEMES[moonHouse - 1].zh}），安心感多半也落在这儿。`
+      : `With the Moon in house ${moonHouse} (${HOUSE_THEMES[moonHouse - 1].en}), feeling safe is tied to that part of life.`;
 
   const sections: ReadingSection[] = locale === "zh"
     ? [
         {
           id: "identity",
-          title: "你是谁：核心身份",
-          body: `太阳落在${signLabel(sun.sign, "zh")} ${dm(sun)}，${sunProfile.overview.zh} ${PLANET_THEMES.Sun.inSign.zh}。${sunHouseNote}${rising ? `上升${signLabel(rising.id, "zh")}则决定了别人最初读到的气场：${rising.overview.zh}` : ""}${est}`,
+          title: "你骨子里是什么样的人",
+          body: `太阳在${signLabel(sun.sign, "zh")} ${dm(sun)}，${sunProfile.overview.zh} ${sunHouseNote}${rising ? ` 别人第一眼读到的是上升${signLabel(rising.id, "zh")}：${rising.overview.zh}` : ""}${aspectNote(0)}${est}`,
         },
         {
           id: "emotions",
-          title: "情绪底层：你如何真正安心",
-          body: `月亮落在${signLabel(moon.sign, "zh")} ${dm(moon)}，${PLANET_THEMES.Moon.inSign.zh}。${moonProfile.love.zh} ${moonHouseNote} 水星在${signLabel(mercury.sign, "zh")}，${PLANET_THEMES.Mercury.inSign.zh}。${ELEMENT_STYLE[ZODIAC_PROFILES[moon.sign].element].zh}${MODALITY_STYLE[ZODIAC_PROFILES[moon.sign].modality].zh}${est}`,
+          title: "什么让你真正放松",
+          body: `月亮在${signLabel(moon.sign, "zh")} ${dm(moon)}，${PLANET_THEMES.Moon.inSign.zh} ${moonProfile.love.zh} ${moonHouseNote} 水星在${signLabel(mercury.sign, "zh")}，${PLANET_THEMES.Mercury.inSign.zh} ${ELEMENT_STYLE[ZODIAC_PROFILES[moon.sign].element].zh}${MODALITY_STYLE[ZODIAC_PROFILES[moon.sign].modality].zh}${aspectNote(1)}${est}`,
         },
         {
           id: "connection",
-          title: "亲密与吸引：你靠近谁、怎么靠近",
-          body: `金星在${signLabel(venus.sign, "zh")}${venusHouse === null ? "" : `（第 ${venusHouse} 宫）`}，${PLANET_THEMES.Venus.inSign.zh}：${venusProfile.love.zh} 火星在${signLabel(mars.sign, "zh")}，${PLANET_THEMES.Mars.inSign.zh}：${marsProfile.career.zh} 把月亮与金星合看，能分辨「被什么吸引」与「在什么里安心」是否同向。${est}`,
+          title: "靠近一个人时，你其实在要什么",
+          body: `金星在${signLabel(venus.sign, "zh")}${venusHouse === null ? "" : `（第 ${venusHouse} 宫）`}：${venusProfile.love.zh} 火星在${signLabel(mars.sign, "zh")}：${marsProfile.love.zh} 一个管「被谁吸引」，一个管「怎么靠近」，两者未必同向。${aspectNote(2)}${est}`,
         },
         {
           id: "drive",
-          title: "行动与边界：你如何把想法落地",
-          body: `火星${signLabel(mars.sign, "zh")}给出发力方式，土星${signLabel(saturn.sign, "zh")} ${dm(saturn)}提示成熟的空间：${PLANET_THEMES.Saturn.inSign.zh}——${saturnProfile.challenges.zh} 两者放在一起，适合把「想做的」拆成可验证的小步，而不是一次押上全部。${est}`,
+          title: "事情变难时，你怎么发力",
+          body: `火星${signLabel(mars.sign, "zh")}是你的发力方式，土星${signLabel(saturn.sign, "zh")} ${dm(saturn)}标出需要慢慢攒本事的地方：${saturnProfile.challenges.zh} 急不来的部分，先做一小步比一次押上全部稳妥。${aspectNote(3)}${est}`,
         },
         {
           id: "direction",
-          title: "成长方向：把天赋变成长期优势",
-          body: `木星在${signLabel(jupiter.sign, "zh")}，${PLANET_THEMES.Jupiter.inSign.zh}：${ZODIAC_PROFILES[jupiter.sign].career.zh} ${mc ? `中天${signLabel(mc.id, "zh")}为公共角色添上一层${mc.keywords.zh.join("、")}的色彩。` : "精确出生时间可进一步确认中天与公共角色方向。"}${keyAspects.length > 0 ? ` 个人行星间最显著的相位包括${keyAspects.slice(0, 2).map((a) => a.label).join("、")}，可作为观察内在拉力的入口。` : ""}${est}`,
+          title: "往哪儿走，你会越走越顺",
+          body: `木星在${signLabel(jupiter.sign, "zh")}：${ZODIAC_PROFILES[jupiter.sign].career.zh} ${mc ? `中天${signLabel(mc.id, "zh")}给公共角色添了点${mc.keywords.zh.join("、")}的味道。` : "填上精确出生时间，还能进一步看中天与公共角色。"}${aspectNote(4)}${est}`,
         },
       ]
     : [
         {
           id: "identity",
-          title: "Who you are: core identity",
-          body: `Your Sun sits in ${signLabel(sun.sign, "en")} at ${dm(sun)}. ${sunProfile.overview.en} ${PLANET_THEMES.Sun.inSign.en}. ${sunHouseNote}${rising ? `Your ${signLabel(rising.id, "en")} Ascendant shapes the first impression you make: ${rising.overview.en}` : ""}${est}`,
+          title: "What you're made of",
+          body: `Your Sun is in ${signLabel(sun.sign, "en")} at ${dm(sun)}. ${sunProfile.overview.en} ${sunHouseNote}${rising ? ` People first meet your ${signLabel(rising.id, "en")} Ascendant: ${rising.overview.en}` : ""}${aspectNote(0)}${est}`,
         },
         {
           id: "emotions",
-          title: "Emotional weather: what actually feels safe",
-          body: `Your Moon in ${signLabel(moon.sign, "en")} at ${dm(moon)} describes what makes you feel at ease before you have time to think. ${moonProfile.love.en} ${moonHouseNote} Mercury in ${signLabel(mercury.sign, "en")} ${PLANET_THEMES.Mercury.inSign.en}. ${ELEMENT_STYLE[ZODIAC_PROFILES[moon.sign].element].en} ${MODALITY_STYLE[ZODIAC_PROFILES[moon.sign].modality].en}${est}`,
+          title: "What actually lets you unwind",
+          body: `Your Moon in ${signLabel(moon.sign, "en")} at ${dm(moon)}: ${PLANET_THEMES.Moon.inSign.en} ${moonProfile.love.en} ${moonHouseNote} Mercury in ${signLabel(mercury.sign, "en")} ${PLANET_THEMES.Mercury.inSign.en} ${ELEMENT_STYLE[ZODIAC_PROFILES[moon.sign].element].en} ${MODALITY_STYLE[ZODIAC_PROFILES[moon.sign].modality].en}${aspectNote(1)}${est}`,
         },
         {
           id: "connection",
-          title: "Love and attraction: how you move closer",
-          body: `Venus in ${signLabel(venus.sign, "en")}${venusHouse === null ? "" : ` (house ${venusHouse})`}: ${PLANET_THEMES.Venus.inSign.en}. ${venusProfile.love.en} Mars in ${signLabel(mars.sign, "en")}: ${PLANET_THEMES.Mars.inSign.en} ${marsProfile.career.en} Reading Venus alongside the Moon helps separate what draws you in from what lets you relax.${est}`,
+          title: "What you're really looking for up close",
+          body: `Venus in ${signLabel(venus.sign, "en")}${venusHouse === null ? "" : ` (house ${venusHouse})`}: ${venusProfile.love.en} Mars in ${signLabel(mars.sign, "en")}: ${marsProfile.love.en} One pulls you toward someone, the other sets how you move in — they don't always point the same way.${aspectNote(2)}${est}`,
         },
         {
           id: "drive",
-          title: "Drive and boundaries: making ideas real",
-          body: `Mars in ${signLabel(mars.sign, "en")} sets your style of pursuit, while Saturn in ${signLabel(saturn.sign, "en")} at ${dm(saturn)} points to where patience and craft compound: ${PLANET_THEMES.Saturn.inSign.en}. ${saturnProfile.challenges.en} Together they favour turning ambition into testable steps rather than one all-or-nothing bet.${est}`,
+          title: "How you push when it gets hard",
+          body: `Mars in ${signLabel(mars.sign, "en")} sets your style of pursuit. Saturn in ${signLabel(saturn.sign, "en")} at ${dm(saturn)} marks where skill builds slowly: ${saturnProfile.challenges.en} When something won't rush, one solid step beats betting everything at once.${aspectNote(3)}${est}`,
         },
         {
           id: "direction",
-          title: "Growth direction: turning strengths into practice",
-          body: `Jupiter in ${signLabel(jupiter.sign, "en")}: ${PLANET_THEMES.Jupiter.inSign.en}. ${ZODIAC_PROFILES[jupiter.sign].career.en} ${mc ? `A ${signLabel(mc.id, "en")} Midheaven adds a ${mc.keywords.en.join(", ")} flavour to your public role.` : "An exact birth time would confirm the Midheaven and public-role theme."}${keyAspects.length > 0 ? ` The closest personal aspects to explore are ${keyAspects.slice(0, 2).map((a) => a.label).join(" and ")}.` : ""}${est}`,
+          title: "Where you gain momentum",
+          body: `Jupiter in ${signLabel(jupiter.sign, "en")}: ${ZODIAC_PROFILES[jupiter.sign].career.en} ${mc ? `A ${signLabel(mc.id, "en")} Midheaven brings a ${mc.keywords.en.join(", ")} note to your public role.` : "Add an exact birth time to confirm the Midheaven and public-role theme."}${aspectNote(4)}${est}`,
         },
       ];
 
@@ -243,8 +247,8 @@ export function interpretDeepChart(chart: ComputedChart, locale: Locale): DeepRe
       ];
 
   const growth = locale === "zh"
-    ? `把${signLabel(sun.sign, "zh")}的${sunProfile.keywords.zh[0]}与${signLabel(moon.sign, "zh")}的${moonProfile.keywords.zh[0]}放在同一张桌上：当外在目标与内在感受不一致时，先照顾后者，再决定前者要不要调整。${keyAspects.length > 0 ? ` 从${keyAspects[0].label}（${keyAspects[0].interpretation}）开始观察，会比泛泛谈「性格」更具体。` : ""}`
-    : `Bring the ${signLabel(sun.sign, "en")} theme of ${sunProfile.keywords.en[0]} and the ${signLabel(moon.sign, "en")} theme of ${moonProfile.keywords.en[0]} to the same table: when outward goals and inner comfort disagree, listen to the latter before revising the former.${keyAspects.length > 0 ? ` Start with ${keyAspects[0].label} (${keyAspects[0].interpretation}) for a concrete angle rather than a generic label.` : ""}`;
+    ? `${signLabel(sun.sign, "zh")}想要${sunProfile.keywords.zh[0]}，${signLabel(moon.sign, "zh")}要的是${moonProfile.keywords.zh[0]}。这两样打架的时候，先别急着改目标，先看看自己是不是累了、或者没被好好接住。${keyAspects.length > 0 ? ` 想找具体线索，可以从${keyAspects[0].label}（${keyAspects[0].interpretation}）看起。` : ""}`
+    : `${signLabel(sun.sign, "en")} wants ${sunProfile.keywords.en[0]}; ${signLabel(moon.sign, "en")} wants ${moonProfile.keywords.en[0]}. When those two pull apart, check whether you're simply worn out or not feeling held before you rewrite the goal.${keyAspects.length > 0 ? ` For a concrete place to start, look at ${keyAspects[0].label} (${keyAspects[0].interpretation}).` : ""}`;
 
   const headline = locale === "zh"
     ? `太阳${signLabel(sun.sign, "zh")} · 月亮${signLabel(moon.sign, "zh")}${rising ? ` · 上升${signLabel(rising.id, "zh")}` : ""}`

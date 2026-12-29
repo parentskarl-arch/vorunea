@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { DeepReading } from "@/features/ai-reading/interpreter";
 import { TOPIC_IDS, TOPIC_LABELS, type TopicId } from "@/features/ai-reading/questions";
 import type { Locale } from "@/types";
 import { trackEvent } from "@/lib/analytics";
+import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
+import { ProfileReuseBar } from "./ProfileReuseBar";
 import {
   BirthProfileFields,
   buildBirthPayload,
@@ -30,6 +32,7 @@ export function AstrologerPanel() {
   const planetNames = tBirth.raw("planetNames") as Record<string, string>;
 
   const [profile, setProfile] = useState<BirthProfileState>(emptyBirthProfile);
+  const [inherited, setInherited] = useState(false);
   const [dstOptions, setDstOptions] = useState<DstOption[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,11 +41,27 @@ export function AstrologerPanel() {
   const [question, setQuestion] = useState("");
   const [answers, setAnswers] = useState<AnswerItem[]>([]);
 
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const saved = readSessionProfile();
+      if (!saved) return;
+      setProfile(saved);
+      setInherited(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  function clearProfile() {
+    clearSessionProfile();
+    setProfile(emptyBirthProfile());
+    setInherited(false);
+    setDstOptions(null);
+    setError(null);
+  }
+
   async function run(extra: Record<string, unknown> = {}, choice?: "first" | "second") {
-    const { payload, errorKey } = buildBirthPayload(
-      choice ? { ...profile, dstChoice: choice } : profile,
-      locale
-    );
+    const effective = choice ? { ...profile, dstChoice: choice } : profile;
+    const { payload, errorKey } = buildBirthPayload(effective, locale);
     if (!payload) {
       setError(errorKey ? tBirth(errorKey as never) : tBirth("errorValidation"));
       return;
@@ -68,6 +87,7 @@ export function AstrologerPanel() {
         throw new Error(data.error === "Validation failed" ? tBirth("errorValidation") : t("errorGeneric"));
       }
       setDstOptions(null);
+      writeSessionProfile(effective);
       if (data.kind === "reading") {
         trackEvent("reading_generated");
         setReading(data.reading as DeepReading);
@@ -113,7 +133,20 @@ export function AstrologerPanel() {
       <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-9">
         <h2 className="text-lg font-semibold text-[var(--accent-soft)]">{t("profileTitle")}</h2>
         <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{t("profileHint")}</p>
-        <div className="mt-6">
+        <ProfileReuseBar
+          inherited={inherited}
+          onClear={clearProfile}
+          onPickSaved={(state) => {
+            setProfile(state);
+            setInherited(false);
+            setDstOptions(null);
+            setError(null);
+            writeSessionProfile(state);
+          }}
+          locale={locale}
+          className="mt-5"
+        />
+        <div className="mt-5">
           <BirthProfileFields
             prefix="astrologer"
             state={profile}

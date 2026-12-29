@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { CompatibilityMetrics, SynastryAspect } from "@/features/compatibility/calculator";
@@ -8,6 +8,8 @@ import type { CompatibilityReading } from "@/features/compatibility/interpretati
 import type { ComputedChart } from "@/features/birth-chart/calculator";
 import type { Locale } from "@/types";
 import { trackEvent } from "@/lib/analytics";
+import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
+import { ProfileReuseBar } from "./ProfileReuseBar";
 import {
   BirthProfileFields,
   buildBirthPayload,
@@ -31,11 +33,30 @@ export function CompatibilityForm() {
 
   const [a, setA] = useState<BirthProfileState>(emptyBirthProfile);
   const [b, setB] = useState<BirthProfileState>(emptyBirthProfile);
+  const [inheritedA, setInheritedA] = useState(false);
   const [dstA, setDstA] = useState<DstOption[] | null>(null);
   const [dstB, setDstB] = useState<DstOption[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CompatibilityResponse | null>(null);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const saved = readSessionProfile();
+      if (!saved) return;
+      setA(saved);
+      setInheritedA(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  function clearA() {
+    clearSessionProfile();
+    setA(emptyBirthProfile());
+    setInheritedA(false);
+    setDstA(null);
+    setError(null);
+  }
 
   async function submit(choice?: "first" | "second", person?: "a" | "b") {
     const pa = buildBirthPayload(choice && person === "a" ? { ...a, dstChoice: choice } : a, locale);
@@ -67,6 +88,9 @@ export function CompatibilityForm() {
       }
       setDstA(null);
       setDstB(null);
+      if (!readSessionProfile()) {
+        writeSessionProfile(choice && person === "a" ? { ...a, dstChoice: choice } : a);
+      }
       setResult(data as CompatibilityResponse);
       trackEvent("compatibility_generated");
     } catch (err) {
@@ -209,6 +233,21 @@ export function CompatibilityForm() {
               {key === "a" ? t("personA") : t("personB")}
             </h2>
             <p className="mt-1 text-xs text-[var(--muted)]">{t("personHint")}</p>
+            {key === "a" && (
+              <ProfileReuseBar
+                inherited={inheritedA}
+                onClear={clearA}
+                onPickSaved={(state) => {
+                  setA(state);
+                  setInheritedA(false);
+                  setDstA(null);
+                  setError(null);
+                  writeSessionProfile(state);
+                }}
+                locale={locale}
+                className="mt-4"
+              />
+            )}
             <div className="mt-5">
               <BirthProfileFields
                 prefix={`compat-${key}`}

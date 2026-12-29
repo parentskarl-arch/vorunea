@@ -6,6 +6,9 @@
  * opt-in consent. Nothing here is transmitted to the server or to third parties.
  */
 
+import type { City } from "../features/birth-chart/cities";
+import { clearSessionProfile } from "./session-profile";
+
 export const PROFILES_KEY = "astra.profiles.v1";
 export const CONSENT_KEY = "astra.profile-consent.v1";
 export const EVENTS_KEY = "astra.events.v1";
@@ -17,6 +20,7 @@ export interface SavedProfile {
   birthDate: string;
   birthTime: string | null;
   cityId?: string;
+  city?: City;
   placeLabel?: string;
   lat?: number;
   lon?: number;
@@ -163,6 +167,7 @@ export function exportLocalData(): string {
 
 /** Irreversibly removes every ASTRA browser key, including consent and counters. */
 export function clearAllLocalData(): void {
+  clearSessionProfile();
   const store = storage();
   if (!store) return;
   for (const key of LOCAL_DATA_KEYS) {

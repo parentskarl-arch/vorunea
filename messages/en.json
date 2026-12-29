@@ -15,7 +15,7 @@
     "eyebrow": "ASTRA · YOUR COSMIC GUIDE",
     "headline": "Discover your",
     "headlineAccent": "cosmic blueprint",
-    "description": "Turn your birth chart into a personal journey of self-discovery. Explore your personality, relationships and what lies ahead — with an AI astrologer grounded in real astronomical calculation.",
+    "description": "Start with your birth chart, then look at who you are, how you connect, and where you're headed next.",
     "primaryCta": "Explore Your Birth Chart",
     "secondaryCta": "Today's Horoscope",
     "betaNote": "Day 1 preview · astrology for entertainment and self-reflection, not scientific prediction.",
@@ -202,7 +202,7 @@
   },
   "HoroscopePage": {
     "title": "Today's Horoscope",
-    "subtitle": "A daily cosmic note for all twelve signs, built from real Moon and planetary positions — not a generic horoscope generator.",
+    "subtitle": "Where the Moon is today and what it's angling toward — one grounded note for each sign.",
     "dateLabel": "Date",
     "dateSubmit": "View",
     "dateInvalid": "That date is outside the available range (last 30 days). Showing today instead.",
@@ -273,34 +273,34 @@
   },
   "AstrologerPage": {
     "title": "AI Astrologer",
-    "subtitle": "A deeper reading and a guided conversation, grounded entirely in your calculated birth chart. Facts come from astronomical computation; language never invents positions.",
+    "subtitle": "Start with your birth chart and look at who you are, how you connect, and where to go next.",
     "profileTitle": "Your birth details",
-    "profileHint": "Enter the same details you used for your birth chart. Leaving birth time blank keeps the Ascendant, Midheaven and houses uncalculated and marks noon estimates clearly.",
-    "loading": "Reading your chart…",
-    "generateReading": "Generate my personal reading",
-    "refreshReading": "Regenerate reading",
-    "errorGeneric": "Could not generate the reading. Please try again.",
-    "readingEyebrow": "PERSONAL READING",
+    "profileHint": "Your birth details carry over automatically from your chart in this tab. Leaving birth time blank keeps the Ascendant, Midheaven and houses uncalculated and marks noon estimates clearly.",
+    "loading": "Looking at your chart…",
+    "generateReading": "Read my chart",
+    "refreshReading": "Read it again",
+    "errorGeneric": "That didn't come through. Please try again.",
+    "readingEyebrow": "YOUR CHART READING",
     "modeAi": "AI-assisted wording",
     "modeRule": "Rule-based reading",
-    "strengthsTitle": "Natural strengths",
-    "blindSpotsTitle": "Watch-outs",
-    "growthTitle": "Your growth edge",
-    "placementsTitle": "Key placements",
-    "aspectsTitle": "Key personal aspects",
-    "noAspects": "No close Ptolemaic aspects among the personal planets in this chart.",
-    "factsTitle": "Computed facts used for this reading",
-    "goCompatibility": "Explore love compatibility →",
+    "strengthsTitle": "Where you're strong",
+    "blindSpotsTitle": "Easy to overlook",
+    "growthTitle": "What to keep an eye on",
+    "placementsTitle": "Main placements",
+    "aspectsTitle": "Angles between planets",
+    "noAspects": "No tight major angles between the personal planets in this chart.",
+    "factsTitle": "Chart data used here",
+    "goCompatibility": "Check two charts together →",
     "goChart": "Back to birth chart →",
-    "chatTitle": "Ask your astrologer",
-    "chatHint": "Choose a theme or ask a question in your own words. Answers stay within your calculated chart; definite life, financial, medical or legal predictions are declined.",
-    "questionPlaceholder": "Ask about your love style, work direction, or growth…",
+    "chatTitle": "Ask something specific",
+    "chatHint": "Pick a question below or write your own. Answers stay with this chart; definite outcomes, money, medical or legal calls aren't something we can answer.",
+    "questionPlaceholder": "Try: why do I keep getting stuck in the same kind of relationship?",
     "ask": "Ask",
-    "scopeBadge": "Outside scope"
+    "scopeBadge": "Can't answer this"
   },
   "CompatibilityPage": {
     "title": "Love & Compatibility",
-    "subtitle": "Compare two calculated charts through cross-aspects, emotional and attraction dimensions. A transparent rule index — not a verdict on your relationship.",
+    "subtitle": "Put two charts side by side to see what flows easily and where friction shows up. The score is a reference, not a verdict on your relationship.",
     "personA": "Person A",
     "personB": "Person B",
     "personHint": "Birth time is optional; without it, that person's planets are estimated for local noon (12:00) and Ascendant cross-aspects are excluded.",
@@ -349,7 +349,7 @@
       },
       "birthDetails": {
         "title": "2. Birth details and local storage",
-        "body": "Birth date, birth time, birthplace or coordinates are used for astronomical calculation. Saving a profile is optional and off by default. Saved profiles stay on your device, are never uploaded to our servers, and can be deleted individually or all at once from the controls below."
+        "body": "Birth date, birth time, birthplace or coordinates are used for astronomical calculation. While you move between charts, the AI Astrologer and compatibility in the same tab, your details are kept temporarily in session storage so you never have to retype them; closing the tab erases that draft. Saving a profile permanently is optional and off by default. Saved profiles stay on your device, are never uploaded to our servers, and can be deleted individually or all at once from the controls below."
       },
       "calculation": {
         "title": "3. Server-side calculation",
@@ -393,5 +393,31 @@
     "step3Title": "Read and share safely",
     "step3Body": "Get a bilingual personal reading and a privacy-safe share card that hides your birth date, time and place.",
     "note": "Unknown birth time? ASTRA never guesses your Ascendant. Estimated values are clearly marked."
+  },
+  "ProfileReuse": {
+    "inheritedBanner": "Your recent birth details have been filled in automatically.",
+    "sessionNote": "Kept only in this browser tab and erased when you close it; never auto-saved to your device archive.",
+    "clearButton": "Clear and refill",
+    "savedTitle": "Use a saved birth profile",
+    "savedUse": "Use"
+  },
+  "WeatherContext": {
+    "eyebrow": "LOCAL WEATHER · CONTEXT ONLY",
+    "title": "Where you are today",
+    "changeCity": "Change city",
+    "chooseCity": "Choose city",
+    "cityPlaceholder": "Search a city, e.g. New York or Guiyang",
+    "noCity": "Pick a city to see what today's local weather adds to the day.",
+    "loading": "Reading local weather…",
+    "unavailable": "Local weather is temporarily unavailable; today's sky reading is unaffected.",
+    "sensitivityLabel": "How weather affects you",
+    "sensitivity": {
+      "default": "Default (comfort-zone rules)",
+      "summer-lover": "I love warmth and sun",
+      "summer-hater": "Heat drains me",
+      "rain-hater": "Rain brings me down",
+      "unaffected": "Weather barely affects me"
+    },
+    "sourceNote": "Weather data from Open-Meteo, calculated independently of your chart; it never changes the horoscope focus indicator."
   }
 }

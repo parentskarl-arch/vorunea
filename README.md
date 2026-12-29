@@ -90,6 +90,12 @@ astra/
 │   ├── verify-day3.mjs           # 十二星座与每日运势验收脚本（19 项）
 │   ├── verify-phase2.mjs         # AI 占星师与爱情合盘验收脚本（21 项）
 │   ├── verify-day8-10.mjs        # 隐私、限流、SEO、引流与事件统计验收脚本（25 项）
+│   ├── verify-interaction-flow.mjs # 跨页会话草稿与复用交互验收（3 项）
+│   ├── verify-content-quality.mjs  # 15 问 15 答、相位入文与合盘质量验收（9 项）
+│   ├── verify-weather.mjs          # 天气情境层独立性与双语验收（10 项）
+│   ├── simulate-ten-users.mjs      # 十国十星座全流程模拟（326 项）
+│   ├── simulate-social-creators.mjs # 十位达人分享意愿模拟（220 项）
+│   ├── render-*-report.mjs         # 模拟报告 HTML 渲染
 │   └── build-cities.py           # GeoNames 离线城市库构建脚本
 ├── .env.example                  # 可入库，仅空值
 ├── .gitignore                    # 忽略 .env* 但放行 .env.example
@@ -125,6 +131,7 @@ astra/
 - 每日运势：`/horoscope` 与 `/api/horoscope`，默认显示 UTC 今天，可查询过去 30 天，未来与超范围日期返回 400（`FUTURE_DATE` / `DATE_OUT_OF_RANGE` / `INVALID_DATE`）。所选日期 **12:00 UTC** 的太阳、月亮、七颗行星黄经与月相照明率由 `astronomy-engine` 计算，全站访客同日结果完全一致。
 - 透明规则：`focus = clamp(3 + 月亮与星座中点角度权重 + 守护星体相位权重, 1, 5)`。月亮与星座中点按一个星座宽度（±15°）判定合/六合/刑/三合/对分，和谐 +1/+2、紧张 −1；守护星体在当日天象中的托勒密相位加 ±1。1–5 颗星是「星象聚焦」强度指标，不是运气预测；页面完整披露计算口径与娱乐免责声明，未接入 LLM，不生成任何虚构星象数据。
 - 文案分层：36 组主题解读（`THEME_NOTES`）与 12 条每日小动作（`DAILY_TIPS`）按日期确定性轮换，均为双语独立撰写；界面文案位于 `messages/{en,zh}.json` 的 `HoroscopePage` / `ZodiacPage`，键集 225/225 一致。
+- 可选天气情境层（P2）：今日运势页可按所选城市显示 Open-Meteo 实况与一句行动提醒，`src/features/weather/context.ts` 按舒适区（约 20–30°C、湿度 ≤80%、无降水）与用户自报敏感度（偏爱暖阳 / 怕热 / 厌雨 / 无感）给出中英独立文案。数据与星盘计算完全隔离，不改变 `DailySky`、`SignForecast` 或聚焦指数；服务端代理 `/api/weather` 只接收数值经纬度、不请求浏览器定位、不上传出生资料，上游失败静默隐藏。
 
 ## AI 占星师与爱情合盘（Phase 2）
 
@@ -143,6 +150,7 @@ astra/
 - **SEO 与 YouTube 引流**：`sitemap.ts` 生成 2 种语言 × 20 条路径（含 24 个星座详情页）及 hreflang；`robots.txt` 放行页面、屏蔽 `/api/`；每个页面生成 locale 准确的 canonical 与 hreflang；`/[locale]/start` 为视频引流落地页，读取 `utm_source` 归一为 youtube/shorts/organic/direct/referral，三步引导用户进入出生星盘。
 - **匿名转化统计**：`src/lib/analytics.ts` 只记录事件名与粗略来源，不含出生资料、Cookie 或跨站追踪；浏览器本地计数 + `/api/events` 服务端内存聚合（重启清零），`GET /api/events` 返回当日总量、按事件与按来源分布。
 - **后续商业化预留**：`supabase/schema.sql` 已按 RLS 设计 `birth_profiles`、`natal_charts`、`ai_readings`、`purchases`、`subscriptions`、`content_events` 六张表，当前 lean 模式**未执行、未连接**。
+- **产品决策（已定）**：当前保持免注册；注册登录与支付**合并为同一次上线**，不单独提前加账号体系。触发条件为出现跨设备同步已保存档案、会员订阅/付费报告、或历史星盘与解读回看三者之一；届时一次性接入 Supabase Auth（邮箱 Magic Link + Google/Apple OAuth）、启用上述 schema、迁移 `session-profile` 与 `profile-store` 到 `birth_profiles`、补服务器存储隐私条款与删除权接口，并挂 Stripe 订阅。
 
 ### 内测部署步骤（Vercel）
 
@@ -150,7 +158,7 @@ astra/
 2. 设置 `NEXT_PUBLIC_SITE_URL=https://你的域名`（用于 canonical、Open Graph、robots.txt 与 sitemap.xml）；如需启用 AI 文字润色，再设置服务端 `ASTRA_AI_API_KEY`，绝不添加 `NEXT_PUBLIC_` 前缀。
 3. 部署后访问 `https://你的域名/en`、`/zh`、`/robots.txt`、`/sitemap.xml` 核验。
 4. YouTube 视频描述使用 `https://你的域名/en/start?utm_source=youtube` 或 `...&utm_source=shorts`，在 `/api/events` 查看匿名转化计数。
-5. 如需跨设备同步或支付，再创建 Supabase 项目并执行 `supabase/schema.sql`，接入 Stripe；在此之前保持免注册模式。
+5. 保持免注册模式；到达商业化上线节点时，与支付一起一次性创建 Supabase 项目、执行 `supabase/schema.sql` 并接入 Supabase Auth + Stripe，不单独提前上线注册登录。
 
 ### 全量验收
 
@@ -161,9 +169,10 @@ node scripts/verify-acceptance.mjs   # 7 项
 node scripts/verify-day3.mjs         # 19 项
 node scripts/verify-phase2.mjs       # 21 项
 node scripts/verify-day8-10.mjs      # 25 项
+node scripts/verify-weather.mjs      # 10 项
 ```
 
-合计 **102 项**端到端与确定性验收；中英消息键 328/328 一致。
+合计 **124 项**端到端与确定性验收（9 个 `verify-*.mjs`）；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟；中英消息键 348/348 一致。
 
 ## Day 1 验收清单
 

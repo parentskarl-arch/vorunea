@@ -251,6 +251,7 @@ export function BirthProfileFields({
         </div>
 
         <details
+          open={state.customMode}
           className="mt-4 rounded-xl border border-[var(--border-subtle)] px-4 py-3"
           onToggle={(e) => patch({ customMode: e.currentTarget.open, dstChoice: undefined })}
         >

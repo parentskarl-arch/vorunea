@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-29",
+  "totalChecks": 326,
+  "passedChecks": 326,
+  "failedChecks": 0,
+  "passRate": 100,
+  "issues": [],
+  "eventSummary": {
+    "day": "2026-12-29",
+    "total": 12,
+    "byEvent": {
+      "share_created": 1,
+      "chart_generated": 11
+    },
+    "bySource": {
+      "shorts": 4,
+      "direct": 2,
+      "youtube": 4,
+      "organic": 1,
+      "referral": 1
+    },
+    "note": "In-memory anonymous aggregate counters; reset on server restart."
+  }
+}

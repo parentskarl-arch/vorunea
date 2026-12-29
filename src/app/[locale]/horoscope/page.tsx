@@ -16,6 +16,7 @@ import {
   utcToday,
 } from "@/features/horoscope/calculator";
 import { DAILY_TIPS, THEME_NOTES } from "@/features/horoscope/copy";
+import { WeatherContextCard } from "@/components/astrology/WeatherContextCard";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
 
@@ -100,6 +101,8 @@ export default async function HoroscopePage({
           {t("dateInvalid")}
         </p>
       )}
+
+      <WeatherContextCard isToday={date === today} />
 
       <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
