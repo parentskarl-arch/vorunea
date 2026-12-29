@@ -152,6 +152,13 @@ astra/
 - **后续商业化预留**：`supabase/schema.sql` 已按 RLS 设计 `birth_profiles`、`natal_charts`、`ai_readings`、`purchases`、`subscriptions`、`content_events` 六张表，当前 lean 模式**未执行、未连接**。
 - **产品决策（已定）**：当前保持免注册；注册登录与支付**合并为同一次上线**，不单独提前加账号体系。触发条件为出现跨设备同步已保存档案、会员订阅/付费报告、或历史星盘与解读回看三者之一；届时一次性接入 Supabase Auth（邮箱 Magic Link + Google/Apple OAuth）、启用上述 schema、迁移 `session-profile` 与 `profile-store` 到 `birth_profiles`、补服务器存储隐私条款与删除权接口，并挂 Stripe 订阅。
 
+## 移动端 P0（可安装与 375px 走查）
+
+- **PWA 安装**：`public/manifest.webmanifest`（`start_url="/en"`、`display="standalone"`、深空底色、192/512 `any` 与 `maskable` 图标、`/en/horoscope` 与 `/en/birth-chart` 快捷入口）；图标由 `scripts/build-pwa-icons.py` 按品牌星芒确定性生成，另有 180×180 `apple-touch-icon.png`。`layout.tsx` 输出 `themeColor="#0A0E1E"`、`appleWebApp` 与图标元数据。
+- **主屏安装提示**：`src/components/layout/InstallPrompt.tsx` 中英双语，Android/Chrome 接 `beforeinstallprompt` 显示安装按钮，iOS Safari 显示「分享 → 添加到主屏幕」引导；会话内可关闭且只出现一次，不弹注册、不索取定位或通知权限。
+- **375px 窄屏**：`scripts/check-mobile-375.py` 通过 Chrome DevTools Protocol 以 375×812 视口逐一核对 13 个中英页面，断言零横向滚动、可点区域 ≥ 40px、清单与主题色就位，并验证 iOS 安装提示出现与关闭；表单复选项、高级选项、DST 二选一、日期与隐私按钮均已扩至 ≥ 44px 触控区，星盘圆盘字号同步放大。
+- **正式域名开关（部署时）**：`NEXT_PUBLIC_SITE_URL` 设为正式域名后，canonical、Open Graph、sitemap、robots 与分享卡右下角域名水印一并生效；达人模拟中愿意分享的创作者由 7/10 提升至 9/10。本地预览刻意不显示水印。
+
 ### 内测部署步骤（Vercel）
 
 1. 在 Vercel 导入本仓库，Framework Preset 选择 Next.js，Node 版本 22。
@@ -169,10 +176,13 @@ node scripts/verify-acceptance.mjs   # 7 项
 node scripts/verify-day3.mjs         # 19 项
 node scripts/verify-phase2.mjs       # 21 项
 node scripts/verify-day8-10.mjs      # 25 项
+node scripts/verify-content-quality.mjs   # 9 项
+node scripts/verify-interaction-flow.mjs  # 3 项
 node scripts/verify-weather.mjs      # 10 项
+python3 scripts/check-mobile-375.py  # 14 项
 ```
 
-合计 **124 项**端到端与确定性验收（9 个 `verify-*.mjs`）；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟；中英消息键 348/348 一致。
+合计 **124 项**端到端与确定性验收（9 个 `verify-*.mjs`）+ **14 项**375px 移动专项；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟；中英消息键 354/354 一致。
 
 ## Day 1 验收清单
 
