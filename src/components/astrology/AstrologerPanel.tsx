@@ -214,6 +214,20 @@ export function AstrologerPanel() {
               <p className="mt-3 text-sm leading-7 text-[var(--accent-soft)]">{reading.growth}</p>
             </div>
 
+            {reading.actions?.length ? (
+              <div className={panelClass + " mt-6 p-5"}>
+                <h3 className={titleClass}>{t("actionsTitle")}</h3>
+                <ol className="mt-3 space-y-2 text-sm leading-7 text-[var(--muted)]">
+                  {reading.actions.map((item, i) => (
+                    <li key={i}>
+                      <span className="mr-2 text-[var(--accent)]">{i + 1}.</span>
+                      {item}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
+
             <div className="mt-6 grid gap-6 md:grid-cols-2">
               <div className={panelClass + " p-5"}>
                 <h3 className={titleClass}>{t("placementsTitle")}</h3>

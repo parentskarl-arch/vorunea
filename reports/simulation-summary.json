@@ -7,18 +7,17 @@
   "issues": [],
   "eventSummary": {
     "day": "2026-12-29",
-    "total": 18,
+    "total": 32,
     "byEvent": {
-      "start_visit": 2,
-      "share_created": 3,
-      "chart_generated": 13
+      "share_created": 11,
+      "chart_generated": 21
     },
     "bySource": {
-      "direct": 6,
-      "shorts": 6,
-      "youtube": 4,
-      "organic": 1,
-      "referral": 1
+      "shorts": 7,
+      "direct": 3,
+      "youtube": 18,
+      "organic": 2,
+      "referral": 2
     },
     "note": "In-memory anonymous aggregate counters; reset on server restart."
   }

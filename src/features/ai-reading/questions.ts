@@ -1,7 +1,7 @@
 import type { ComputedChart } from "../birth-chart/calculator";
 import { ZODIAC_PROFILES } from "../zodiac/data";
 import type { Locale } from "../../types";
-import { ELEMENT_STYLE, HOUSE_THEMES, PLANET_THEMES } from "./knowledge";
+import { ELEMENT_STYLE, HOUSE_THEMES, PLANET_ACTIONS, PLANET_LEADS } from "./knowledge";
 import { PLANET_NAMES, SIGN_NAMES } from "./labels";
 import { aspectSentence } from "./aspect-prose";
 import { interpretFreeQuestion } from "./free-question";
@@ -149,6 +149,15 @@ export function interpretTopic(
       : `On "${snippet}", the chart points to: `
     : "";
 
+  const topicActions: Record<TopicId, "Sun" | "Venus" | "Mercury" | "Moon" | "Saturn"> = {
+    identity: "Sun",
+    love: "Venus",
+    career: "Mercury",
+    relationships: "Moon",
+    growth: "Saturn",
+  };
+  const actionSentence = PLANET_ACTIONS[topicActions[topic]][locale];
+
   if (locale === "zh") {
     const answers: Record<TopicId, Record<Angle, string>> = {
       identity: {
@@ -166,20 +175,20 @@ export function interpretTopic(
       career: {
         default: `${sn(chart.sunSign)}太阳让你更愿意往这个方向使劲：${sun.career.zh} 具体怎么想、怎么说，看${sn(mercury.sign)}水星：${mercuryProfile.career.zh} ${sn(saturn.sign)}土星那块得慢慢磨：${saturnProfile.challenges.zh}${asp(["Mercury", "Saturn"]) ? ` ${asp(["Mercury", "Saturn"])}` : ""}${est}`,
         secondary: `适合往哪儿走，先听${sn(chart.sunSign)}太阳的方向感：${sun.career.zh} ${sn(jupiter.sign)}木星指向越做越有劲的领域：${jupiterProfile.career.zh}${chart.midheavenSign ? ` 中天${sn(chart.midheavenSign)}可作为公共角色方向的参考。` : ""}${asp(["Sun", "Jupiter"]) ? ` ${asp(["Sun", "Jupiter"])}` : ""}${est}`,
-        third: `卡住的时候多半不是能力不够，而是${sn(saturn.sign)}土星在要求慢工：${PLANET_THEMES.Saturn.inSign.zh}。${saturnProfile.challenges.zh}${asp(["Mars", "Saturn"]) ? ` ${asp(["Mars", "Saturn"])}` : ""}${est}`,
+        third: `卡住的时候多半不是能力不够，而是${sn(saturn.sign)}土星在要求慢工。${PLANET_LEADS.Saturn.zh}${saturnProfile.challenges.zh}${asp(["Mars", "Saturn"]) ? ` ${asp(["Mars", "Saturn"])}` : ""}${est}`,
       },
       relationships: {
-        default: `${rising ? `上升${sn(chart.risingSign!)}是别人第一眼读到的你：${rising.overview.zh}` : "没填出生时间，所以上升和宫位不算。"} 熟了之后，${sn(chart.moonSign)}月亮更在意的是：${moon.love.zh} 第七宫讲的是${HOUSE_THEMES[6].zh}，把期待讲明白通常比让人猜更省心${asp(["Moon", "Venus"]) ? `；${asp(["Moon", "Venus"])}` : ""}。${est}`,
+        default: `${rising ? `上升${sn(chart.risingSign!)}是别人第一眼读到的你：${rising.overview.zh}` : "没填出生时间，所以上升和宫位不算。"} 熟了之后，${sn(chart.moonSign)}月亮更在意的是：${moon.love.zh} ${rising ? `第七宫讲的是${HOUSE_THEMES[6].zh}，` : ""}把期待讲明白通常比让人猜更省心${asp(["Moon", "Venus"]) ? `；${asp(["Moon", "Venus"])}` : ""}。${est}`,
         secondary: `边界感看${sn(mars.sign)}火星和${sn(saturn.sign)}土星：${marsProfile.challenges.zh} ${saturnProfile.challenges.zh}${asp(["Mars", "Saturn"]) ? ` ${asp(["Mars", "Saturn"])}` : ""}${est}`,
         third: `跟朋友聊天时，${sn(mercury.sign)}水星决定你怎么打开话题：${mercuryProfile.overview.zh} ${rising ? `上升${sn(chart.risingSign!)}让初见带点${rising.keywords.zh.join("、")}的味道。` : "没填出生时间，上升不算。"}${asp(["Mercury", "Venus"]) ? ` ${asp(["Mercury", "Venus"])}` : ""}${est}`,
       },
       growth: {
         default: `${sn(saturn.sign)}土星提醒你别急着硬推的部分：${saturnProfile.challenges.zh} ${sn(jupiter.sign)}木星那边则可以放心去试：${jupiterProfile.strengths.zh}${asp(["Jupiter", "Saturn"]) ? ` ${asp(["Jupiter", "Saturn"])}` : ""}${est}`,
         secondary: `容易忽略的地方有两处：${sn(chart.moonSign)}月亮这边，${moonProfile.challenges.zh} ${sn(chart.sunSign)}太阳那边，${sunProfile.challenges.zh}${asp(["Sun", "Moon"]) ? ` ${asp(["Sun", "Moon"])}` : ""}${est}`,
-        third: `下一步不妨从小处动手：${sn(jupiter.sign)}木星给的方向是${jupiterProfile.strengths.zh} ${sn(saturn.sign)}土星提醒的节奏是${PLANET_THEMES.Saturn.note.zh}${asp(["Jupiter", "Saturn"]) ? ` ${asp(["Jupiter", "Saturn"])}` : ""}${est}`,
+        third: `下一步不妨从小处动手：${sn(jupiter.sign)}木星给的方向是${jupiterProfile.strengths.zh} ${sn(saturn.sign)}土星提醒的节奏是${PLANET_LEADS.Saturn.zh}${asp(["Jupiter", "Saturn"]) ? ` ${asp(["Jupiter", "Saturn"])}` : ""}${est}`,
       },
     };
-    return { topic, outOfScope: false, answer: prefix + answers[topic][fallbackAngle] };
+    return { topic, outOfScope: false, answer: prefix + answers[topic][fallbackAngle] + ` ${actionSentence}` };
   }
 
   const answers: Record<TopicId, Record<Angle, string>> = {
@@ -191,25 +200,25 @@ export function interpretTopic(
       third: `Your Moon in ${sn(chart.moonSign)} shows how you react when nobody is watching: ${moon.love.en} ${ELEMENT_STYLE[ZODIAC_PROFILES[chart.moonSign].element].en}${asp(["Moon", "Mercury"]) ? ` ${asp(["Moon", "Mercury"])}` : ""}${est}`,
     },
     love: {
-      default: `You're drawn to the ${sn(venus.sign)} kind of thing: ${venusProfile.love.en} What actually lets you relax is something else — your ${sn(chart.moonSign)} Moon needs ${moon.love.en.replace(/^./, (c) => c.toLowerCase())} And the way you move toward someone shows up in ${sn(mars.sign)} Mars: ${marsProfile.love.en}${asp(["Venus", "Moon"]) ? ` ${asp(["Venus", "Moon"])}` : ""}${est}`,
+      default: `You're drawn to the ${sn(venus.sign)} kind of thing: ${venusProfile.love.en} What actually lets you relax is something else — your ${sn(chart.moonSign)} Moon: ${moon.love.en} And the way you move toward someone shows up in ${sn(mars.sign)} Mars: ${marsProfile.love.en}${asp(["Venus", "Moon"]) ? ` ${asp(["Venus", "Moon"])}` : ""}${est}`,
       secondary: `Falling for the same type usually isn't a narrow taste — it's your ${sn(venus.sign)} Venus recognising the same flavour of "right": ${venusProfile.love.en} ${ELEMENT_STYLE[ZODIAC_PROFILES[venus.sign].element].en}${asp(["Venus", "Mars"]) ? ` ${asp(["Venus", "Mars"])}` : ""}${est}`,
       third: `Feeling safe is mostly a ${sn(chart.moonSign)} Moon matter: ${moon.love.en} ${sn(saturn.sign)} Saturn adds another layer — ${saturnProfile.love.en}${asp(["Moon", "Saturn"]) ? ` ${asp(["Moon", "Saturn"])}` : ""}${est}`,
     },
     career: {
       default: `Your ${sn(chart.sunSign)} Sun points to ${sun.career.en} Mercury in ${sn(mercury.sign)} shapes how you think and put it into words: ${mercuryProfile.career.en} Saturn in ${sn(saturn.sign)} is where the slow, unglamorous practice pays off: ${saturnProfile.challenges.en}${asp(["Mercury", "Saturn"]) ? ` ${asp(["Mercury", "Saturn"])}` : ""}${est}`,
       secondary: `For direction, start with your ${sn(chart.sunSign)} Sun: ${sun.career.en} Jupiter in ${sn(jupiter.sign)} points to work that gains momentum as you go: ${jupiterProfile.career.en}${chart.midheavenSign ? ` A ${sn(chart.midheavenSign)} Midheaven adds a clue about your public role.` : ""}${asp(["Sun", "Jupiter"]) ? ` ${asp(["Sun", "Jupiter"])}` : ""}${est}`,
-      third: `When work stalls, it's often not ability but ${sn(saturn.sign)} Saturn asking for craft over speed: ${PLANET_THEMES.Saturn.inSign.en}. ${saturnProfile.challenges.en}${asp(["Mars", "Saturn"]) ? ` ${asp(["Mars", "Saturn"])}` : ""}${est}`,
+      third: `When work stalls, it's often not ability but ${sn(saturn.sign)} Saturn asking for craft over speed. ${PLANET_LEADS.Saturn.en} ${saturnProfile.challenges.en}${asp(["Mars", "Saturn"]) ? ` ${asp(["Mars", "Saturn"])}` : ""}${est}`,
     },
     relationships: {
-      default: `${rising ? `Your ${sn(chart.risingSign!)} Ascendant is the first thing people read: ${rising.overview.en}` : "Without an exact birth time, the Ascendant and houses are not calculated."} Once people get closer, your ${sn(chart.moonSign)} Moon needs ${moon.love.en.replace(/^./, (c) => c.toLowerCase())} ${HOUSE_THEMES[6].en} is the seventh-house theme, where saying what you expect beats making people guess${asp(["Moon", "Venus"]) ? `; ${asp(["Moon", "Venus"])}` : ""}.${est}`,
+      default: `${rising ? `Your ${sn(chart.risingSign!)} Ascendant is the first thing people read: ${rising.overview.en}` : "Without an exact birth time, the Ascendant and houses are not calculated."} Once people get closer, your ${sn(chart.moonSign)} Moon matters: ${moon.love.en} ${rising ? `${HOUSE_THEMES[6].en} is the seventh-house theme; ` : ""}saying what you expect beats making people guess${asp(["Moon", "Venus"]) ? `; ${asp(["Moon", "Venus"])}` : ""}.${est}`,
       secondary: `Boundaries show up through ${sn(mars.sign)} Mars and ${sn(saturn.sign)} Saturn: ${marsProfile.challenges.en} ${saturnProfile.challenges.en}${asp(["Mars", "Saturn"]) ? ` ${asp(["Mars", "Saturn"])}` : ""}${est}`,
       third: `In conversation, ${sn(mercury.sign)} Mercury sets how you open up: ${mercuryProfile.overview.en} ${rising ? `Your ${sn(chart.risingSign!)} Ascendant brings a ${rising.keywords.en.join(", ")} note to first meetings.` : "Without an exact birth time, the Ascendant is not calculated."}${asp(["Mercury", "Venus"]) ? ` ${asp(["Mercury", "Venus"])}` : ""}${est}`,
     },
     growth: {
       default: `Saturn in ${sn(saturn.sign)} marks the part that asks for patience rather than force: ${saturnProfile.challenges.en} Jupiter in ${sn(jupiter.sign)} is where you can afford to try more freely: ${jupiterProfile.strengths.en}${asp(["Jupiter", "Saturn"]) ? ` ${asp(["Jupiter", "Saturn"])}` : ""}${est}`,
       secondary: `Two easy-to-miss spots: your ${sn(chart.moonSign)} Moon — ${moonProfile.challenges.en} Your ${sn(chart.sunSign)} Sun — ${sunProfile.challenges.en}${asp(["Sun", "Moon"]) ? ` ${asp(["Sun", "Moon"])}` : ""}${est}`,
-      third: `Start small: Jupiter in ${sn(jupiter.sign)} points to ${jupiterProfile.strengths.en} Saturn in ${sn(saturn.sign)} sets the pace — ${PLANET_THEMES.Saturn.note.en}${asp(["Jupiter", "Saturn"]) ? ` ${asp(["Jupiter", "Saturn"])}` : ""}${est}`,
+      third: `Start small: Jupiter in ${sn(jupiter.sign)} points to ${jupiterProfile.strengths.en} Saturn in ${sn(saturn.sign)} sets the pace. ${PLANET_LEADS.Saturn.en}${asp(["Jupiter", "Saturn"]) ? ` ${asp(["Jupiter", "Saturn"])}` : ""}${est}`,
     },
   };
-  return { topic, outOfScope: false, answer: answers[topic][angle] };
+  return { topic, outOfScope: false, answer: `${answers[topic][angle]} ${actionSentence}` };
 }

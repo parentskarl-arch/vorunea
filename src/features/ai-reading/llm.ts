@@ -63,18 +63,33 @@ async function requestJson(system: string, user: string): Promise<unknown | null
 const FORBIDDEN_CERTAINTY = /保证|一定会|注定|必然|guaranteed|will definitely|certain to|must happen/i;
 const DEGREE_PATTERN = /\d{1,2}°\d{0,2}′?/;
 
-function safeProse(text: string, facts: string[], chart: ComputedChart, locale: Locale): boolean {
+export function safeProse(text: string, facts: string[], chart: ComputedChart, locale: Locale): boolean {
   if (!text || text.length < 20 || FORBIDDEN_CERTAINTY.test(text)) return false;
   // No invented degrees: every degree-minute token must already exist in the fact sheet.
-  const factDegrees = new Set(
-    facts.join(" ").match(/\d{1,2}°\d{2}′/g) ?? []
-  );
+  const factJoin = facts.join(" ");
+  const factDegrees = new Set(factJoin.match(/\d{1,2}°\d{2}′/g) ?? []);
   const textDegrees = text.match(/\d{1,2}°\d{2}′/g) ?? [];
   if (textDegrees.some((d) => !factDegrees.has(d))) return false;
   if (DEGREE_PATTERN.test(text.replace(/\d{1,2}°\d{2}′/g, ""))) return false;
   // Never fabricate houses or angles when birth time is unknown.
   if (chart.timeUnknown) {
     if (/第\s*\d+\s*宫|house\s*\d+|上升|中天|Ascendant|Midheaven/i.test(text)) return false;
+  }
+  // Every sign name referenced in the prose must actually be present in the fact sheet.
+  const allowedNames = locale === "zh"
+    ? new Set(Object.values(SIGN_NAMES.zh).filter((name) => factJoin.includes(name)))
+    : new Set(
+        Object.values(SIGN_NAMES.en)
+          .filter((name) => new RegExp(`\\b${name}\\b`, "i").test(factJoin))
+          .map((name) => name.toLowerCase())
+      );
+  for (const [id, enName] of Object.entries(SIGN_NAMES.en)) {
+    const zhName = SIGN_NAMES.zh[id as keyof typeof SIGN_NAMES.zh];
+    if (locale === "zh") {
+      if (!allowedNames.has(zhName) && text.includes(zhName)) return false;
+    } else if (!allowedNames.has(enName.toLowerCase()) && new RegExp(`\\b${enName}\\b`, "i").test(text)) {
+      return false;
+    }
   }
   const sunName = SIGN_NAMES[locale][chart.sunSign];
   const moonName = SIGN_NAMES[locale][chart.moonSign];

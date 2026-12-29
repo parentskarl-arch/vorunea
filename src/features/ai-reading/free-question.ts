@@ -128,9 +128,9 @@ const MOTIFS: Motif[] = [
     topic: "growth",
     re: /改变习惯|改不掉|习惯太难|明知该变|总是改不了|戒不掉|habit|change.*hard|stuck in a rut|keep doing the same/i,
     zh: (c) =>
-      `知道该变却老改不回来，多半不是意志力不够：${c.sn(c.saturn.sign)}土星管的是已经成形的旧结构，${PLANET_THEMES.Saturn.inSign.zh}；${c.sn(c.mars.sign)}火星管启动那一下，${c.marsProfile.career.zh} ${c.asp(["Mars", "Saturn"]) || c.asp(["Sun", "Saturn"])} ${c.sn(c.chart.moonSign)}月亮这边还连着熟悉感带来的安心：${c.moon.love.zh} 比起一次换掉整套习惯，把新动作缩到小得几乎不会失败，更符合土星起效的节奏。${c.est}`,
+      `知道该变却老改不回来，多半不是意志力不够：${c.sn(c.saturn.sign)}土星管的是已经成形的旧结构，${PLANET_THEMES.Saturn.inSign.zh}。${c.sn(c.mars.sign)}火星管启动那一下，${c.marsProfile.career.zh} ${c.asp(["Mars", "Saturn"]) || c.asp(["Sun", "Saturn"])} ${c.sn(c.chart.moonSign)}月亮这边还连着熟悉感带来的安心：${c.moon.love.zh} 比起一次换掉整套习惯，把新动作缩到小得几乎不会失败，更符合土星起效的节奏。${c.est}`,
     en: (c) =>
-      `Knowing you should change and still doing the same thing is rarely a willpower failure. ${c.sn(c.saturn.sign)} Saturn governs the structure already in place: ${PLANET_THEMES.Saturn.inSign.en} ${c.sn(c.mars.sign)} Mars governs the moment of starting: ${c.marsProfile.career.en} ${c.asp(["Mars", "Saturn"]) || c.asp(["Sun", "Saturn"])} Your ${c.sn(c.chart.moonSign)} Moon also ties familiarity to feeling at ease — ${c.lower(c.moon.love.en)} A new step small enough that it can hardly fail suits Saturn's pace better than overhauling everything at once.${c.est}`,
+      `Knowing you should change and still doing the same thing is rarely a willpower failure. ${c.sn(c.saturn.sign)} Saturn governs the structure already in place: ${PLANET_THEMES.Saturn.inSign.en}. ${c.sn(c.mars.sign)} Mars governs the moment of starting: ${c.marsProfile.career.en} ${c.asp(["Mars", "Saturn"]) || c.asp(["Sun", "Saturn"])} Your ${c.sn(c.chart.moonSign)} Moon also ties familiarity to feeling at ease — ${c.lower(c.moon.love.en)} A new step small enough that it can hardly fail suits Saturn's pace better than overhauling everything at once.${c.est}`,
   },
   {
     id: "procrastination",

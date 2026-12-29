@@ -201,10 +201,20 @@ node scripts/verify-content-quality.mjs   # 9 项
 node scripts/verify-interaction-flow.mjs  # 3 项
 node scripts/verify-weather.mjs      # 10 项
 node scripts/verify-daily-draw.mjs   # 21 项
+node scripts/verify-content-depth.mjs # 14 项
 python3 scripts/check-mobile-375.py  # 23 项
 ```
 
-合计 **145 项**端到端与确定性验收（10 个 `verify-*.mjs`）+ **23 项**375px 移动与每日星签交互专项；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟，总计 **714/714**；中英消息键 400/400 一致。
+合计 **159 项**端到端与确定性验收（11 个 `verify-*.mjs`）+ **23 项**375px 移动与每日星签交互专项；另有 `simulate-ten-users.mjs` **326/326** 与 `simulate-social-creators.mjs` **220/220** 两组行为模拟，总计 **728/728**；中英消息键 401/401 一致。
+
+### 内容厚度升级（商业化前置门槛）
+
+- `src/features/zodiac/data.ts`：十二星座双语内容补齐至对等，并为每星座新增可执行的 `action` 建议。
+- `src/features/ai-reading/synthesis.ts`：纯函数从 `ComputedChart` 派生元素/模态分布、宫位集群、逆行清单、相位密度与日月关系的中英完整句，不引入任何未经计算的事实。
+- `src/features/ai-reading/interpreter.ts`：五段解读重写为多句层次结构，新增 `actions` 三条可执行下一步；`AstrologerPanel` 同步展示；`questions.ts` / `free-question.ts` 补齐行动句并消除标点硬拼接与语病。
+- `src/features/ai-reading/llm.ts`：`safeProse()` 增强为拒绝虚构度数、确定性承诺、事实表中不存在的星座名，以及未知出生时间下的宫位/轴点断言；LLM 层默认关闭，仅在配置 `ASTRA_AI_API_KEY` 时启用并强制事实回退。
+- 中英厚度对等按**信息句数**而非原始字符数判定（汉字信息密度约为英文字符的 2.5 倍）；`verify-content-depth.mjs` 同时断言中英结构信号一致、标点规范、未知时间零虚构、跨用户整句复用受控与 `safeProse` 事实回退。
+- 达人模拟中 C09「星盘图解课」专业厚度分由本地 69 / 部署 72 升为 **85 / 88**，越过 75 分分享门槛；本地愿意分享 8/10，正式域名后 10/10。
 
 ## Day 1 验收清单
 
