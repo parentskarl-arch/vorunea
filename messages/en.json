@@ -382,11 +382,11 @@
   },
   "CompatibilityPage": {
     "title": "Love & Compatibility",
-    "subtitle": "Put two charts side by side to see what flows easily and where friction shows up. The score is a reference, not a verdict on your relationship.",
+    "subtitle": "Would you have guessed where the two of you click? See what flows, where friction shows up, and take away one question you can send them. The score is a reference, not a verdict.",
     "personA": "Person A",
     "personB": "Person B",
     "personHint": "Birth time is optional; without it, that person's planets are estimated for local noon (12:00) and Ascendant cross-aspects are excluded.",
-    "submit": "Compare both charts",
+    "submit": "See where you two click",
     "loading": "Calculating synastry…",
     "errorGeneric": "Could not calculate compatibility. Please try again.",
     "resultEyebrow": "SYNASTRY · TWO CHARTS",

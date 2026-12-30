@@ -18,6 +18,9 @@ import {
   type DstOption,
 } from "./BirthProfileFields";
 import { ShareCompatibilityButtons } from "./ShareCompatibilityButtons";
+import { CompatibilityQuestionCard } from "./CompatibilityQuestionCard";
+import { CompatibilityLateGame } from "./CompatibilityLateGame";
+import { getLateGame, getQuestionCard, pickQuestionDimension } from "@/features/compatibility/question";
 
 interface CompatibilityResponse {
   a: { chart: ComputedChart };
@@ -111,6 +114,9 @@ export function CompatibilityForm() {
 
   if (result) {
     const { metrics, reading } = result;
+    const questionDimension = pickQuestionDimension(metrics);
+    const questionCopy = getQuestionCard(locale, questionDimension);
+    const lateGame = getLateGame(locale);
     const harmonyLabel = (x: SynastryAspect["harmony"]) =>
       x === "supportive" ? t("harmonySupportive") : x === "tension" ? t("harmonyTension") : t("harmonyIntense");
 
@@ -142,6 +148,10 @@ export function CompatibilityForm() {
           </div>
           <p className="mt-5 text-sm leading-7 text-[var(--accent-soft)]">{reading.summary}</p>
 
+          <div className="mt-6">
+            <CompatibilityQuestionCard copy={questionCopy} locale={locale} />
+          </div>
+
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {metrics.dimensions.map((dim) => (
               <div key={dim.id} className={panelClass + " p-4"}>
@@ -155,6 +165,9 @@ export function CompatibilityForm() {
                     style={{ width: `${dim.score}%` }}
                   />
                 </div>
+                <p className="mt-3 text-xs leading-6 text-[var(--muted)]">
+                  {getQuestionCard(locale, dim.id).line}
+                </p>
               </div>
             ))}
           </div>
@@ -179,6 +192,8 @@ export function CompatibilityForm() {
           <h3 className={titleClass}>{t("adviceTitle")}</h3>
           <p className="mt-3 text-sm leading-7 text-[var(--accent-soft)]">{reading.advice}</p>
         </div>
+
+        <CompatibilityLateGame copy={lateGame} />
 
         <div className={panelClass + " p-6"}>
           <h3 className={titleClass}>{t("aspectsTitle")}</h3>
