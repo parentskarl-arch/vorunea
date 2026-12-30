@@ -205,6 +205,7 @@ export default async function HoroscopePage({
                         ✦
                       </span>
                     ))}
+                    <span className="ml-1.5 text-xs text-[var(--muted)]">{forecast.focus}/5</span>
                   </p>
                 </div>
               </div>

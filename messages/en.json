@@ -228,7 +228,7 @@
     "dateInvalid": "That date is outside the available range (last 30 days). Showing today instead.",
     "skyTitle": "Today's sky",
     "skyReference": "Global baseline",
-    "skyNote": "Daily horoscopes are computed from one shared sky snapshot (12:00 UTC each day), so the date here may differ by a day from your local calendar. That's intentional — everyone sees the same sky.",
+    "skyNote": "Sky reference date: the date shown on this page. Unified calculation moment: 12:00 UTC. Your local date may differ from the sky reference date — one shared reference keeps the sky identical for everyone.",
     "moonSignLabel": "Moon in",
     "moonPhaseLabel": "Moon phase",
     "illuminationLabel": "Illuminated",
@@ -429,7 +429,7 @@
     "sections": {
       "overview": {
         "title": "1. What Vorunea collects",
-        "body": "Vorunea does not require registration and does not collect your name, email address or phone number. Birth details you enter are used only to calculate your chart: each time you request a chart, compatibility reading or horoscope, the minimum fields required for that calculation travel with that single request to the server, are used once, and are discarded — they are never uploaded and stored as a personal profile on our servers. Birth profiles are only stored if you explicitly opt in, and then only in your browser's local storage on your own device (see section 3). Weather context looks up coordinates for the city you pick; only when you tap \"Use precise location\" and grant browser permission are your coordinates used, solely for that weather lookup — never stored, never linked to birth details."
+        "body": "Vorunea does not require registration and does not collect your name, email address or phone number. Birth details you enter are used only for the chart, compatibility or related calculation you explicitly ask for. That calculation request sends the minimum fields required to the server; the server discards them as soon as the calculation finishes and never stores them as a personal profile or writes them to a database. If you choose to save a birth profile, it stays in your own browser's local storage on this device and is never uploaded (see sections 2 and 3). Weather context looks up coordinates for the city you pick; only when you tap \"Use precise location\" and grant browser permission are your coordinates used, solely for that weather lookup — never stored, never linked to birth details."
       },
       "birthDetails": {
         "title": "2. Birth details and local storage",
@@ -542,7 +542,7 @@
     "drawNow": "Draw today's free card",
     "drawAgain": "Draw again · 10 ✦",
     "drawLimit": "All 6 cards revealed today. Come back tomorrow ✦",
-    "insufficient": "Out of stardust? Check in tomorrow for a free +10 ✦ — no rush.",
+    "insufficient": "Not enough Starlight for an extra draw — your first draw each day is still free. Check in tomorrow for a free +10 ✦.",
     "clockBackwards": "Your device clock moved back. Starlight is paused until it catches up.",
     "cardEyebrow": "Card {index} of 6",
     "freeTag": "Free",
@@ -566,7 +566,7 @@
     "historyTitle": "Today's cards",
     "historyEmpty": "Your cards for today will appear here.",
     "rulesTitle": "How Starlight works",
-    "rulesIntro": "No account, no purchase. Starlight lives only in this browser.",
+    "rulesIntro": "No account, no purchase. Starlight stays in this browser, never expires, and cannot be bought, redeemed for other features, or transferred.",
     "earnCheckin": "Daily check-in",
     "earnCheckinValue": "+10 ✦ / day",
     "earnFirst": "First daily draw",
@@ -577,13 +577,13 @@
     "earnStreakValue": "+10 / +25 / +50 / +100 ✦",
     "spendExtra": "Extra daily draw",
     "spendExtraValue": "−10 ✦ / draw · max 6 cards a day",
-    "freeNote": "Your first draw each day is free; new visitors start with 20 ✦.",
+    "freeNote": "Your first draw each day is always free; new visitors start with 20 ✦.",
     "nextMilestone": "{days} days → +{reward} ✦",
-    "privacyNote": "Starlight and drawn cards stay on this device. No birth details are uploaded, and no location or notification permission is requested.",
-    "disclaimer": "An inspiration card grounded in today's real sky positions. It is not a prediction and does not change your birth chart or horoscope.",
+    "privacyNote": "Starlight and drawn cards stay on this device. No birth details are uploaded, and no location or notification permission is requested. Switching devices or browsers, or clearing browser data, resets the Starlight ledger. When accounts and payments launch together, any eligible local balance will migrate 1:1.",
+    "disclaimer": "An inspiration card grounded in today's real sky positions. It is not a prediction and does not change your birth chart or horoscope. Daily Draw follows your device-local date; horoscopes use one shared 12:00 UTC sky reference, so the two dates can differ.",
     "rewardToast": "✦ +{amount} Starlight earned",
     "spentToast": "✦ −10 Starlight spent",
-    "dateLabel": "Sky date",
+    "dateLabel": "Sky date (device local)",
     "viewHoroscope": "See today's horoscope",
     "errorRateLimited": "Too many requests right now. Please wait about a minute and try again."
   },
@@ -607,7 +607,7 @@
       },
       "aiBoundary": {
         "title": "4. AI-generated content boundary",
-        "body": "Vorunea defaults to a transparent, fixed rules that writes bilingual readings from calculated astronomical facts. Only when an AI provider is configured on the server may wording be refined, and only calculated chart facts and the target language are sent — never your name, exact birth timestamp, coordinates or timezone. The platform claims no exclusive copyright over AI-generated wording and does not guarantee that such wording alone can be registered; human-written copy, editorial structure and arrangement of astronomical data are protected under section 2."
+        "body": "Vorunea defaults to a transparent, fixed-rule engine that generates bilingual readings from calculated astronomical facts. Only when an AI provider is configured on the server may wording be refined, and only calculated chart facts and the target language are sent — never your name, exact birth timestamp, coordinates or timezone. The platform claims no exclusive copyright over AI-generated wording and does not guarantee that such wording alone can be registered; human-written copy, editorial structure and arrangement of astronomical data are protected under section 2."
       },
       "thirdParty": {
         "title": "5. Third-party data and open-source licences",

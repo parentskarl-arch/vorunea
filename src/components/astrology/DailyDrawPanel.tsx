@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
@@ -72,6 +72,8 @@ export function DailyDrawPanel() {
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [drawing, setDrawing] = useState(false);
+  const checkInRef = useRef(false);
+  const drawingRef = useRef(false);
   const [natal, setNatal] = useState<NatalContext | null>(null);
   const audience = useShareAudience(locale);
   const tShare = useTranslations("Share");
@@ -126,8 +128,11 @@ export function DailyDrawPanel() {
   }
 
   function handleCheckIn() {
-    if (!ready) return;
-    const result = applyCheckIn(currentLedger, currentDate, new Date().toISOString());
+    if (!ready || checkInRef.current) return;
+    checkInRef.current = true;
+    // Re-read synchronously before writing: a rapid double tap must not award twice.
+    const result = applyCheckIn(readPointsLedger(currentDate), currentDate, new Date().toISOString());
+    checkInRef.current = false;
     if (!result.ok) {
       showError(result.code);
       return;
@@ -137,23 +142,33 @@ export function DailyDrawPanel() {
   }
 
   function handleDraw() {
-    if (!sky || !canDraw || drawing) return;
-    const first = nextIndex === 1;
+    if (!sky || !canDraw || drawing || drawingRef.current) return;
+    drawingRef.current = true;
+    const freshLedger = readPointsLedger(currentDate);
+    const freshIndexes = readDrawHistory(currentDate);
+    const next = freshIndexes.length + 1;
+    if (next > MAX_DRAWS_PER_DAY) {
+      drawingRef.current = false;
+      return;
+    }
+    const first = next === 1;
     const result = first
-      ? applyFirstDraw(currentLedger, currentDate, new Date().toISOString())
-      : applyExtraDraw(currentLedger, currentDate, new Date().toISOString());
+      ? applyFirstDraw(freshLedger, currentDate, new Date().toISOString())
+      : applyExtraDraw(freshLedger, currentDate, new Date().toISOString());
     if (!result.ok) {
+      drawingRef.current = false;
       showError(result.code);
       return;
     }
     setDrawing(true);
     setNotice(null);
     window.setTimeout(() => {
-      const nextIndexes = [...indexes, nextIndex];
+      const nextIndexes = [...freshIndexes, next];
       writeDrawHistory(currentDate, nextIndexes);
       setIndexes(nextIndexes);
       commit(result.ledger);
       setDrawing(false);
+      drawingRef.current = false;
       if (first) {
         setNotice({ kind: "reward", text: t("rewardToast", { amount: result.reward }) });
       } else {
@@ -406,6 +421,7 @@ export function DailyDrawPanel() {
         {showRules && (
           <div className="mt-4 space-y-4 text-xs leading-6 text-[var(--muted)]">
             <p>{t("rulesIntro")}</p>
+            <p>{t("freeNote")}</p>
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="rounded-xl border border-[var(--border-subtle)] p-3">
                 <p className="text-[var(--foreground)]">{t("earnCheckin")}</p>

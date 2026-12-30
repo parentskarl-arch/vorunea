@@ -24,10 +24,12 @@ function wrap(text: string, maxUnits: number, maxLines: number): string[] {
   const width = (ch: string) => (isCjk(ch) ? 1 : 0.55);
 
   const tokens = /[\u2e80-\u9fff\uff00-\uffef]|[^\s\u2e80-\u9fff\uff00-\uffef]+|\s+/g;
+  const closing = /^[。，、；：！？）」』】》]$/;
   for (const match of text.matchAll(tokens)) {
     const token = match[0];
     const w = [...token].reduce((sum, ch) => sum + width(ch), 0);
-    if (units + w > maxUnits && line.trim()) {
+    // Keep closing punctuation attached to the previous line instead of starting a new one.
+    if (units + w > maxUnits && line.trim() && !closing.test(token)) {
       lines.push(line.trim());
       if (lines.length >= maxLines) return lines;
       line = "";

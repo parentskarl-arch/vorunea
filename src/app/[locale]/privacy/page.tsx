@@ -15,8 +15,8 @@ const SECTIONS = [
   "aiProcessing",
   "sharing",
   "analytics",
-  "points",
   "rights",
+  "points",
   "disclaimer",
 ] as const;
 

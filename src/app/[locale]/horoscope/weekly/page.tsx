@@ -161,6 +161,7 @@ export default async function WeeklyHoroscopePage({
                     {FOCUS_STEPS.map((step) => (
                       <span key={step} className={step <= forecast.focus ? "" : "opacity-25"}>✦</span>
                     ))}
+                    <span className="ml-1.5 text-xs text-[var(--muted)]">{forecast.focus}/5</span>
                   </p>
                 </div>
               </div>
