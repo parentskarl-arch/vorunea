@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { City } from "@/features/birth-chart/cities";
 import {
   ASPECT_GLYPHS,
@@ -13,7 +13,10 @@ import {
   type ComputedChart,
 } from "@/features/birth-chart/calculator";
 import type { ChartInterpretation } from "@/features/birth-chart/interpretation";
+import { getMomentSelection } from "@/features/birth-chart/moment";
 import type { Locale, ZodiacSignId } from "@/types";
+import { queuePendingQuestion } from "@/lib/pending-question";
+import { ChartMomentCard } from "./ChartMomentCard";
 import { ChartWheel } from "./ChartWheel";
 import { ShareChartButtons } from "./ShareChartButtons";
 import { SaveProfileButton } from "./SaveProfileButton";
@@ -74,6 +77,7 @@ export function BirthChartForm() {
   const tZodiac = useTranslations("Zodiac.names");
   const tHooks = useTranslations("CrossHooks");
   const locale = useLocale() as Locale;
+  const router = useRouter();
 
   const [birthDate, setBirthDate] = useState("");
   const [birthTime, setBirthTime] = useState("");
@@ -94,6 +98,7 @@ export function BirthChartForm() {
   const [pendingPayload, setPendingPayload] = useState<Record<string, unknown> | null>(null);
   const [result, setResult] = useState<BirthChartResult | null>(null);
   const [inherited, setInherited] = useState(false);
+  const [chartExpanded, setChartExpanded] = useState(true);
 
   const signName = (sign: ZodiacSignId) => `${tZodiac(sign)} ${SIGN_GLYPHS[sign]}`;
   const planetNames = t.raw("planetNames") as Record<string, string>;
@@ -303,6 +308,15 @@ export function BirthChartForm() {
     const { chart, reading } = result;
     const asc = chart.ascendantLongitude;
     const topAspects = chart.aspects.slice(0, 12);
+    const moment = getMomentSelection(chart, locale, {
+      sun: tZodiac(chart.sunSign),
+      moon: tZodiac(chart.moonSign),
+    });
+
+    function askFromChart(question: string) {
+      queuePendingQuestion(question);
+      router.push("/ai-astrologer");
+    }
 
     return (
       <div className="space-y-8">
@@ -322,31 +336,42 @@ export function BirthChartForm() {
               </p>
             )}
           </div>
-          <div className="flex flex-col items-start gap-3 sm:items-end">
-            <ShareChartButtons chart={chart} reading={reading} locale={locale} />
-            <button
-              type="button"
-              onClick={reset}
-              className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
-            >
-              {t("newChart")}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={reset}
+            className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+          >
+            {t("newChart")}
+          </button>
         </div>
 
-        <SaveProfileButton
-          profile={{
-            label: `${chart.birthDate} · ${chart.placeLabel}`,
-            birthDate: chart.birthDate,
-            birthTime: chart.birthTime,
-            placeLabel: chart.placeLabel,
-            lat: chart.lat,
-            lon: chart.lon,
-            cityId: selectedCity?.id,
-            city: selectedCity ?? undefined,
-          }}
-        />
+        <ChartMomentCard selection={moment} onAsk={askFromChart} />
 
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <ShareChartButtons chart={chart} reading={reading} locale={locale} />
+          <SaveProfileButton
+            profile={{
+              label: `${chart.birthDate} · ${chart.placeLabel}`,
+              birthDate: chart.birthDate,
+              birthTime: chart.birthTime,
+              placeLabel: chart.placeLabel,
+              lat: chart.lat,
+              lon: chart.lon,
+              cityId: selectedCity?.id,
+              city: selectedCity ?? undefined,
+            }}
+          />
+        </div>
+
+        <details
+          open={chartExpanded}
+          onToggle={(e) => setChartExpanded(e.currentTarget.open)}
+          className="min-w-0 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)]/40 p-3 sm:p-5"
+        >
+          <summary className="cursor-pointer px-2 py-2 text-sm font-medium text-[var(--accent)]">
+            {chartExpanded ? moment.ui.expandClose : moment.ui.expandOpen}
+          </summary>
+          <div className="mt-6 space-y-8">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-start">
           <div className="min-w-0 -mx-2 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-2 sm:mx-0 sm:p-4">
             <ChartWheel chart={chart} locale={locale} />
@@ -502,6 +527,8 @@ export function BirthChartForm() {
             )}
           </div>
         </div>
+          </div>
+        </details>
 
         <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
           <h3 className="text-xl font-semibold">{t("readingTitle")}</h3>
@@ -515,13 +542,23 @@ export function BirthChartForm() {
 
           <div className="mt-6 grid gap-6 md:grid-cols-3">
             {[
-              { title: t("personalityTitle"), body: reading.personality, hook: "personality" as const, href: "/horoscope/weekly?utm_campaign=cross_personality" },
-              { title: t("loveTitle"), body: reading.love, hook: "love" as const, href: "/compatibility?utm_campaign=cross_love" },
-              { title: t("careerTitle"), body: reading.career, hook: "career" as const, href: "/horoscope/monthly?utm_campaign=cross_career" },
+              { title: t("personalityTitle"), body: reading.personality, hook: "personality" as const, href: "/horoscope/weekly?utm_campaign=cross_personality", prompt: moment.sectionPrompts.personality },
+              { title: t("loveTitle"), body: reading.love, hook: "love" as const, href: "/compatibility?utm_campaign=cross_love", prompt: moment.sectionPrompts.love },
+              { title: t("careerTitle"), body: reading.career, hook: "career" as const, href: "/horoscope/monthly?utm_campaign=cross_career", prompt: moment.sectionPrompts.career },
             ].map((section) => (
               <div key={section.title}>
                 <h4 className="text-sm font-semibold text-[var(--accent)]">{section.title}</h4>
                 <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
+                <div className="mt-3">
+                  <p className="text-[11px] text-[var(--muted)]">{moment.ui.sectionPromptLabel}</p>
+                  <button
+                    type="button"
+                    onClick={() => askFromChart(section.prompt)}
+                    className="mt-1.5 rounded-full border border-[var(--accent)]/40 px-4 py-2 text-left text-xs leading-5 text-[var(--accent-soft)] transition-colors hover:border-[var(--accent)]"
+                  >
+                    {section.prompt}
+                  </button>
+                </div>
                 <Link
                   href={section.href}
                   className="mt-3 inline-block text-xs text-[var(--accent)] underline-offset-4 hover:underline"

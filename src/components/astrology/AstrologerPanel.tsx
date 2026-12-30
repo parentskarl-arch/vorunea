@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { DeepReading } from "@/features/ai-reading/interpreter";
 import { TOPIC_IDS, TOPIC_LABELS, type TopicId } from "@/features/ai-reading/questions";
 import type { Locale } from "@/types";
 import { trackEvent } from "@/lib/analytics";
+import { takePendingQuestion } from "@/lib/pending-question";
 import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
 import { ProfileReuseBar } from "./ProfileReuseBar";
 import {
@@ -50,15 +51,24 @@ export function AstrologerPanel() {
   const [facts, setFacts] = useState<string[]>([]);
   const [question, setQuestion] = useState("");
   const [answers, setAnswers] = useState<AnswerItem[]>([]);
+  const autoAsked = useRef(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const saved = readSessionProfile();
-      if (!saved) return;
-      setProfile(saved);
-      setInherited(true);
+      if (saved) {
+        setProfile(saved);
+        setInherited(true);
+      }
+      const pending = takePendingQuestion();
+      if (pending && !autoAsked.current) {
+        autoAsked.current = true;
+        void run({ question: pending }, undefined, saved ?? undefined);
+      }
     });
     return () => window.cancelAnimationFrame(frame);
+    // Mount-only handoff: session profile and pending question are read once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function clearProfile() {
@@ -69,8 +79,13 @@ export function AstrologerPanel() {
     setError(null);
   }
 
-  async function run(extra: Record<string, unknown> = {}, choice?: "first" | "second") {
-    const effective = choice ? { ...profile, dstChoice: choice } : profile;
+  async function run(
+    extra: Record<string, unknown> = {},
+    choice?: "first" | "second",
+    profileOverride?: BirthProfileState
+  ) {
+    const base = profileOverride ?? profile;
+    const effective = choice ? { ...base, dstChoice: choice } : base;
     const { payload, errorKey } = buildBirthPayload(effective, locale);
     if (!payload) {
       setError(errorKey ? tBirth(errorKey as never) : tBirth("errorValidation"));
@@ -184,8 +199,9 @@ export function AstrologerPanel() {
         </p>
       </div>
 
-      {reading && (
+      {(reading || answers.length > 0) && (
         <div className="space-y-6">
+          {reading && (
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -320,6 +336,7 @@ export function AstrologerPanel() {
               </Link>
             </div>
           </div>
+          )}
 
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
             <h3 className="text-lg font-semibold text-[var(--accent-soft)]">{t("chatTitle")}</h3>
