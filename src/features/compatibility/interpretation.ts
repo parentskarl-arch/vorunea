@@ -110,7 +110,7 @@ export function interpretCompatibility(
       primarySupport
         ? `最顺畅的交叉相位是${labelAspect(primarySupport)}（${ASPECT_TONE[primarySupport.type].zh}），适合当作关系里的稳定支点。`
         : `交叉相位中顺流不多，反而更值得从${aSun.keywords.zh[0]}与${bSun.keywords.zh[0]}的共同点先建立默契。`,
-      `两人的月亮${sn(a.moonSign)}与${sn(b.moonSign)}：${aMoon.love.zh} 对方则${bMoon.love.zh} 理解这份差异，比要求对方「应该懂」更有效。`,
+      `两人的月亮分别在${sn(a.moonSign)}与${sn(b.moonSign)}：月亮在${sn(a.moonSign)}的一方，${aMoon.love.zh.replace(/^你/, "")}；月亮在${sn(b.moonSign)}的一方，${bMoon.love.zh.replace(/^你/, "")}。理解这份差异，比要求对方「应该懂」更有效。`,
     ];
 
     const watchOuts = [
@@ -157,7 +157,7 @@ export function interpretCompatibility(
     primarySupport
       ? `${labelAspect(primarySupport)} is the smoothest cross-aspect (${ASPECT_TONE[primarySupport.type].en}) — a natural anchor for the connection.`
       : `With few flowing cross-aspects, start by building rapport around the shared themes of ${aSun.keywords.en[0]} and ${bSun.keywords.en[0]}.`,
-    `Your Moons in ${sn(a.moonSign)} and ${sn(b.moonSign)}: ${aMoon.love.en.replace(/^./, (c) => c.toUpperCase())} ${bMoon.love.en.replace(/^./, (c) => c.toUpperCase())} Naming that difference works better than expecting intuition.`,
+    `Your Moons in ${sn(a.moonSign)} and ${sn(b.moonSign)}: with the Moon in ${sn(a.moonSign)}, ${aMoon.love.en}; with the Moon in ${sn(b.moonSign)}, ${bMoon.love.en}. Naming that difference works better than expecting intuition.`,
   ];
 
   const watchOuts = [

@@ -347,8 +347,8 @@ export function BirthChartForm() {
           }}
         />
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,460px)_1fr] lg:items-start">
-          <div className="-mx-2 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-2 sm:mx-0 sm:p-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-start">
+          <div className="min-w-0 -mx-2 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-2 sm:mx-0 sm:p-4">
             <ChartWheel chart={chart} locale={locale} />
             <p className="mt-2 text-center text-[11px] text-[var(--muted)]">
               {t("timezoneNote", {

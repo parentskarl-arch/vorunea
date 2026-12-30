@@ -96,6 +96,7 @@ export function CompatibilityForm() {
         writeSessionProfile(choice && person === "a" ? { ...a, dstChoice: choice } : a);
       }
       setResult(data as CompatibilityResponse);
+      window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
       trackEvent("compatibility_generated");
     } catch (err) {
       setError(err instanceof TypeError ? tBirth("errorNetwork") : (err as Error).message);
