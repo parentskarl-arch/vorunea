@@ -61,7 +61,7 @@ export const WEEKLY_HOUSE_EVENTS: Record<number, Record<"flow" | "steady" | "res
     reset: { zh: "这一周别再收藏了。收藏夹的本质是「以后的我会做」，而以后的你会先骂现在的你。", en: "Stop saving things this week. A bookmark means 'future me will do it', and future me is mostly mad at present me." },
   },
   10: {
-    flow: { zh: "这一周你的成果容易被关键的人看见。提前把「做了什么、解决了什么」整理成三句话。", en: "Your work gets noticed by the right people this week. Prep early: three sentences on what you did and what it solved." },
+    flow: { zh: "这一周你的成果容易被关键的人看见。别等人翻到，主动挑一件讲清楚它难在哪。", en: "Your work gets noticed by the right people this week. Don't wait to be found — pick one piece and explain what made it hard." },
     steady: { zh: "这一周别追新头衔，守旧承诺。职场上最稀缺的不是聪明，是说到做到。", en: "Skip the shiny title this week; keep the old promise. The rarest thing at work isn't cleverness — it's follow-through." },
     reset: { zh: "这一周对评价免疫一点。别人的预期是他们的工作，把你的工作做好就行。", en: "Develop a slight immunity to opinions this week. Other people's expectations are their job; doing your work is yours." },
   },
@@ -71,7 +71,7 @@ export const WEEKLY_HOUSE_EVENTS: Record<number, Record<"flow" | "steady" | "res
     reset: { zh: "这一周该拒的邀约就拒。你婉拒的每一场热闹，都是在给自己的正事让路。", en: "Decline what deserves declining this week. Every event you skip politely is room made for what actually matters." },
   },
   12: {
-    flow: { zh: "这一周直觉很灵，尤其是安静下来的时刻。相信那个「说不上来但就是不对（或就是对）」的感觉。", en: "Intuition runs sharp this week, especially in quiet moments. Trust the feeling you can't quite explain — the yes and the no." },
+    flow: { zh: "这一周直觉很灵，尤其是走神和放空的时刻。相信那个「说不上来但就是不对（或就是对）」的感觉。", en: "Intuition runs sharp this week, especially when your mind wanders. Trust the feeling you can't quite explain — the yes and the no." },
     steady: { zh: "这一周适合在幕后把牌理好：复盘、归档、列清单。台前的爆发，都是幕后排练出来的。", en: "Work backstage this week: review, file, list. The visible breakthroughs are all rehearsed somewhere invisible." },
     reset: { zh: "这一周允许自己消失一小会儿。减少露面不是退步，是充电——回满电的人说话都不一样。", en: "Give yourself permission to go a bit dark this week. Less presence isn't regress — it's charging, and charged people talk differently." },
   },
@@ -81,7 +81,7 @@ export const WEEKLY_ACTIONS: Record<number, BilingualText> = {
   1: { zh: "在日历上圈出完全属于自己的一天，写下那天要做的一件事。", en: "Circle one day this week that belongs to you and write down its one thing." },
   2: { zh: "导出本月账单看一遍前十名支出，把最意外的那项圈出来。", en: "Pull up this month's top ten expenses and circle the one that surprised you." },
   3: { zh: "约那个人见一次面，时间地点直接给两个选项。", en: "Ask that person to meet — offer two concrete time options." },
-  4: { zh: "和家人定一个本周固定的小仪式，写进日历。", en: "Fix one small ritual with your household this week and put it in the calendar." },
+  4: { zh: "和家人排一个本周都空得出的时段，具体到星期几。", en: "Book one stretch this week that the whole household can make — pick the weekday now." },
   5: { zh: "启动一个不为什么的小项目，第一步今天做。", en: "Start a project for no reason; do its first step today." },
   6: { zh: "挑一个天天烦你的小流程，这周改掉其中一步。", en: "Pick the daily annoyance in your workflow and change one step this week." },
   7: { zh: "把一段关系里的分工和期待写成文字，发出去核对。", en: "Write one relationship's roles and expectations down and send it for confirmation." },
@@ -129,7 +129,7 @@ export const MONTHLY_OVERVIEWS: Record<number, Record<"flow" | "steady" | "reset
     reset: { zh: "这个月那次难谈的话值得谈。礼貌的沉默正在变贵，越晚谈利息越高。", en: "The hard conversation is worth having this month. Polite silence is compounding — the longer you wait, the more it costs." },
   },
   8: {
-    flow: { zh: "这个月共同资金或托付有节点。把数字、日期、责任方写全，写全了的合作才走得远。", en: "Shared money or trust hits a milestone this month. Fill in the numbers, dates and owners — complete terms travel furthest." },
+    flow: { zh: "这个月共同资金或托付到了临门一脚。把数字、日期、责任方写全，写全了的合作才走得远。", en: "Shared money or trust reaches the doorstep this month. Fill in the numbers, dates and owners — complete terms travel furthest." },
     steady: { zh: "这个月涉及别人托付的事，进度主动同步。让人放心，本身就是一种稀缺能力。", en: "For what others entrusted to you, sync progress proactively this month. Making people feel safe is a rare skill." },
     reset: { zh: "这个月悬着的事先按住别推。等一等不是拖延，是让信息追上决定。", en: "Hold the pending matter this month. Waiting isn't procrastination — it's letting the facts catch up with the decision." },
   },
@@ -183,7 +183,7 @@ export const MONTHLY_SEGMENT_NOTES: Record<number, Record<"flow" | "steady" | "r
     reset: { zh: "这几天的「想要」未必是真的想要。先收藏，别付款。", en: "What you 'want' these days may be a mood. Save it, don't pay yet." },
   },
   3: {
-    flow: { zh: "这几天说出来的话容易被人记住，值得说点认真的。", en: "Words stick with people these days — spend them on something that matters." },
+    flow: { zh: "这几天开口的分量比平时重，挑值得的说。", en: "Words carry extra weight these days — choose the ones worth saying." },
     steady: { zh: "这几天把零散的消息合并成一条，说完就锁屏。", en: "Merge scattered replies into one message these days, then lock the screen." },
     reset: { zh: "这几天少接梗多接电话。文字容易吵起来，声音不容易。", en: "Fewer quips, more calls these days: text escalates, voices rarely do." },
   },

@@ -97,7 +97,7 @@ const HOUSE_EVENTS: Record<number, Record<ForecastTheme, BilingualText>> = {
     reset: { zh: "今天如果被批评了，先别急着反驳或内耗。把批评里的「事实」和「口味」分开，只带走事实。", en: "If criticism lands today, don't argue or spiral. Separate the facts from the taste — take only the facts with you." },
   },
   11: {
-    flow: { zh: "今天群里那条你没回的消息，回一句吧。有人可能正在等你接话。", en: "That message you left on read in the group chat? Reply today. Someone may be waiting for the conversation to come back." },
+    flow: { zh: "今天群里那条你没回的消息，回一句吧。话题是断在你手里的，别让它凉在那。", en: "That message you left on read in the group chat? Reply today — the thread stopped on your side; don't let it freeze there." },
     steady: { zh: "今天不缺社交，缺的是一段真的对话。挑一个人，聊点不发给第三个人看的内容。", en: "You don't lack socializing today — you lack one real conversation. Pick a person and talk about something that won't be screenshotted." },
     reset: { zh: "今天想退的那个群，退了也没人注意。你比自己以为的更自由。", en: "That group chat you want to leave? Nobody will notice when you do. You're freer than you think." },
   },
