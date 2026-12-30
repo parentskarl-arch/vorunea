@@ -43,11 +43,15 @@ export function SharePlatformRow({
   shareText,
   url,
   onSaveImage,
+  guideWeChatKey = "guideWeChat",
+  guideRedbookKey = "guideRedbook",
 }: {
   audience: ShareAudience;
   shareText: string;
   url: string;
   onSaveImage: () => void;
+  guideWeChatKey?: "guideWeChat" | "guideDrawWeChat";
+  guideRedbookKey?: "guideRedbook" | "guideDrawRedbook";
 }) {
   const t = useTranslations("Share");
   const [hint, setHint] = useState<string | null>(null);
@@ -59,7 +63,7 @@ export function SharePlatformRow({
     window.open(href, "_blank", "noopener,noreferrer");
   }
 
-  function saveAndGuide(key: "guideWeChat" | "guideRedbook") {
+  function saveAndGuide(key: "guideWeChat" | "guideRedbook" | "guideDrawWeChat" | "guideDrawRedbook") {
     trackEvent("share_created");
     onSaveImage();
     setHint(t(key));
@@ -79,10 +83,10 @@ export function SharePlatformRow({
       <div className="mt-2 flex flex-wrap gap-2">
         {audience === "cn" ? (
           <>
-            <button type="button" className={CHIP} onClick={() => saveAndGuide("guideWeChat")}>
+            <button type="button" className={CHIP} onClick={() => saveAndGuide(guideWeChatKey)}>
               微信
             </button>
-            <button type="button" className={CHIP} onClick={() => saveAndGuide("guideRedbook")}>
+            <button type="button" className={CHIP} onClick={() => saveAndGuide(guideRedbookKey)}>
               小红书
             </button>
             <button

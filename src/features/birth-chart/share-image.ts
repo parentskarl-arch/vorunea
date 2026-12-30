@@ -36,6 +36,10 @@ export function compatibilityFileName(locale: "en" | "zh"): string {
   return locale === "zh" ? "Vorunea-爱情合盘.png" : "Vorunea-compatibility.png";
 }
 
+export function dailyDrawFileName(locale: "en" | "zh"): string {
+  return locale === "zh" ? "Vorunea-今日星签.png" : "Vorunea-daily-draw.png";
+}
+
 export function triggerPngDownload(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
@@ -25,7 +25,14 @@ import type { DailySky } from "@/features/horoscope/calculator";
 import { trackEvent } from "@/lib/analytics";
 import { readDrawHistory, writeDrawHistory } from "@/lib/daily-draw-store";
 import { readPointsLedger, writePointsLedger } from "@/lib/points-store";
-import { shareOrCopy } from "@/lib/web-share";
+import { buildDailyDrawCardSvg } from "@/features/daily-draw/share-card";
+import {
+  dailyDrawFileName,
+  svgToPngBlob,
+  triggerPngDownload,
+  sharePng,
+} from "@/features/birth-chart/share-image";
+import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
 import type { Locale } from "@/types";
 
 type Notice = { kind: "reward" | "spent" | "error" | "info"; text: string } | null;
@@ -58,11 +65,16 @@ export function DailyDrawPanel() {
   const [ledger, setLedger] = useState<PointsLedger | null>(null);
   const [indexes, setIndexes] = useState<number[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
-  const [manualShareText, setManualShareText] = useState<string | null>(null);
-  const manualRef = useRef<HTMLTextAreaElement | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareBlob, setShareBlob] = useState<Blob | null>(null);
+  const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const [natal, setNatal] = useState<NatalContext | null>(null);
+  const audience = useShareAudience(locale);
+  const tShare = useTranslations("Share");
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -150,33 +162,55 @@ export function DailyDrawPanel() {
     }, REVEAL_MS);
   }
 
+  const shareUrl = `https://vorunea.com/${locale}/daily-draw`;
+  const shareText = latest
+    ? locale === "zh"
+      ? `【Vorunea 今日星签 · ${latest.date}】\n${latest.glyph} ${latest.title}\n${latest.line}\n今日小动作：${latest.action}\n今日天空：${latest.skyFact}\n来抽你的：${shareUrl}`
+      : `Vorunea Daily Draw · ${latest.date}\n${latest.glyph} ${latest.title}\n${latest.line}\nToday's small step: ${latest.action}\nToday's sky: ${latest.skyFact}\nDraw yours: ${shareUrl}`
+    : "";
+
+  useEffect(() => {
+    return () => {
+      if (sharePreviewUrl) URL.revokeObjectURL(sharePreviewUrl);
+    };
+  }, [sharePreviewUrl]);
+
+  /** Open the same platform-aware share dialog used by the birth chart pages. */
   async function handleShare() {
-    if (!latest || !today) return;
-    const url = `https://vorunea.com/${locale}/daily-draw`;
-    const shareText =
-      locale === "zh"
-        ? `【Vorunea 今日星签 · ${latest.date}】\n${latest.glyph} ${latest.title}\n${latest.line}\n今日小动作：${latest.action}\n今日天空：${latest.skyFact}\n来抽你的：${url}`
-        : `Vorunea Daily Draw · ${latest.date}\n${latest.glyph} ${latest.title}\n${latest.line}\nToday's small step: ${latest.action}\nToday's sky: ${latest.skyFact}\nDraw yours: ${url}`;
-    // Never leave a tap without a visible outcome: some mobile browsers
-    // (Huawei, WeChat in-app) expose navigator.share but fail at call time.
-    const outcome = await shareOrCopy({ title: "Vorunea", text: shareText, url });
-    if (outcome === "shared") {
-      trackEvent("share_created");
-    } else if (outcome === "copied") {
-      setNotice({ kind: "info", text: t("shareCopied") });
-      trackEvent("share_created");
-    } else if (outcome === "manual") {
-      // Last resort: put the text on screen so long-press copy always works.
-      setManualShareText(shareText);
-      setNotice({ kind: "info", text: t("shareManual") });
+    if (!latest || !today || shareBusy) return;
+    setShareBusy(true);
+    setShareNotice(null);
+    try {
+      const blob = await svgToPngBlob(buildDailyDrawCardSvg(latest, locale));
+      setShareBlob(blob);
+      setSharePreviewUrl((old) => {
+        if (old) URL.revokeObjectURL(old);
+        return URL.createObjectURL(blob);
+      });
+      setShareOpen(true);
+    } catch {
+      setNotice({ kind: "error", text: t("shareFailed") });
+    } finally {
+      setShareBusy(false);
     }
-    // "cancelled" means the user closed the share sheet — stay silent.
   }
 
-  function selectManualShare() {
-    if (!manualRef.current) return;
-    manualRef.current.focus();
-    manualRef.current.select();
+  async function handleNativeShare() {
+    if (!shareBlob) return;
+    const result = await sharePng(shareBlob, dailyDrawFileName(locale), "Vorunea", shareText, shareUrl);
+    if (result === "files" || result === "text") {
+      trackEvent("share_created");
+      closeShare();
+    } else if (result === "cancelled") {
+      setShareNotice(tShare("cancelled"));
+    } else {
+      setShareNotice(t("shareHint"));
+    }
+  }
+
+  function closeShare() {
+    setShareOpen(false);
+    setShareNotice(null);
   }
 
   const drawButtonText =
@@ -320,40 +354,13 @@ export function DailyDrawPanel() {
               <button
                 type="button"
                 onClick={handleShare}
-                className="min-h-11 rounded-full border border-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[#0b0f1e]"
+                disabled={shareBusy}
+                className="min-h-11 rounded-full border border-[var(--accent)] px-5 text-xs font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[#0b0f1e] disabled:opacity-60"
               >
-                {t("shareButton")}
+                {shareBusy ? t("sharePreparing") : t("shareButton")}
               </button>
               <span className="text-[11px] text-[var(--muted)]">{t("shareNote")}</span>
             </div>
-            {manualShareText && (
-              <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] text-[var(--muted)]">{t("shareManualHint")}</p>
-                  <button
-                    type="button"
-                    onClick={selectManualShare}
-                    className="min-h-9 shrink-0 rounded-full border border-[var(--border-subtle)] px-3 text-[11px] text-[var(--accent)]"
-                  >
-                    {t("shareSelectAll")}
-                  </button>
-                </div>
-                <textarea
-                  ref={manualRef}
-                  readOnly
-                  value={manualShareText}
-                  rows={5}
-                  className="mt-2 w-full rounded-xl border border-[var(--border-subtle)] bg-transparent p-2 text-xs leading-6 text-[var(--foreground)]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setManualShareText(null)}
-                  className="mt-2 text-[11px] text-[var(--muted)] underline-offset-2 hover:underline"
-                >
-                  {t("shareManualClose")}
-                </button>
-              </div>
-            )}
           </div>
         ) : (
           <div className="flex min-h-56 flex-col items-center justify-center text-center">
@@ -426,6 +433,72 @@ export function DailyDrawPanel() {
           </div>
         )}
       </section>
+
+      {shareOpen && sharePreviewUrl && shareBlob && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("shareModalTitle")}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeShare();
+          }}
+        >
+          <div className="w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] bg-[#0B1023] p-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-[var(--accent-soft)]">{t("shareModalTitle")}</p>
+              <button
+                type="button"
+                onClick={closeShare}
+                className="min-h-9 rounded-full border border-[var(--border-subtle)] px-3 text-xs text-[var(--muted)] hover:text-[var(--foreground)]"
+              >
+                {tShare("close")}
+              </button>
+            </div>
+            <div className="mt-3 flex justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={sharePreviewUrl}
+                alt={t("shareModalTitle")}
+                className="max-h-[52vh] w-auto rounded-2xl border border-[var(--border-subtle)]"
+              />
+            </div>
+            <p className="mt-3 text-center text-[11px] leading-5 text-[var(--muted)]">{t("shareHint")}</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerPngDownload(shareBlob, dailyDrawFileName(locale));
+                  setShareNotice(t("shareSaved"));
+                }}
+                className="min-h-11 rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
+              >
+                {t("shareSaveImage")}
+              </button>
+              <button
+                type="button"
+                onClick={handleNativeShare}
+                className="min-h-11 rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e]"
+              >
+                {tShare("share")}
+              </button>
+            </div>
+            {shareNotice && (
+              <p className="mt-2 text-center text-[11px] text-[var(--accent-soft)]" role="status">
+                {shareNotice}
+              </p>
+            )}
+            <SharePlatformRow
+              audience={audience}
+              shareText={shareText}
+              url={shareUrl}
+              onSaveImage={() => triggerPngDownload(shareBlob, dailyDrawFileName(locale))}
+              guideWeChatKey="guideDrawWeChat"
+              guideRedbookKey="guideDrawRedbook"
+            />
+          </div>
+        </div>
+      )}
     </main>
   );
 }
