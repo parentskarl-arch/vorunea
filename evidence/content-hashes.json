@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-30T02:18:15.482Z",
-  "gitHead": "4575f6c7efeaf8d2f38396451d258d8811f8c273",
+  "generatedAt": "2026-12-30T02:29:22.043Z",
+  "gitHead": "84396bf87b0299d5a7382df264317bd091fa100c",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 25,
-  "aggregateSha256": "1acd1248116e0adc154991da75f199bb24e3eae2095c20cb56f79976f3c8e447",
+  "aggregateSha256": "5a0e32b07db3f264b1354d9383e46a22175ba0ed7e98e5509d9a104fc82fdc24",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -18,13 +18,13 @@
     },
     {
       "path": "src/features/horoscope/transit-reading.ts",
-      "bytes": 14979,
-      "sha256": "95c2747ec16ce2670e2d19e5ee138a6cdb8143e95703d7732ae9db4ad0d7a976"
+      "bytes": 15015,
+      "sha256": "fe07cc9d374a918d0196a352b153d1eee312e6105b6b671028932bd0530d6b67"
     },
     {
       "path": "src/features/horoscope/period-data.ts",
-      "bytes": 30460,
-      "sha256": "85a47d5aa90095037ff027b07c31413816e907645e091a94bc2bccdf85fc3b19"
+      "bytes": 30495,
+      "sha256": "8422c3101c8ddb8cc75ba92e6a4fbb828b552ab59a9127271a32cad090adac37"
     },
     {
       "path": "src/features/horoscope/period-reading.ts",

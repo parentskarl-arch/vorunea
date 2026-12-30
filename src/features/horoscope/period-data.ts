@@ -22,7 +22,7 @@ export const WEEKLY_HOUSE_EVENTS: Record<number, Record<"flow" | "steady" | "res
   },
   2: {
     flow: { zh: "这一周适合谈钱：报价、结算、分成。数字摊开说，比各自揣着舒服，也更容易谈成。", en: "This week suits money talks: quotes, invoices, splits. Numbers on the table feel better than numbers in pockets, and they close faster." },
-    steady: { zh: "这一周把「钱都去哪了」查个水落石出。不是要抠，是要心里有数——有数的人才睡得着。", en: "Follow the money this week and find out where it actually goes. Not to be stingy — to know your numbers. People who know sleep better." },
+    steady: { zh: "这一周把「钱都去哪了」查个水落石出。不是要抠，是要心里有数——有数的人才睡得着。", en: "Follow the money this week and find out where it actually goes. Not to be stingy — knowing your numbers is how you sleep at night." },
     reset: { zh: "这一周任何「最后一天优惠」都跟你无关。想买的列进清单，下周还想要再买。", en: "Every 'last day of the sale' this week is not your business. List what you want to buy; if it still calls to you next week, then buy." },
   },
   3: {
@@ -53,10 +53,10 @@ export const WEEKLY_HOUSE_EVENTS: Record<number, Record<"flow" | "steady" | "res
   8: {
     flow: { zh: "这一周共同的事（钱、项目、承诺）有实质节点。趁热把条款定清楚，热的时候都好谈。", en: "Shared matters — money, projects, promises — hit a milestone this week. Settle the terms while things are warm; warm is when deals close." },
     steady: { zh: "这一周涉及共同的账，先核对再签字。信任归信任，数字归数字，分开管最健康。", en: "For anything shared this week, verify before you sign. Trust is trust; numbers are numbers; keeping them separate is healthy." },
-    reset: { zh: "这一周先别签任何长期的东西。不是有诈，是时机未到——让子弹再飞一周。", en: "Sign nothing long-term this week. Not because there's a trap — because the timing isn't ripe. Let it fly one more week." },
+    reset: { zh: "这一周先别签任何长期的东西。不是有诈，是时机未到——让子弹再飞一周。", en: "Sign nothing long-term this week. Not because there's a trap — because the timing isn't ripe. Let it ride one more week." },
   },
   9: {
-    flow: { zh: "这一周视野该抬头了：一门课、一场展览、一次远点的奔赴，会把你从日常的缝隙里捞出来。", en: "Lift your eyes this week: a course, an exhibit, a trip further out. Something will fish you out of the daily cracks." },
+    flow: { zh: "这一周视野该抬头了：一门课、一场展览、一次远点的奔赴，会把你从日常的缝隙里捞出来。", en: "Lift your eyes this week: a course, an exhibit, a trip further out. One of them will pull you out of the day-to-day rut." },
     steady: { zh: "这一周的学习任务只有一个：把一个主题搞懂到能讲给外行听。", en: "One learning goal this week: understand one topic well enough to explain it to a total outsider." },
     reset: { zh: "这一周别再收藏了。收藏夹的本质是「以后的我会做」，而以后的你会先骂现在的你。", en: "Stop saving things this week. A bookmark means 'future me will do it', and future me is mostly mad at present me." },
   },
@@ -94,7 +94,7 @@ export const WEEKLY_ACTIONS: Record<number, BilingualText> = {
 
 export const MONTHLY_OVERVIEWS: Record<number, Record<"flow" | "steady" | "reset", BilingualText>> = {
   1: {
-    flow: { zh: "这个月的关键词是「亮相」。先小范围试一次，把反馈收回来，月底你就知道自己该不该放大。", en: "This month's word is 'show up'. Try it small, collect the feedback, and by month's end you'll know whether to scale." },
+    flow: { zh: "这个月的关键词是「亮相」。先小范围试一次，把反馈收回来，月底你就知道自己该不该放大。", en: "This month is about showing up. Try it small, gather the feedback, and by month's end you'll know whether to scale." },
     steady: { zh: "这个月别折腾大动作，把作息、存钱、学习这三件事的「底」垫厚。底厚了，下个月的变招才有本钱。", en: "No big swings this month. Thicken the base — sleep, savings, learning — because next month's moves are funded by this month's floor." },
     reset: { zh: "这个月外界会塞给你很多「应该」。做一次月度大扫除：别人的标准清出去，自己的标准才放得进来。", en: "The world will hand you many 'shoulds' this month. Do one monthly sweep: clear out borrowed standards so your own can move in." },
   },
@@ -109,14 +109,14 @@ export const MONTHLY_OVERVIEWS: Record<number, Record<"flow" | "steady" | "reset
     reset: { zh: "这个月给自己减输入：退订三个、静音五个。信息做减法，专注才会做加法。", en: "Reduce input this month: unsubscribe from three, mute five. Subtract information and focus adds itself." },
   },
   4: {
-    flow: { zh: "这个月「家」的事能往前走一大步：搬家、修整、还是多回几次家，选一个当月度主线。", en: "Home moves a big step this month: a move, a fix, or simply going back more often — pick one as the month's spine." },
+    flow: { zh: "这个月「家」的事能往前走一大步：搬家、修整、还是多回几次家，选一个当月度主线。", en: "Home moves a big step this month: a move, a fix, or simply going back more often — pick one and make it the month's backbone." },
     steady: { zh: "这个月把家庭责任重新分配一次。分工不是斤斤计较，是让每个人都能长久地愿意。", en: "Redistribute family duties this month. Splitting them isn't pettiness — it's how everyone stays willing long term." },
     reset: { zh: "这个月家里的旧话题会反复出现。试着把它从「争对错」改成「讲感受」，一次就可能解扣。", en: "An old family theme repeats this month. Try swapping 'who's right' for 'how it feels' — once can undo the knot." },
   },
   5: {
     flow: { zh: "这个月创作欲和魅力值都在线上。把心里那个作品真的做出来，哪怕只做一半。", en: "Creativity and charm run high this month. Actually build the thing in your head, even half of it." },
     steady: { zh: "这个月用「共同经历」养关系：一次短途、一场演出、一顿好饭。回忆比语言更能绑住人。", en: "Grow bonds with shared experience this month: a short trip, a show, a good meal. Memories bind where words can't." },
-    reset: { zh: "这个月拒绝把快乐做成 KPI。留几段没有照片、不发朋友圈的时光——那些只属于你。", en: "Refuse to KPI your joy this month. Keep a few hours with no photos and no feed — those belong only to you." },
+    reset: { zh: "这个月拒绝把快乐做成 KPI。留几段没有照片、不发朋友圈的时光——那些只属于你。", en: "Don't turn joy into a metric this month. Keep a few hours with no photos and no feed — those belong only to you." },
   },
   6: {
     flow: { zh: "这个月适合优化系统：饮食、流程、习惯。挑一个天天用的，改到顺手为止。", en: "Optimize a system this month: diet, workflow, habits — pick one you use daily and tune it until it fits." },
@@ -129,13 +129,13 @@ export const MONTHLY_OVERVIEWS: Record<number, Record<"flow" | "steady" | "reset
     reset: { zh: "这个月那次难谈的话值得谈。礼貌的沉默正在变贵，越晚谈利息越高。", en: "The hard conversation is worth having this month. Polite silence is compounding — the longer you wait, the more it costs." },
   },
   8: {
-    flow: { zh: "这个月共同资金或托付到了临门一脚。把数字、日期、责任方写全，写全了的合作才走得远。", en: "Shared money or trust reaches the doorstep this month. Fill in the numbers, dates and owners — complete terms travel furthest." },
+    flow: { zh: "这个月共同资金或托付到了临门一脚。把数字、日期、责任方写全，写全了的合作才走得远。", en: "Shared money or trust is one step from done this month. Fill in the numbers, dates and owners — complete terms travel furthest." },
     steady: { zh: "这个月涉及别人托付的事，进度主动同步。让人放心，本身就是一种稀缺能力。", en: "For what others entrusted to you, sync progress proactively this month. Making people feel safe is a rare skill." },
     reset: { zh: "这个月悬着的事先按住别推。等一等不是拖延，是让信息追上决定。", en: "Hold the pending matter this month. Waiting isn't procrastination — it's letting the facts catch up with the decision." },
   },
   9: {
     flow: { zh: "这个月把世界调大一点：一门课、一次远行、一个跨行业的饭局。输入变宽，思路才变宽。", en: "Widen the world this month: a course, a trip, a dinner in another industry. Wide input, wide thinking." },
-    steady: { zh: "这个月只学一个主题，学穿它。一个月穿一个洞，好过十二个浅坑。", en: "Learn one thing this month, through. One drilled hole beats twelve dents." },
+    steady: { zh: "这个月只学一个主题，学穿它。一个月穿一个洞，好过十二个浅坑。", en: "Learn one thing this month, all the way through. One deep well beats twelve shallow digs." },
     reset: { zh: "这个月把宏大叙事先关小声。远方是由眼前的路一格一格铺出来的，先铺第一格。", en: "Turn the grand narrative down this month. Far places are paved one tile at a time — lay the first tile." },
   },
   10: {

@@ -47,7 +47,7 @@ export function houseOf(sky: DailySky, sign: ZodiacSignId, bodyId: string): numb
 
 const HOUSE_EVENTS: Record<number, Record<ForecastTheme, BilingualText>> = {
   1: {
-    flow: { zh: "今天别人更容易记住你说的话。那个想法你不是没想过，是没说过——趁今天说出口。", en: "People remember what you say today. That idea was never unthought — just unsaid. Say it while it's your turn." },
+    flow: { zh: "今天别人更容易记住你说的话。那个想法你不是没想过，是没说过——趁今天说出口。", en: "People remember what you say today. It's not that you never thought of it — you just never said it. Say it today, while it's your turn." },
     steady: { zh: "今天不用抢话筒。把日程里属于别人的部分挑出来还回去，剩下的才是你的一天。", en: "No need to grab the mic today. Return the parts of your schedule that belong to other people — what's left is your day." },
     reset: { zh: "今天的节奏被别人带着走很正常，先别自责。找一个不被打扰的十分钟，把方向盘拿回来一点。", en: "Getting carried by other people's rhythm today happens — no self-blame. Take ten undisturbed minutes and pull the steering wheel back a little." },
   },
@@ -59,7 +59,7 @@ const HOUSE_EVENTS: Record<number, Record<ForecastTheme, BilingualText>> = {
   3: {
     flow: { zh: "今天说出来的话容易被接住。那句你排练过的，挑个人少的时候讲，效果比想象中好。", en: "Words land well today. Say the one you've been rehearsing — pick a quiet moment and it'll go better than you fear." },
     steady: { zh: "今天群里的消息别逐条回。攒到下午，一次说清三件事，省下的是你自己的注意力。", en: "Don't reply to the group chat message by message. Batch three things into one clear pass this afternoon and keep your attention." },
-    reset: { zh: "今天被消息轰炸到走神很正常。把两个最吵的群静音两小时，天塌不了，脑子先回来。", en: "Being pinged into pieces today is normal, not a failure. Mute the two loudest chats for two hours — the sky holds, your head comes back." },
+    reset: { zh: "今天被消息轰炸到走神很正常。把两个最吵的群静音两小时，天塌不了，脑子先回来。", en: "Being pinged into pieces today is normal, not a failure. Mute the two loudest chats for two hours — the world won't end, and your head comes back." },
   },
   4: {
     flow: { zh: "今天适合处理家里那件「早就该弄」的小事。修好的那一刻，整个人都会松一口气。", en: "Handle that small home thing you've been meaning to fix. The moment it's done, something in you exhales." },
