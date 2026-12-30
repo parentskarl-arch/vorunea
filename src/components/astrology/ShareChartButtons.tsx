@@ -13,6 +13,7 @@ import {
 } from "@/features/birth-chart/share-image";
 import type { Locale } from "@/types";
 import { trackEvent } from "@/lib/analytics";
+import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
 
 export function ShareChartButtons({
   chart,
@@ -25,6 +26,7 @@ export function ShareChartButtons({
 }) {
   const t = useTranslations("Share");
   const tZodiac = useTranslations("Zodiac.names");
+  const audience = useShareAudience(locale);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState<"save" | "share" | null>(null);
@@ -176,6 +178,12 @@ export function ShareChartButtons({
                 {t("shareNative")}
               </button>
             </div>
+            <SharePlatformRow
+              audience={audience}
+              shareText={shareText}
+              url={typeof window !== "undefined" ? window.location.href : "https://vorunea.com"}
+              onSaveImage={() => triggerPngDownload(pngBlob, fileName)}
+            />
           </div>
         </div>
       )}

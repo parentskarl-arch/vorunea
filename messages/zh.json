@@ -332,18 +332,23 @@
     "start": "内容创作者入口"
   },
   "Share": {
-    "save": "保存星盘图片",
-    "share": "分享到社媒",
+    "save": "保存星盘图",
+    "share": "分享",
     "title": "分享你的出生星盘",
-    "previewHint": "手机上可长按图片保存到相册，再发到微信朋友圈、小红书等平台。",
-    "download": "下载 PNG",
-    "shareNative": "调用系统分享",
+    "previewHint": "长按图片可直接保存到相册。",
+    "download": "下载星盘图",
+    "shareNative": "分享",
     "close": "关闭",
     "preparing": "生成中…",
     "done": "图片已生成并开始下载；手机端也可长按预览图保存到相册。",
     "fallback": "当前浏览器不支持直接分享图片，请保存后手动发布。",
     "cancelled": "已取消分享。",
-    "error": "分享图生成失败，请重试。"
+    "error": "分享图生成失败，请重试。",
+    "platformsTitle": "发布到",
+    "copyCaption": "复制文案",
+    "copied": "文案已复制，去 App 粘贴发布",
+    "guideWeChat": "星盘图已保存。打开微信 → 朋友圈 → 从相册选这张图发布。",
+    "guideRedbook": "星盘图已保存。打开小红书 → 发布图文 → 从相册选这张图。"
   },
   "AstrologerPage": {
     "title": "AI 占星师",

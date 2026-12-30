@@ -332,18 +332,23 @@
     "start": "For creators"
   },
   "Share": {
-    "save": "Save image",
-    "share": "Share chart",
+    "save": "Save chart image",
+    "share": "Share",
     "title": "Share your birth chart",
-    "previewHint": "On mobile, press and hold the image to save it to Photos, then post it to WeChat Moments or social media.",
-    "download": "Download PNG",
-    "shareNative": "Share to apps",
+    "previewHint": "Press and hold the image to save it to your album.",
+    "download": "Download image",
+    "shareNative": "Share",
     "close": "Close",
     "preparing": "Creating…",
     "done": "Image ready. Long-press the preview on mobile to save it to your album.",
     "fallback": "Direct sharing isn't supported in this browser. Save the image and share it manually.",
     "cancelled": "Sharing cancelled.",
-    "error": "Could not create the share image. Please try again."
+    "error": "Could not create the share image. Please try again.",
+    "platformsTitle": "Post to",
+    "copyCaption": "Copy caption",
+    "copied": "Caption copied — paste it in the app",
+    "guideWeChat": "Chart image saved. Open WeChat → Moments → pick it from your album.",
+    "guideRedbook": "Chart image saved. Open Xiaohongshu → create a photo post → pick this image."
   },
   "AstrologerPage": {
     "title": "AI Astrologer",

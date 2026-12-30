@@ -13,6 +13,7 @@ import {
 } from "@/features/birth-chart/share-image";
 import type { Locale } from "@/types";
 import { trackEvent } from "@/lib/analytics";
+import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
 
 /** Privacy-safe download/share for compatibility results: no birth dates, times or places. */
 export function ShareCompatibilityButtons({
@@ -25,6 +26,7 @@ export function ShareCompatibilityButtons({
   locale: Locale;
 }) {
   const t = useTranslations("Share");
+  const audience = useShareAudience(locale);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState<"save" | "share" | null>(null);
@@ -159,6 +161,12 @@ export function ShareCompatibilityButtons({
                 {t("shareNative")}
               </button>
             </div>
+            <SharePlatformRow
+              audience={audience}
+              shareText={shareText}
+              url={typeof window !== "undefined" ? window.location.href : "https://vorunea.com"}
+              onSaveImage={() => triggerPngDownload(pngBlob, fileName)}
+            />
           </div>
         </div>
       )}
