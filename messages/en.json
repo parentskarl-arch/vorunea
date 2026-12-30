@@ -264,7 +264,7 @@
       "waningCrescent": "Waning Crescent"
     },
     "methodTitle": "How this is calculated",
-    "methodText": "Horoscopes are calculated for 12:00 UTC of the selected date — one global reference moment, independent of your local time zone and not a live local sky snapshot. Sun, Moon and planetary longitudes plus the Moon phase are computed by astronomy-engine. The 1–5 focus indicator starts at 3 and adds +1 or +2 for a harmonious Moon-to-sign angle (within one sign width) or ±1 for the sign's ruling body forming a Ptolemaic aspect, then is clamped to 1–5. Each daily note follows a sky anchor → everyday situation → one concrete step structure: the Moon's house is counted from your Sun sign as house 1, with the tightest major aspect within 6° noted alongside. This whole-sign lens is a reading device, not a substitute for houses calculated from your birth time and place; generate a birth chart for that. Results are identical for every visitor on the same date.",
+    "methodText": "Horoscopes are calculated for 12:00 UTC of the selected date — one global reference moment, independent of your local time zone and not a live local sky snapshot. Sun, Moon and planetary longitudes plus the Moon phase are computed with a professional astronomical ephemeris. The 1–5 focus indicator starts at 3 and adds +1 or +2 for a harmonious Moon-to-sign angle (within one sign width) or ±1 for the sign's ruling body forming a Ptolemaic aspect, then is clamped to 1–5. Each daily note follows a sky anchor → everyday situation → one concrete step structure: the Moon's house is counted from your Sun sign as house 1, with the tightest major aspect within 6° noted alongside. This whole-sign lens is a reading device, not a substitute for houses calculated from your birth time and place; generate a birth chart for that. Results are identical for every visitor on the same date.",
     "disclaimer": "Vorunea daily horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
   },
   "WeeklyPage": {
@@ -316,7 +316,7 @@
       "reset": "Slow down"
     },
     "methodTitle": "How this is calculated",
-    "methodText": "Monthly anchors are computed by astronomy-engine: exact New and Full Moon times, daily 12:00 UTC Sun, Moon and outer-planet positions, the Sun's ingress date and tight outer-planet aspects within 2.5°. The five segments cover days 1–5, 6–10, 11–15, 16–20 and 21–month end, each anchored to the real Moon sign and house at that segment's midpoint plus its tightest major aspect. Houses use the same whole-sign Sun-sign lens, not birth-chart houses. Results are identical for every visitor in the same month.",
+    "methodText": "Monthly anchors are computed with a professional astronomical ephemeris: exact New and Full Moon times, daily 12:00 UTC Sun, Moon and outer-planet positions, the Sun's ingress date and tight outer-planet aspects within 2.5°. The five segments cover days 1–5, 6–10, 11–15, 16–20 and 21–month end, each anchored to the real Moon sign and house at that segment's midpoint plus its tightest major aspect. Houses use the same whole-sign Sun-sign lens, not birth-chart houses. Results are identical for every visitor in the same month.",
     "disclaimer": "Vorunea monthly horoscopes are entertainment and self-reflection content based on sun-sign astrology. They are not scientific forecasts and make no guarantees about love, money, career or life outcomes."
   },
   "PlaceholderPage": {
@@ -411,14 +411,14 @@
     "savedNote": "Stored in this browser only. A new device or browser needs its own save; clear it anytime you like.",
     "privacyLink": "Read the privacy policy",
     "saved": "Saved on this device",
-    "saveFailed": "Browser storage is unavailable.",
+    "saveFailed": "Storage on this device is temporarily unavailable, so saving didn't work.",
     "controlsTitle": "Your local data",
-    "controlsIntro": "All items below live on this device only. Export gives you a JSON copy; clearing removes every Vorunea browser key, including your consent and counters.",
+    "controlsIntro": "All items below live on this device only. Export downloads a copy as a data file (JSON) you can keep; clearing removes all Vorunea data on this device, including your consent setting and counters.",
     "savedProfiles": "Saved birth profiles",
     "localEventKinds": "Local event types",
     "localEventsTitle": "Anonymous local event counts",
     "deleteOne": "Delete",
-    "exportButton": "Export my data (JSON)",
+    "exportButton": "Export my data",
     "clearButton": "Erase all local data",
     "clearConfirm": "Erase everything on this device?",
     "clearConfirmYes": "Yes, erase",
@@ -486,7 +486,7 @@
     "step1Title": "Enter birth details",
     "step1Body": "Date, optional time and a searchable city from 34,000+ locations worldwide, with time zone and daylight saving handled.",
     "step2Title": "Get an astronomical chart",
-    "step2Body": "Sun, Moon, Ascendant, planets, houses and aspects are computed from real ephemeris data — never invented.",
+    "step2Body": "Sun, Moon, Ascendant, planets, houses and aspects are computed from real astronomical ephemeris data — never invented.",
     "step3Title": "Read and share safely",
     "step3Body": "Get a bilingual personal reading and a privacy-safe share card that hides your birth date, time and place.",
     "note": "Unknown birth time? Vorunea never guesses your Ascendant. Estimated values are clearly marked."
@@ -604,7 +604,7 @@
       },
       "aiBoundary": {
         "title": "4. AI-generated content boundary",
-        "body": "Vorunea defaults to a transparent rule-based engine that writes bilingual readings from calculated astronomical facts. Only when an AI provider is configured on the server may wording be refined, and only calculated chart facts and the target language are sent — never your name, exact birth timestamp, coordinates or timezone. The platform claims no exclusive copyright over AI-generated wording and does not guarantee that such wording alone can be registered; human-written copy, editorial structure and arrangement of astronomical data are protected under section 2."
+        "body": "Vorunea defaults to a transparent, fixed rules that writes bilingual readings from calculated astronomical facts. Only when an AI provider is configured on the server may wording be refined, and only calculated chart facts and the target language are sent — never your name, exact birth timestamp, coordinates or timezone. The platform claims no exclusive copyright over AI-generated wording and does not guarantee that such wording alone can be registered; human-written copy, editorial structure and arrangement of astronomical data are protected under section 2."
       },
       "thirdParty": {
         "title": "5. Third-party data and open-source licences",
