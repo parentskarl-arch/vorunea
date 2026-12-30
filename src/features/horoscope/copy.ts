@@ -39,7 +39,7 @@ export const THEME_NOTES: Record<ZodiacSignId, Record<ForecastTheme, BilingualTe
   },
   virgo: {
     flow: { en: "Details line up beautifully. Turn the rough draft into something you can actually ship.", zh: "细节今天格外顺手。把粗糙的草稿打磨成真正能交付的版本吧。" },
-    steady: { en: "Your checklist is your friend, but leave room for a good-enough version to go out on time.", zh: "清单是你的朋友，也请给「已经够好」留一点按时交付的余地。" },
+    steady: { en: "Let the checklist loosen its grip today. A good-enough version shipped on time beats a perfect one that's late.", zh: "清单可以先放一放。今天「够好就交」的版本，比「完美但迟到」的版本体面。" },
     reset: { en: "Perfectionism is louder than the facts today. Rest first, then judge the work with fresh eyes.", zh: "今天苛责的声音比事实更响。先休息，再用新的眼光回头看。" },
   },
   libra: {

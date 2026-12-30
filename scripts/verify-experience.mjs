@@ -110,7 +110,7 @@ ok("bilingual message keys match exactly", () => {
     Object.entries(o).flatMap(([k, v]) => (typeof v === "object" && v !== null ? flat(v, p + k + ".") : [p + k]));
   const a = flat(en);
   const b = flat(zh);
-  assert.equal(a.length, 505);
+  assert.equal(a.length, 509);
   assert.deepEqual([...a].sort(), [...b].sort());
 });
 

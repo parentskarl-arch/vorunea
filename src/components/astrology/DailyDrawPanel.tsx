@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
@@ -25,6 +25,7 @@ import type { DailySky } from "@/features/horoscope/calculator";
 import { trackEvent } from "@/lib/analytics";
 import { readDrawHistory, writeDrawHistory } from "@/lib/daily-draw-store";
 import { readPointsLedger, writePointsLedger } from "@/lib/points-store";
+import { shareOrCopy } from "@/lib/web-share";
 import type { Locale } from "@/types";
 
 type Notice = { kind: "reward" | "spent" | "error" | "info"; text: string } | null;
@@ -57,6 +58,8 @@ export function DailyDrawPanel() {
   const [ledger, setLedger] = useState<PointsLedger | null>(null);
   const [indexes, setIndexes] = useState<number[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
+  const [manualShareText, setManualShareText] = useState<string | null>(null);
+  const manualRef = useRef<HTMLTextAreaElement | null>(null);
   const [showRules, setShowRules] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const [natal, setNatal] = useState<NatalContext | null>(null);
@@ -154,17 +157,26 @@ export function DailyDrawPanel() {
       locale === "zh"
         ? `【Vorunea 今日星签 · ${latest.date}】\n${latest.glyph} ${latest.title}\n${latest.line}\n今日小动作：${latest.action}\n今日天空：${latest.skyFact}\n来抽你的：${url}`
         : `Vorunea Daily Draw · ${latest.date}\n${latest.glyph} ${latest.title}\n${latest.line}\nToday's small step: ${latest.action}\nToday's sky: ${latest.skyFact}\nDraw yours: ${url}`;
-    try {
-      if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ title: "Vorunea", text: shareText, url });
-      } else if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(shareText);
-        setNotice({ kind: "info", text: t("shareCopied") });
-      }
+    // Never leave a tap without a visible outcome: some mobile browsers
+    // (Huawei, WeChat in-app) expose navigator.share but fail at call time.
+    const outcome = await shareOrCopy({ title: "Vorunea", text: shareText, url });
+    if (outcome === "shared") {
       trackEvent("share_created");
-    } catch {
-      // User cancelled the share sheet or clipboard is unavailable; stay silent.
+    } else if (outcome === "copied") {
+      setNotice({ kind: "info", text: t("shareCopied") });
+      trackEvent("share_created");
+    } else if (outcome === "manual") {
+      // Last resort: put the text on screen so long-press copy always works.
+      setManualShareText(shareText);
+      setNotice({ kind: "info", text: t("shareManual") });
     }
+    // "cancelled" means the user closed the share sheet — stay silent.
+  }
+
+  function selectManualShare() {
+    if (!manualRef.current) return;
+    manualRef.current.focus();
+    manualRef.current.select();
   }
 
   const drawButtonText =
@@ -314,6 +326,34 @@ export function DailyDrawPanel() {
               </button>
               <span className="text-[11px] text-[var(--muted)]">{t("shareNote")}</span>
             </div>
+            {manualShareText && (
+              <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] text-[var(--muted)]">{t("shareManualHint")}</p>
+                  <button
+                    type="button"
+                    onClick={selectManualShare}
+                    className="min-h-9 shrink-0 rounded-full border border-[var(--border-subtle)] px-3 text-[11px] text-[var(--accent)]"
+                  >
+                    {t("shareSelectAll")}
+                  </button>
+                </div>
+                <textarea
+                  ref={manualRef}
+                  readOnly
+                  value={manualShareText}
+                  rows={5}
+                  className="mt-2 w-full rounded-xl border border-[var(--border-subtle)] bg-transparent p-2 text-xs leading-6 text-[var(--foreground)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setManualShareText(null)}
+                  className="mt-2 text-[11px] text-[var(--muted)] underline-offset-2 hover:underline"
+                >
+                  {t("shareManualClose")}
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="flex min-h-56 flex-col items-center justify-center text-center">

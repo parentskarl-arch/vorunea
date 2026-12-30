@@ -97,11 +97,11 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     title: { en: "Just post it", zh: "就发了吧" },
     line: {
       en: "You've opened that draft eight times. That's not proofreading — that's wanting to be seen. Stop pretending it's about timing.",
-      zh: "那条动态你已经翻回去看了八遍。这不叫「再检查一下」，这叫想让人看见。别再挑「最佳发帖时间」了，最佳时间就是现在。",
+      zh: "那条动态你已经翻回去看了八遍。这不叫「再检查一下」，这叫想让人看见。",
     },
     action: {
       en: "Post it now. The perfect moment doesn't exist.",
-      zh: "直接发。不用配小作文。",
+      zh: "直接发。所谓最佳时间，就是现在。",
     },
     anchor: "sun",
   },
@@ -277,7 +277,7 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     title: { en: "1% battery, not open for business", zh: "电量 1%，暂停营业" },
     line: {
       en: "Not every 'you up?' deserves a reply tonight. Running on 1% and still performing 'fine' is how people brick themselves.",
-      zh: "「在吗」先别回，饭局先别去。低电量硬营业，笑出来都是充电宝的画面。先把自己充满，再照顾别人。",
+      zh: "「在吗」先别回，饭局先别去。电量 1% 还硬营业，说出来的每句话都带着杂音。先把自己充满，再照顾别人。",
     },
     action: {
       en: "Two hours of unread messages tonight. That's maintenance, not rudeness.",
@@ -319,7 +319,7 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     id: "window",
     glyph: "⊙",
     tier: "spark",
-    title: { en: "Ask with your face on", zh: "开口问不丢人" },
+    title: { en: "Three days, five minutes", zh: "开口问不丢人" },
     line: {
       en: "You've rehearsed that question for three days. It would've taken them five minutes to answer. That's a 3-to-5 exchange rate you should never accept again.",
       zh: "那个问题你在心里排练了三天，对方五分钟就能答完。三天换五分钟，这汇率别再认了。",
