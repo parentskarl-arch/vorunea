@@ -157,7 +157,7 @@ astra/
 - **隐私政策与删除入口**：`/[locale]/privacy` 用中英双语说明收集范围、服务端单次计算、可选 AI 处理边界、分享卡脱敏、匿名统计与用户权利；页面内置 `PrivacyControls`，可查看本机档案/事件计数、逐条删除、导出 JSON、二次确认后清空全部 Vorunea 本机键。
 - **API 限流与安全头**：`src/lib/rate-limit.ts` 以每 IP + 路由的内存令牌桶保护全部 6 个 API（星盘 60 次/分、AI 占星师 40 次/分、合盘 20 次/分、城市与运势 120 次/分、事件 60 次/分），超限返回 `429` + `Retry-After` + `X-RateLimit-*`；`next.config.ts` 统一注入 CSP、`X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`。
 - **SEO 与 YouTube 引流**：`sitemap.ts` 生成 2 种语言 × 20 条路径（含 24 个星座详情页）及 hreflang；`robots.txt` 放行页面、屏蔽 `/api/`；每个页面生成 locale 准确的 canonical 与 hreflang；`/[locale]/start` 为视频引流落地页，读取 `utm_source` 归一为 youtube/shorts/organic/direct/referral，三步引导用户进入出生星盘。
-- **匿名转化统计**：`src/lib/analytics.ts` 只记录事件名与粗略来源，不含出生资料、Cookie 或跨站追踪；浏览器本地计数 + `/api/events` 服务端内存聚合（重启清零），`GET /api/events` 返回当日总量、按事件与按来源分布。
+- **匿名转化统计**：`src/lib/analytics.ts` 只记录事件名与粗略来源，不含出生资料、Cookie 或跨站追踪；浏览器本地计数 + `/api/events` 服务端持久化聚合。`src/lib/event-store.ts` 按「Vercel 私有 Blob（配置 `BLOB_READ_WRITE_TOKEN` 或 OIDC） → 本地 `.data/events.json` 原子写 → 内存兜底」三级自动选后端，保留最近 90 天，仅存白名单事件名/粗粒度来源/活动标签/UTC 日期/计数字段。`GET /api/events` 支持 `?days=N`（默认 30，上限 90）与 `?from=&to=` 跨天查询，返回 `byDay`、`byEvent`、`bySource`、`byCampaign`、`breakdown` 与当前 `storage` 模式；未配置外部存储时 Vercel Serverless 降级为内存计数并在响应中如实标注。
 - **后续商业化预留**：`supabase/schema.sql` 已按 RLS 设计 `birth_profiles`、`natal_charts`、`ai_readings`、`purchases`、`subscriptions`、`content_events` 六张表，当前 lean 模式**未执行、未连接**。
 - **产品决策（已定）**：当前保持免注册；注册登录与支付**合并为同一次上线**，不单独提前加账号体系。触发条件为出现跨设备同步已保存档案、会员订阅/付费报告、或历史星盘与解读回看三者之一；届时一次性接入 Supabase Auth（邮箱 Magic Link + Google/Apple OAuth）、启用上述 schema、迁移 `session-profile` 与 `profile-store` 到 `birth_profiles`、补服务器存储隐私条款与删除权接口，并挂 Stripe 订阅。
 

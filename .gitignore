@@ -43,3 +43,6 @@ next-env.d.ts
 
 # temporary audit artifacts
 /tmp
+
+# durable anonymous event counters (local/self-hosted fallback)
+/.data/
