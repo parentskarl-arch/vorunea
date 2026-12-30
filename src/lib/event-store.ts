@@ -54,7 +54,6 @@ const BLOB_PATHNAME = "vorunea/events.json";
 const RETENTION_DAYS = 90;
 const MAX_DAYS_QUERY = 90;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const BLOB_FLUSH_DELAY_MS = 300;
 
 type Counts = Map<string, number>;
 
@@ -63,7 +62,6 @@ interface StoreState {
   counts: Counts;
   pending: Counts;
   blobAccess: "private" | "public";
-  flushTimer: ReturnType<typeof setTimeout> | null;
   lock: Promise<unknown>;
 }
 
@@ -78,7 +76,6 @@ function state(): StoreState {
       counts: new Map(),
       pending: new Map(),
       blobAccess: "private",
-      flushTimer: null,
       lock: Promise.resolve(),
     };
   }
@@ -255,10 +252,6 @@ async function ensureLoaded(st: StoreState): Promise<void> {
 /** Flush pending in-memory increments into the durable backend. */
 export async function flushEvents(): Promise<void> {
   const st = state();
-  if (st.flushTimer) {
-    clearTimeout(st.flushTimer);
-    st.flushTimer = null;
-  }
   if (st.pending.size === 0) return;
   await runLocked(st, async () => {
     if (st.pending.size === 0) return;
@@ -294,37 +287,17 @@ export async function flushEvents(): Promise<void> {
   });
 }
 
-function scheduleFlush(st: StoreState): void {
-  if (st.mode !== "blob" || st.flushTimer) return;
-  st.flushTimer = setTimeout(() => {
-    st.flushTimer = null;
-    void flushEvents().catch(() => undefined);
-  }, BLOB_FLUSH_DELAY_MS);
-}
-
 export async function incrementEvent(
   name: EventName,
   source: EventSource,
   campaign: string
 ): Promise<void> {
   const st = state();
-  const day = utcDay();
-  const key = keyFor(day, name, source, campaign);
+  const key = keyFor(utcDay(), name, source, campaign);
   st.pending.set(key, (st.pending.get(key) ?? 0) + 1);
-  if (st.mode === "blob") {
-    scheduleFlush(st);
-    return;
-  }
-  await runLocked(st, async () => {
-    await ensureLoaded(st);
-    const delta = new Map(st.pending);
-    st.pending.clear();
-    for (const [k, n] of delta) st.counts.set(k, (st.counts.get(k) ?? 0) + n);
-    if (st.mode === "file") {
-      prune(st.counts);
-      await writeFileRaw(st.counts);
-    }
-  });
+  // Serverless instances can freeze immediately after the response, so always
+  // await the durable write instead of relying on a delayed timer.
+  await flushEvents();
 }
 
 function dayRange(params: URLSearchParams): { from: string; to: string } {

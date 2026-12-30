@@ -129,6 +129,18 @@ await check("local JSON file persists counters across a full server restart", as
   }
 });
 
+await check("POST increments are immediately visible on GET without waiting for a timer", async () => {
+  const before = await (await get("/api/events")).json();
+  const campaign = `immediate_check_${Date.now().toString(36)}`;
+  for (let i = 0; i < 3; i += 1) {
+    const res = await post("/api/events", { event: "start_visit", source: "direct", campaign });
+    assert.equal(res.status, 200);
+  }
+  const after = await (await get("/api/events")).json();
+  assert.equal(after.byCampaign[campaign], 3, `expected 3 immediate increments, got ${after.byCampaign[campaign]}`);
+  assert.equal(after.total, before.total + 3);
+});
+
 console.log(`\n${passed}/${total} passed`);
 if (failures.length) {
   console.error(failures.join("\n"));
