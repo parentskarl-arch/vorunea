@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-31T00:25:04.971Z",
-  "gitHead": "15749f8a4267ba1d5e795b879d30cb1d62405e7a",
+  "generatedAt": "2026-12-31T00:28:13.182Z",
+  "gitHead": "97e86ce01d4efe290fe66750a270093b14e6f0ab",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 26,
-  "aggregateSha256": "170218380cb60a36e1feb0428751cef742830f7fbb0be440a4ebbfdea187b7a1",
+  "aggregateSha256": "eff9536e9ad90ef375e610840ab72ce78e7c64cd0f2cd3187b0119e8b419419b",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -118,13 +118,13 @@
     },
     {
       "path": "messages/en.json",
-      "bytes": 39584,
-      "sha256": "ad9bd4c22c55d3bbd3da4f56cfa3460a6a0152f2d159797db17fd9ae6650b5eb"
+      "bytes": 39525,
+      "sha256": "aeaa26fe7b6a8e993dc771a1ced9d8866b53a38e345d9e53749af053cc65a95b"
     },
     {
       "path": "messages/zh.json",
-      "bytes": 37153,
-      "sha256": "f62916a96a096d024ad981a130e52e6182c54bdf3205fa2c1fbeb16a239b03b2"
+      "bytes": 37033,
+      "sha256": "b544ee7226950d505311ea5ac2cf2950bd8172747c14ac2edf8d89075ef2f178"
     },
     {
       "path": "src/lib/brand.ts",

@@ -22,6 +22,7 @@ import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
 import { HoroscopeVisitTracker } from "@/components/astrology/HoroscopeVisitTracker";
 import { HoroscopePointsGrant } from "@/components/astrology/HoroscopePointsGrant";
 import { LocalDateSync } from "@/components/astrology/LocalDateSync";
+import { DailyActionPanel } from "@/components/astrology/DailyActionPanel";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
 
@@ -88,6 +89,8 @@ export default async function HoroscopePage({
       </div>
 
       <HoroscopeTabs active="daily" />
+
+      <DailyActionPanel locale={lang} date={date} />
 
       <form
         method="get"
