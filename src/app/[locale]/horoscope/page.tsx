@@ -1,7 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import {
   ASPECT_GLYPHS,
   ZODIAC_ORDER,
@@ -17,17 +16,20 @@ import {
   isValidDateStr,
   utcToday,
 } from "@/features/horoscope/calculator";
+import { DAILY_UI } from "@/features/horoscope/daily-ui";
 import { WeatherContextCard } from "@/components/astrology/WeatherContextCard";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
+import { HoroscopeDateBar } from "@/components/astrology/HoroscopeDateBar";
+import { DailySignPicker } from "@/components/astrology/DailySignPicker";
+import { DailySignSection, type DailySignCard } from "@/components/astrology/DailySignSection";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { HoroscopePointsGrant } from "@/components/astrology/HoroscopePointsGrant";
 import { LocalDateSync } from "@/components/astrology/LocalDateSync";
 import { DailyActionPanel } from "@/components/astrology/DailyActionPanel";
-import type { Locale } from "@/types";
+import type { Locale, ZodiacSignId } from "@/types";
 import { pageMetadata } from "@/lib/seo";
 
 const MAX_LOOKBACK_DAYS = 30;
-const FOCUS_STEPS = [1, 2, 3, 4, 5] as const;
 
 // Date selection makes this route request-dependent; render it on demand rather than prerendering.
 export const instant = false;
@@ -43,12 +45,12 @@ export default async function HoroscopePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<{ date?: string; sign?: string }>;
 }) {
   await connection();
   const { locale } = await params;
   const lang: Locale = locale === "zh" ? "zh" : "en";
-  const { date: requestedDate } = await searchParams;
+  const { date: requestedDate, sign: requestedSign } = await searchParams;
   const today = utcToday();
   // Visitors east of UTC live their local day up to ~14h ahead of the UTC
   // clock, so the selectable range extends one day past the UTC today.
@@ -65,187 +67,136 @@ export default async function HoroscopePage({
   const date = validRequest ? requestedDate! : today;
   const dateInvalid = Boolean(requestedDate) && !validRequest;
 
+  const initialSign: ZodiacSignId | null =
+    typeof requestedSign === "string" && (ZODIAC_ORDER as string[]).includes(requestedSign)
+      ? (requestedSign as ZodiacSignId)
+      : null;
+
   const sky = computeDailySky(date);
   const t = await getTranslations("HoroscopePage");
   const names = await getTranslations("Zodiac.names");
   const zodiac = await getTranslations("ZodiacPage");
   const planetNames = await getTranslations("ZodiacPage.planetNames");
+  const ui = DAILY_UI[lang];
 
   const moonAspects = sky.aspects.filter((a) => a.a === "Moon" || a.b === "Moon").slice(0, 4);
 
+  const signNames = Object.fromEntries(
+    ZODIAC_ORDER.map((sign) => [sign, names(sign)])
+  ) as Record<ZodiacSignId, string>;
+  const signOptions = ZODIAC_ORDER.map((sign) => ({
+    id: sign,
+    name: signNames[sign],
+    glyph: ZODIAC_PROFILES[sign].glyph,
+  }));
+  const cards: DailySignCard[] = ZODIAC_ORDER.map((sign) => {
+    const forecast = computeSignForecast(sky, sign);
+    const profile = ZODIAC_PROFILES[sign];
+    return {
+      id: sign,
+      name: signNames[sign],
+      glyph: profile.glyph,
+      dateRange: profile.dateRange[lang],
+      focus: forecast.focus,
+      themeLabel: t(`themeNames.${forecast.theme}`),
+      relationName: t(`relationNames.${forecast.moonRelation}`),
+      anchor: forecast.reading.anchor[lang],
+      event: forecast.reading.event[lang],
+      action: forecast.reading.action[lang],
+      luckyColor: profile.lucky.color[lang],
+      luckyNumber: forecast.luckyNumber,
+      elementName: zodiac(`elementNames.${ZODIAC_ELEMENTS[sign]}`),
+      modalityName: zodiac(`modalityNames.${ZODIAC_MODALITIES[sign]}`),
+    };
+  });
+
   return (
-    <main className="mx-auto max-w-6xl px-5 py-14">
+    <main className="mx-auto max-w-6xl px-5 pb-14 pt-8">
       <Suspense fallback={null}>
         <LocalDateSync renderedDate={date} />
       </Suspense>
       <HoroscopePointsGrant />
       <PageVisitTracker event="horoscope_daily_visit" />
-      <div className="mb-8 text-center">
+      <div className="mb-6 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea · DAILY HOROSCOPE</p>
-        <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">
+        <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
+        <p className="mx-auto mt-2 max-w-2xl text-sm leading-7 text-[var(--muted)]">
           {t("subtitle")}
         </p>
+        <HoroscopeDateBar date={date} minDate={minDate} maxDate={maxDate} invalid={dateInvalid} />
       </div>
 
       <HoroscopeTabs active="daily" />
 
-      <DailyActionPanel locale={lang} date={date} />
+      <DailySignPicker locale={lang} initialSign={initialSign} signs={signOptions} />
 
-      <form
-        method="get"
-        className="mx-auto mb-8 flex max-w-md flex-wrap items-center justify-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4"
-      >
-        <label htmlFor="horoscope-date" className="text-xs text-[var(--muted)]">
-          {t("dateLabel")}
-        </label>
-        <input
-          id="horoscope-date"
-          name="date"
-          type="date"
-          defaultValue={date}
-          min={minDate}
-          max={maxDate}
-          className="min-h-11 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-raised)] px-3 py-2 text-sm text-[var(--foreground)]"
-        />
-        <button
-          type="submit"
-          className="min-h-11 rounded-full bg-[var(--accent)] px-5 py-2 text-xs font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)]"
-        >
-          {t("dateSubmit")}
-        </button>
-      </form>
-      {dateInvalid && (
-        <p className="mx-auto mb-6 max-w-md text-center text-xs text-[var(--accent-soft)]">
-          {t("dateInvalid")}
-        </p>
-      )}
+      <DailyActionPanel
+        locale={lang}
+        date={date}
+        initialSign={initialSign}
+        modalities={ZODIAC_MODALITIES}
+        signNames={signNames}
+      />
 
-      <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 sm:p-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="text-lg font-semibold text-[var(--accent)]">{t("skyTitle")}</h2>
           <span className="text-xs text-[var(--muted)]">
             {t("skyReference")} · {date} 12:00 UTC
           </span>
         </div>
-        <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">{t("skyNote")}</p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
-            <p className="text-xs text-[var(--muted)]">{t("moonSignLabel")}</p>
-            <p className="mt-2 text-lg font-medium">
-              ☽ {names(sky.moonSign)} · {zodiac(`elementNames.${ZODIAC_ELEMENTS[sky.moonSign]}`)}
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-3">
+            <p className="text-[10px] text-[var(--muted)]">{t("moonSignLabel")}</p>
+            <p className="mt-1 text-sm font-medium leading-5">☽ {names(sky.moonSign)}</p>
+            <p className="text-[11px] text-[var(--muted)]">
+              {zodiac(`elementNames.${ZODIAC_ELEMENTS[sky.moonSign]}`)}
             </p>
           </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
-            <p className="text-xs text-[var(--muted)]">{t("moonPhaseLabel")}</p>
-            <p className="mt-2 text-lg font-medium">{t(`phaseNames.${sky.moonPhase}`)}</p>
-            <p className="mt-1 text-xs text-[var(--muted)]">
-              {t("illuminationLabel")}: {sky.illumination}%
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-3">
+            <p className="text-[10px] text-[var(--muted)]">{t("moonPhaseLabel")}</p>
+            <p className="mt-1 text-sm font-medium leading-5">{t(`phaseNames.${sky.moonPhase}`)}</p>
+            <p className="text-[11px] text-[var(--muted)]">
+              {t("illuminationLabel")} {sky.illumination}%
             </p>
           </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
-            <p className="text-xs text-[var(--muted)]">{t("sunPositionLabel")}</p>
-            <p className="mt-2 text-lg font-medium">
-              ☉ {names(sky.sunSign)} · {zodiac(`elementNames.${ZODIAC_ELEMENTS[sky.sunSign]}`)}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-3">
+            <p className="text-[10px] text-[var(--muted)]">{t("sunPositionLabel")}</p>
+            <p className="mt-1 text-sm font-medium leading-5">☉ {names(sky.sunSign)}</p>
+            <p className="text-[11px] text-[var(--muted)]">
+              {zodiac(`elementNames.${ZODIAC_ELEMENTS[sky.sunSign]}`)}
             </p>
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-4">
           <h3 className="text-xs tracking-wider text-[var(--muted)]">{t("notableAspectsLabel")}</h3>
           {moonAspects.length === 0 ? (
             <p className="mt-2 text-sm text-[var(--muted)]">{t("noAspects")}</p>
           ) : (
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
               {moonAspects.map((aspect) => (
                 <span
                   key={`${aspect.a}-${aspect.b}-${aspect.type}`}
                   className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs text-[var(--accent-soft)]"
                 >
-                  {ASPECT_GLYPHS[aspect.type as AspectType]} {planetNames(aspect.a)} – {planetNames(aspect.b)} ·{" "}
-                  {t(`relationNames.${aspect.type}`)} ({aspect.orb.toFixed(1)}°)
+                  {ASPECT_GLYPHS[aspect.type as AspectType]} {planetNames(aspect.a)} –{" "}
+                  {planetNames(aspect.b)} · {t(`relationNames.${aspect.type}`)} ({aspect.orb.toFixed(1)}°)
                 </span>
               ))}
             </div>
           )}
         </div>
+
+        <details className="group mt-3">
+          <summary className="cursor-pointer text-[11px] text-[var(--muted)] transition-colors hover:text-[var(--accent)]">
+            {ui.skyNoteToggle}
+          </summary>
+          <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{t("skyNote")}</p>
+        </details>
       </section>
 
-      <div className="mt-10 mb-5">
-        <h2 className="text-2xl font-semibold">{t("signsTitle")}</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">{t("signsSubtitle")}</p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {ZODIAC_ORDER.map((sign) => {
-          const forecast = computeSignForecast(sky, sign);
-          const profile = ZODIAC_PROFILES[sign];
-          const reading = forecast.reading;
-
-          return (
-            <article
-              key={sign}
-              id={sign}
-              className="scroll-mt-24 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl text-[var(--accent)]">{profile.glyph}</span>
-                    <h3 className="text-lg font-semibold">
-                      <Link href={`/zodiac/${sign}`} className="-my-2 inline-flex min-h-11 items-center hover:text-[var(--accent)]">
-                        {names(sign)}
-                      </Link>
-                    </h3>
-                  </div>
-                  <p className="mt-1 text-[11px] text-[var(--muted)]">{profile.dateRange[lang]}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-[10px] tracking-wider text-[var(--muted)]">{t("focusLabel")}</p>
-                  <p className="mt-1 text-sm text-[var(--accent)]" aria-label={`${forecast.focus}/5`}>
-                    {FOCUS_STEPS.map((step) => (
-                      <span key={step} className={step <= forecast.focus ? "" : "opacity-25"}>
-                        ✦
-                      </span>
-                    ))}
-                    <span className="ml-1.5 text-xs text-[var(--muted)]">{forecast.focus}/5</span>
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
-                <span className="rounded-full border border-[var(--border-subtle)] px-2.5 py-0.5 text-[var(--accent-soft)]">
-                  {t(`themeNames.${forecast.theme}`)}
-                </span>
-                <span className="rounded-full border border-[var(--border-subtle)] px-2.5 py-0.5 text-[var(--muted)]">
-                  {t("relationLabel")}: {t(`relationNames.${forecast.moonRelation}`)}
-                </span>
-              </div>
-
-              <p className="mt-4 text-[11px] leading-6 text-[var(--accent-soft)]">
-                {reading.anchor[lang]}
-              </p>
-              <p className="mt-3 text-sm leading-7">{reading.event[lang]}</p>
-              <p className="mt-3 text-xs leading-6 text-[var(--muted)]">
-                <span className="text-[var(--accent)]">✧ </span>
-                {t("tipLabel")}: {reading.action[lang]}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-4 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--muted)]">
-                <span>
-                  {zodiac("luckyColorLabel")}: {profile.lucky.color[lang]}
-                </span>
-                <span>
-                  {zodiac("luckyNumberLabel")}: {forecast.luckyNumber}
-                </span>
-                <span>
-                  {zodiac("elementLabel")}: {zodiac(`elementNames.${ZODIAC_ELEMENTS[sign]}`)} ·{" "}
-                  {zodiac(`modalityNames.${ZODIAC_MODALITIES[sign]}`)}
-                </span>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+      <DailySignSection locale={lang} initialSign={initialSign} cards={cards} />
 
       {/* Weather context is deliberately placed after the main horoscope
           content: it is a nice-to-have and must never compete with (or block)

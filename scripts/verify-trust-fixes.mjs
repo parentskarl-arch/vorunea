@@ -86,7 +86,6 @@ check("horoscope date wording separates sky reference date from local date", () 
 
 check("all three horoscope views show the numeric focus alongside the stars", () => {
   for (const p of [
-    "src/app/[locale]/horoscope/page.tsx",
     "src/app/[locale]/horoscope/weekly/page.tsx",
     "src/app/[locale]/horoscope/monthly/page.tsx",
   ]) {
@@ -94,6 +93,9 @@ check("all three horoscope views show the numeric focus alongside the stars", ()
     assert.ok(src.includes("{forecast.focus}/5"), `${p} missing numeric focus`);
     assert.ok(src.includes('aria-label={`${forecast.focus}/5`}'), `${p} missing aria-label`);
   }
+  const daily = read("src/components/astrology/DailySignSection.tsx");
+  assert.ok(daily.includes("{card.focus}/5"), "daily sign board missing numeric focus");
+  assert.ok(daily.includes('aria-label={`${card.focus}/5`}'), "daily sign board missing aria-label");
 });
 
 check("daily draw UI guards against rapid double taps and re-reads storage before writing", () => {

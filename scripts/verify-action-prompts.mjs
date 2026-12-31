@@ -50,9 +50,9 @@ check("English is natively authored and free of Chinese characters", () => {
 check("panel is wired before the sky and sign cards", () => {
   const page = readFileSync("src/app/[locale]/horoscope/page.tsx", "utf8");
   const panel = readFileSync("src/components/astrology/DailyActionPanel.tsx", "utf8");
-  assert.match(page, /<DailyActionPanel locale=\{lang\} date=\{date\} \/>/);
+  assert.match(page, /<DailyActionPanel/);
   assert.ok(page.indexOf("<DailyActionPanel") < page.indexOf("{t(\"skyTitle\")}"));
-  assert.ok(page.indexOf("<DailyActionPanel") < page.indexOf("computeSignForecast(sky, sign)"));
+  assert.ok(page.indexOf("<DailyActionPanel") < page.indexOf("<DailySignSection"));
   assert.match(panel, /ACTION_PROMPTS\[locale\]/);
   assert.match(panel, /dateOrdinal\(date\)/);
 });
