@@ -40,6 +40,10 @@ export function dailyDrawFileName(locale: "en" | "zh"): string {
   return locale === "zh" ? "Vorunea-今日星签.png" : "Vorunea-daily-draw.png";
 }
 
+export function chartAwardFileName(locale: "en" | "zh"): string {
+  return locale === "zh" ? "Vorunea-朋友颁的奖.png" : "Vorunea-friend-award.png";
+}
+
 export function triggerPngDownload(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

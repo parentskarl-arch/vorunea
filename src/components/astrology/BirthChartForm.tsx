@@ -13,9 +13,11 @@ import {
   type ComputedChart,
 } from "@/features/birth-chart/calculator";
 import type { ChartInterpretation } from "@/features/birth-chart/interpretation";
+import { getAwardSelection } from "@/features/birth-chart/award";
 import { getMomentSelection } from "@/features/birth-chart/moment";
 import type { Locale, ZodiacSignId } from "@/types";
 import { queuePendingQuestion } from "@/lib/pending-question";
+import { ChartAwardCard } from "./ChartAwardCard";
 import { ChartMomentCard } from "./ChartMomentCard";
 import { ChartWheel } from "./ChartWheel";
 import { ShareChartButtons } from "./ShareChartButtons";
@@ -312,6 +314,7 @@ export function BirthChartForm() {
       sun: tZodiac(chart.sunSign),
       moon: tZodiac(chart.moonSign),
     });
+    const award = getAwardSelection(chart, locale);
 
     function askFromChart(question: string) {
       queuePendingQuestion(question);
@@ -618,6 +621,8 @@ export function BirthChartForm() {
             </Link>
           </div>
         </div>
+
+        <ChartAwardCard selection={award} locale={locale} onAsk={askFromChart} />
       </div>
     );
   }
