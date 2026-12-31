@@ -1,15 +1,20 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-30T16:27:21.165Z",
-  "gitHead": "2b8fe9b5abe51a38a310b09803d0be20a9f2b7f0",
+  "generatedAt": "2026-12-31T00:17:51.531Z",
+  "gitHead": "779a6ecf4f7d9ff67d5446510dc8c24e71f220a0",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
-  "assetCount": 25,
-  "aggregateSha256": "99a9fdce6310cd2bfcb9704e8f7f67193e4e23f4464461a07e405a271c691d5f",
+  "assetCount": 26,
+  "aggregateSha256": "0b3415570ea1a14505da890267473426276d0fdc0ad0d0861b7d2400bec12d10",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
       "bytes": 36084,
       "sha256": "3622d83ef55287b4a3e117cf82b411d3a8386fac98c3a3c13a53dd369ccca578"
+    },
+    {
+      "path": "src/features/zodiac/questions.ts",
+      "bytes": 11291,
+      "sha256": "e7657de5b1188146f3f8373104dee4e68a9d2a58b485b09186b4d2150c93d80e"
     },
     {
       "path": "src/features/horoscope/copy.ts",

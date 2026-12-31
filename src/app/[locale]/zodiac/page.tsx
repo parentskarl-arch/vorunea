@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ZODIAC_ORDER, ZODIAC_ELEMENTS, ZODIAC_MODALITIES } from "@/features/birth-chart/calculator";
 import { ZODIAC_PROFILES } from "@/features/zodiac/data";
+import { ZODIAC_QUESTIONS, ZODIAC_QUESTION_UI } from "@/features/zodiac/questions";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
 
@@ -34,6 +35,7 @@ export default async function ZodiacPage({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {ZODIAC_ORDER.map((sign) => {
           const profile = ZODIAC_PROFILES[sign];
+          const ui = ZODIAC_QUESTION_UI[lang];
           return (
             <Link
               key={sign}
@@ -50,10 +52,16 @@ export default async function ZodiacPage({
                 {names(sign)}
               </h2>
               <p className="mt-1 text-[11px] text-[var(--muted)]">{profile.dateRange[lang]}</p>
-              <p className="mt-4 text-sm leading-6 text-[var(--muted)]">
+              <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
+                <p className="text-[10px] tracking-[0.2em] text-[var(--accent)]">{ui.listEyebrow}</p>
+                <p className="mt-2 text-sm font-medium leading-6 text-[var(--foreground)]">
+                  {ZODIAC_QUESTIONS[sign][lang].listQuestion}
+                </p>
+              </div>
+              <p className="mt-4 text-[11px] text-[var(--muted)]">
                 {profile.keywords[lang].join(" · ")}
               </p>
-              <p className="mt-5 text-xs text-[var(--accent)]">{t("viewProfile")} →</p>
+              <p className="mt-4 text-xs text-[var(--accent)]">{ui.listAction}</p>
             </Link>
           );
         })}

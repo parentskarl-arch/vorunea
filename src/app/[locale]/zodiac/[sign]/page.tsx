@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { ZODIAC_ELEMENTS, ZODIAC_MODALITIES, ZODIAC_ORDER } from "@/features/birth-chart/calculator";
 import { ZODIAC_PROFILES } from "@/features/zodiac/data";
+import { ZODIAC_QUESTION_UI } from "@/features/zodiac/questions";
+import { ZodiacQuestionCard } from "@/components/astrology/ZodiacQuestionCard";
 import { routing } from "@/i18n/routing";
 import type { Locale, ZodiacSignId } from "@/types";
 import { pageMetadata } from "@/lib/seo";
@@ -45,14 +47,19 @@ export default async function ZodiacSignPage({
   const lang: Locale = locale === "zh" ? "zh" : "en";
   const t = await getTranslations("ZodiacPage");
   const names = await getTranslations("Zodiac.names");
+  const ui = ZODIAC_QUESTION_UI[lang];
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-12">
       <Link href="/zodiac" className="-my-3 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline">
-        ← {t("backToZodiac")}
+        ← {ui.backToZodiac}
       </Link>
 
-      <section className="mt-8 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-7 sm:p-10">
+      <div className="mt-6">
+        <ZodiacQuestionCard sign={id} locale={lang} signName={names(id)} />
+      </div>
+
+      <section className="mt-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-7 sm:p-10">
         <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-raised)] text-5xl text-[var(--accent)]">
             {profile.glyph}
@@ -129,13 +136,13 @@ export default async function ZodiacSignPage({
           href={`/horoscope#${id}`}
           className="rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)]"
         >
-          {t("dailyLink")}
+          {ui.dailyLink}
         </Link>
         <Link
           href="/birth-chart"
           className="rounded-full border border-[var(--border-subtle)] px-6 py-3 text-sm text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
         >
-          {t("chartLink")}
+          {ui.chartLink}
         </Link>
       </div>
 
