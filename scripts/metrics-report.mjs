@@ -65,6 +65,7 @@ if (!traffic.hasEntryData) {
   }
   push("");
   push(`> 「关键完成事件」= ${CONVERSION_LABEL.zh}，按入口来源归因（同一标签页内）。`);
+  push("> 注意：`session_entry` 上线前产生的历史事件没有入口记录（全部记作 direct），它们仍会算进 direct 的完成列；上线后的数据两者才可直接对比。");
   push("");
   push("### 带货内容排行（utm_campaign + utm_content）");
   push("");
