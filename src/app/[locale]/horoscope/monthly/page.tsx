@@ -18,6 +18,8 @@ import {
 } from "@/features/horoscope/period-reading";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
+import { NextStepCard } from "@/components/astrology/NextStepCard";
+import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
 
@@ -70,6 +72,7 @@ export default async function MonthlyHoroscopePage({
       <BreadcrumbJsonLd path="/horoscope/monthly" />
       <main className="mx-auto max-w-6xl px-5 py-14">
       <PageVisitTracker event="horoscope_monthly_visit" />
+      <JourneyVisitTracker feature="horoscope" />
       <div className="mb-8 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea · MONTHLY HOROSCOPE</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
@@ -227,6 +230,8 @@ export default async function MonthlyHoroscopePage({
           );
         })}
       </div>
+
+      <NextStepCard locale={lang} current="monthly" className="mt-10" />
 
       <section className="mt-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
         <h2 className="text-sm font-semibold text-[var(--accent)]">{t("methodTitle")}</h2>

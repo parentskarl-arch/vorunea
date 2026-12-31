@@ -45,6 +45,7 @@ export function SharePlatformRow({
   onSaveImage,
   guideWeChatKey = "guideWeChat",
   guideRedbookKey = "guideRedbook",
+  detail = "platform",
 }: {
   audience: ShareAudience;
   shareText: string;
@@ -52,19 +53,20 @@ export function SharePlatformRow({
   onSaveImage: () => void;
   guideWeChatKey?: "guideWeChat" | "guideDrawWeChat";
   guideRedbookKey?: "guideRedbook" | "guideDrawRedbook";
+  detail?: string;
 }) {
   const t = useTranslations("Share");
   const [hint, setHint] = useState<string | null>(null);
   const enc = encodeURIComponent;
 
   function openIntent(name: string, href: string) {
-    trackEvent("share_created");
+    trackEvent("share_created", null, null, detail);
     setHint(null);
     window.open(href, "_blank", "noopener,noreferrer");
   }
 
   function saveAndGuide(key: "guideWeChat" | "guideRedbook" | "guideDrawWeChat" | "guideDrawRedbook") {
-    trackEvent("share_created");
+    trackEvent("share_created", null, null, detail);
     onSaveImage();
     setHint(t(key));
   }
@@ -72,7 +74,7 @@ export function SharePlatformRow({
   async function copyCaption() {
     const ok = await copyText(`${shareText}\n${url}`);
     if (ok) {
-      trackEvent("share_created");
+      trackEvent("share_created", null, null, detail);
       setHint(t("copied"));
     }
   }

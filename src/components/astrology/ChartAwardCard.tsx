@@ -38,7 +38,7 @@ export function ChartAwardCard({ selection, locale, onAsk }: ChartAwardCardProps
     setError(null);
     const ok = await copyText(shareText);
     if (ok) {
-      trackEvent("share_created");
+      trackEvent("share_created", null, null, "chart_award");
       setNotice(ui.copied);
     } else {
       setError(ui.copyFailed);
@@ -54,7 +54,7 @@ export function ChartAwardCard({ selection, locale, onAsk }: ChartAwardCardProps
       const svg = buildAwardCardSvg({ selection, entry: chosen, locale });
       const blob = await svgToPngBlob(svg);
       triggerPngDownload(blob, chartAwardFileName(locale));
-      trackEvent("share_created");
+      trackEvent("share_created", null, null, "chart_award");
       setNotice(ui.saved);
     } catch {
       setError(ui.saveFailed);
@@ -129,7 +129,10 @@ export function ChartAwardCard({ selection, locale, onAsk }: ChartAwardCardProps
             </button>
             <button
               type="button"
-              onClick={() => onAsk(buildAwardAiQuestion(selection, chosen))}
+              onClick={() => {
+                trackEvent("chart_to_astrologer", null, null, "award");
+                onAsk(buildAwardAiQuestion(selection, chosen));
+              }}
               className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent-soft)] transition-colors hover:border-[var(--accent)]"
             >
               {ui.askAi}

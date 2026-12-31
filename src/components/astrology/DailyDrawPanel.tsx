@@ -37,6 +37,8 @@ import {
 } from "@/features/birth-chart/share-image";
 import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
 import { DailyDrawKeepNote } from "./DailyDrawKeepNote";
+import { NextStepCard } from "./NextStepCard";
+import { markJourneyStep } from "@/lib/journey-store";
 import type { Locale } from "@/types";
 
 type Notice = { kind: "reward" | "spent" | "error" | "info"; text: string } | null;
@@ -194,7 +196,12 @@ export function DailyDrawPanel() {
       commit(result.ledger);
       setNightText(readNightNote(currentDate));
       setNightSaved(false);
-      trackEvent("daily_card_complete");
+      if (first) {
+        trackEvent("daily_card_complete");
+        markJourneyStep("daily_draw", currentDate);
+      } else {
+        trackEvent("daily_card_redraw");
+      }
       setDrawing(false);
       drawingRef.current = false;
       if (first) {
@@ -242,7 +249,7 @@ export function DailyDrawPanel() {
     if (!shareBlob) return;
     const result = await sharePng(shareBlob, dailyDrawFileName(locale), "Vorunea", shareText, shareUrl);
     if (result === "files" || result === "text") {
-      trackEvent("share_created");
+      trackEvent("share_created", null, null, "daily_card");
       closeShare();
     } else if (result === "cancelled") {
       setShareNotice(tShare("cancelled"));
@@ -469,6 +476,7 @@ export function DailyDrawPanel() {
               </button>
               <span className="text-[11px] text-[var(--muted)]">{t("shareNote")}</span>
             </div>
+            <NextStepCard locale={locale} current="daily_draw" className="mt-4" />
           </div>
         ) : (
           <div className="flex min-h-56 flex-col items-center justify-center text-center">
@@ -601,6 +609,7 @@ export function DailyDrawPanel() {
               audience={audience}
               shareText={shareText}
               url={shareUrl}
+              detail="daily_card"
               onSaveImage={() => triggerPngDownload(shareBlob, dailyDrawFileName(locale))}
               guideWeChatKey="guideDrawWeChat"
               guideRedbookKey="guideDrawRedbook"

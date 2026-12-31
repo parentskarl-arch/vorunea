@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
+  ALLOWED_DETAILS,
   ALLOWED_SOURCES,
   CAMPAIGN_PATTERN,
   EVENT_NAMES,
   NO_CAMPAIGN,
+  NO_DETAIL,
 } from "@/lib/analytics";
 import { incrementEvent, readEventSnapshot } from "@/lib/event-store";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -14,6 +16,7 @@ const eventSchema = z
     event: z.enum(EVENT_NAMES),
     source: z.enum(ALLOWED_SOURCES).optional(),
     campaign: z.string().regex(CAMPAIGN_PATTERN).optional(),
+    detail: z.enum(ALLOWED_DETAILS).optional(),
   })
   .strict();
 
@@ -45,10 +48,11 @@ export async function POST(request: Request) {
 
   const source = parsed.data.source ?? "direct";
   const campaign = parsed.data.campaign ?? NO_CAMPAIGN;
-  await incrementEvent(parsed.data.event, source, campaign);
+  const detail = parsed.data.detail ?? NO_DETAIL;
+  await incrementEvent(parsed.data.event, source, campaign, detail);
 
   return NextResponse.json(
-    { ok: true, event: parsed.data.event, source, campaign },
+    { ok: true, event: parsed.data.event, source, campaign, detail },
     { headers: { ...limit.headers, "Cache-Control": "no-store" } }
   );
 }

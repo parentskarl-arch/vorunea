@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { JournalBody } from "@/components/astrology/JournalBody";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
+import { NextStepCard } from "@/components/astrology/NextStepCard";
 import { getAllSlugs, getEntryBySlug, getRelatedEntries } from "@/features/journal/content";
 import { JOURNAL_COPY } from "@/features/journal/copy";
 import type { Locale } from "@/types";
@@ -118,6 +119,8 @@ export default async function JournalEntryPage({
           {c.featureButton}
         </TrackedToolLink>
       </section>
+
+      <NextStepCard locale={lang} current="article" className="mt-6" />
 
       <p className="mt-8 text-xs leading-6 text-[var(--muted)]">{c.disclaimer}</p>
     </main>

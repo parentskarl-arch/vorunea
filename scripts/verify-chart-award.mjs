@@ -107,7 +107,7 @@ check("result page wires the award moment after the reading and into the AI hand
   assert.ok(card.includes("buildAwardShare") && card.includes("buildAwardCardSvg"));
   assert.ok(card.includes("copyText(shareText)") && card.includes("triggerPngDownload"));
   assert.ok(card.includes("buildAwardAiQuestion(selection, chosen)") && card.includes("onAsk("));
-  assert.ok(card.includes('trackEvent("share_created")'));
+  assert.ok(card.includes('trackEvent("share_created", null, null, "chart_award")'));
 });
 
 console.log(`\nChart award checks: ${pass}/${pass} passed.`);

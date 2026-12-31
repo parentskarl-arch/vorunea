@@ -1,5 +1,5 @@
 /**
- * Content-to-tool analytics acceptance checks (15 whitelisted events, 5 social UTM sources).
+ * Content-to-tool analytics acceptance checks (26 whitelisted events, closed detail enum, 5 social UTM sources).
  * Run against a live server: node scripts/verify-content-analytics.mjs
  * Set ASTRA_BASE_URL=https://vorunea.com for online checks (POST is local-only).
  */
@@ -33,9 +33,20 @@ const EXPECTED_EVENTS = [
   "article_to_tool_click",
   "daily_card_view",
   "daily_card_complete",
+  "daily_card_redraw",
+  "horoscope_sign_selected",
+  "horoscope_interaction_click",
+  "horoscope_history_view",
+  "birth_chart_view",
+  "chart_to_astrologer",
+  "compatibility_view",
+  "astrologer_view",
+  "astrologer_question",
+  "next_step_click",
+  "return_visit",
 ];
 
-await check("analytics whitelist contains 15 unique events", () => {
+await check("analytics whitelist contains 26 unique events", () => {
   const analytics = read("src/lib/analytics.ts");
   const block = analytics.match(/export const EVENT_NAMES = \[([\s\S]*?)\] as const;/);
   assert.ok(block, "EVENT_NAMES not found");
@@ -115,10 +126,21 @@ await check("all five social platforms are accepted as anonymous UTM sources", (
   }
 });
 
-await check("event store validates against the same 15-name whitelist", () => {
+await check("event store validates against the same 26-name whitelist and the detail enum", () => {
   const store = read("src/lib/event-store.ts");
   assert.ok(store.includes("EVENT_NAMES"));
   assert.ok(store.includes("partsInvalid"));
+  assert.ok(store.includes("ALLOWED_DETAILS"));
+  assert.ok(store.includes("byEventDetail"));
+  assert.ok(store.includes("byDayEvent"));
+});
+
+await check("detail is a closed enum, so no free text or PII can ride along", () => {
+  const analytics = read("src/lib/analytics.ts");
+  const route = read("src/app/api/events/route.ts");
+  assert.ok(analytics.includes("export const ALLOWED_DETAILS"));
+  assert.ok(analytics.includes("export function normalizeDetail"));
+  assert.ok(route.includes("detail: z.enum(ALLOWED_DETAILS).optional()"));
 });
 
 if (LOCAL_ONLY) {
@@ -139,6 +161,16 @@ if (LOCAL_ONLY) {
       assert.equal(json.event, event);
     });
   }
+
+  await check("POST /api/events accepts a whitelisted detail and rejects free text", async () => {
+    const ok = await post({ event: "share_created", source: "direct", detail: "daily_card" });
+    assert.equal(ok.status, 200, JSON.stringify(ok.json));
+    assert.equal(ok.json.detail, "daily_card");
+    const free = await post({ event: "share_created", source: "direct", detail: "my name is Kai" });
+    assert.equal(free.status, 400);
+    const birthday = await post({ event: "share_created", source: "direct", detail: "19900101" });
+    assert.equal(birthday.status, 400);
+  });
 
   await check("POST /api/events rejects unknown event and PII fields", async () => {
     const unknown = await post({ event: "made_up_event" });

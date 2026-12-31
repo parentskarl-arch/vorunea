@@ -24,6 +24,8 @@ import { HoroscopeDateBar } from "@/components/astrology/HoroscopeDateBar";
 import { DailySignPicker } from "@/components/astrology/DailySignPicker";
 import { DailySignSection, type DailySignCard } from "@/components/astrology/DailySignSection";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
+import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker";
+import { NextStepCard } from "@/components/astrology/NextStepCard";
 import { HoroscopePointsGrant } from "@/components/astrology/HoroscopePointsGrant";
 import { LocalDateSync } from "@/components/astrology/LocalDateSync";
 import { DailyActionPanel } from "@/components/astrology/DailyActionPanel";
@@ -120,6 +122,8 @@ export default async function HoroscopePage({
       </Suspense>
       <HoroscopePointsGrant />
       <PageVisitTracker event="horoscope_daily_visit" />
+      <JourneyVisitTracker feature="horoscope" />
+      {dateOrdinal(date) < dateOrdinal(today) && <PageVisitTracker event="horoscope_history_view" />}
       <div className="mb-6 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea · DAILY HOROSCOPE</p>
         <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
@@ -200,6 +204,8 @@ export default async function HoroscopePage({
       </section>
 
       <DailySignSection locale={lang} initialSign={initialSign} cards={cards} />
+
+      <NextStepCard locale={lang} current="horoscope" className="mt-10" />
 
       {/* Weather context is deliberately placed after the main horoscope
           content: it is a nice-to-have and must never compete with (or block)

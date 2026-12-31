@@ -50,7 +50,7 @@ export function CompatibilityQuestionCard({
         if (old) URL.revokeObjectURL(old);
         return URL.createObjectURL(blob);
       });
-      trackEvent("share_created");
+      trackEvent("share_created", null, null, "compatibility");
       setNotice(t("done"));
     } catch {
       setError(t("error"));
@@ -64,7 +64,7 @@ export function CompatibilityQuestionCard({
     setNotice(null);
     const ok = await copyText(shareText);
     if (ok) {
-      trackEvent("share_created");
+      trackEvent("share_created", null, null, "compatibility");
       setNotice(copy.copied);
     } else {
       setError(copy.copyFailed);
@@ -146,6 +146,7 @@ export function CompatibilityQuestionCard({
               </button>
             </div>
             <SharePlatformRow
+              detail="compatibility"
               audience={audience}
               shareText={shareText}
               url={typeof window !== "undefined" ? window.location.href : "https://vorunea.com"}

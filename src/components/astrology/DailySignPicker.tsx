@@ -11,6 +11,8 @@ import {
   writeStoredSign,
 } from "@/lib/sign-preference";
 import type { Locale, ZodiacSignId } from "@/types";
+import { trackEvent } from "@/lib/analytics";
+import { markJourneyStep } from "@/lib/journey-store";
 
 export interface SignOption {
   id: ZodiacSignId;
@@ -56,6 +58,8 @@ export function DailySignPicker({
     writeStoredSign(id);
     notifySignChange(id);
     replaceSignParam(id);
+    trackEvent("horoscope_sign_selected", null, null, id);
+    markJourneyStep("horoscope");
     // The board moves the chosen card to the front in the same update; scroll
     // on the next frame so we land on the reordered card, not the old one.
     requestAnimationFrame(() => {

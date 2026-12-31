@@ -74,7 +74,7 @@ export function ShareChartButtons({
       const blob = await ensurePng();
       triggerPngDownload(blob, fileName);
       openPreview(blob);
-      trackEvent("share_created");
+      trackEvent("share_created", null, null, "chart");
       setNotice(t("done"));
     } catch {
       setError(t("error"));
@@ -179,6 +179,7 @@ export function ShareChartButtons({
               </button>
             </div>
             <SharePlatformRow
+              detail="chart"
               audience={audience}
               shareText={shareText}
               url={typeof window !== "undefined" ? window.location.href : "https://vorunea.com"}

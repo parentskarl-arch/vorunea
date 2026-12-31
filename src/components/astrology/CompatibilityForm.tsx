@@ -8,6 +8,8 @@ import type { CompatibilityReading } from "@/features/compatibility/interpretati
 import type { ComputedChart } from "@/features/birth-chart/calculator";
 import type { Locale } from "@/types";
 import { trackEvent, trackStartOnce } from "@/lib/analytics";
+import { markJourneyStep } from "@/lib/journey-store";
+import { NextStepCard } from "./NextStepCard";
 import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
 import { ProfileReuseBar } from "./ProfileReuseBar";
 import {
@@ -106,6 +108,7 @@ export function CompatibilityForm() {
       setResult(data as CompatibilityResponse);
       window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
       trackEvent("compatibility_generated");
+      markJourneyStep("compatibility");
     } catch (err) {
       setError(err instanceof TypeError ? tBirth("errorNetwork") : (err as Error).message);
     } finally {
@@ -242,6 +245,8 @@ export function CompatibilityForm() {
             </Link>
           </div>
         </div>
+
+        <NextStepCard locale={locale} current="compatibility" />
       </div>
     );
   }

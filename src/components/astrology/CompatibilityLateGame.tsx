@@ -18,7 +18,7 @@ export function CompatibilityLateGame({ copy }: { copy: LateGameCopy }) {
     setError(null);
     const ok = await copyText(copy.share);
     if (ok) {
-      trackEvent("share_created");
+      trackEvent("share_created", null, null, "compatibility");
       setNotice(copy.copied);
     } else {
       setError(copy.copyFailed);

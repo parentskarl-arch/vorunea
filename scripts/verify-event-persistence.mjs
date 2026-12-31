@@ -141,6 +141,22 @@ await check("POST increments are immediately visible on GET without waiting for 
   assert.equal(after.total, before.total + 3);
 });
 
+await check("detail dimension is persisted, aggregated and exposed in the snapshot", async () => {
+  const before = await (await get("/api/events")).json();
+  const res = await post("/api/events", { event: "horoscope_sign_selected", source: "direct", detail: "scorpio" });
+  assert.equal(res.status, 200);
+  const bad = await post("/api/events", { event: "horoscope_sign_selected", source: "direct", detail: "not a sign" });
+  assert.equal(bad.status, 400);
+  const after = await (await get("/api/events")).json();
+  assert.equal(
+    after.byEventDetail["horoscope_sign_selected|scorpio"],
+    (before.byEventDetail["horoscope_sign_selected|scorpio"] ?? 0) + 1
+  );
+  assert.ok(after.byDayEvent[`${after.day}|horoscope_sign_selected`] >= 1);
+  const row = after.breakdown.find((r) => r.event === "horoscope_sign_selected" && r.detail === "scorpio");
+  assert.ok(row, "breakdown row should carry the detail dimension");
+});
+
 console.log(`\n${passed}/${total} passed`);
 if (failures.length) {
   console.error(failures.join("\n"));

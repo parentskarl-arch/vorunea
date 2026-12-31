@@ -3,15 +3,19 @@
 import { useEffect } from "react";
 import { captureUtmFromUrl, trackEvent, type EventName } from "@/lib/analytics";
 
-/** Anonymous visit counter for horoscope, content and tool-entry pages. */
-export function PageVisitTracker({ event }: { event: EventName }) {
+/**
+ * Anonymous visit counter for horoscope, content and tool-entry pages.
+ * `detail` is an optional enum-like label (e.g. "first_draw") kept on the
+ * same whitelist as campaign labels.
+ */
+export function PageVisitTracker({ event, detail }: { event: EventName; detail?: string }) {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const session = captureUtmFromUrl();
       const utm = new URLSearchParams(window.location.search).get("utm_source");
-      trackEvent(event, utm, session?.campaign);
+      trackEvent(event, utm, session?.campaign, detail);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [event]);
+  }, [event, detail]);
   return null;
 }

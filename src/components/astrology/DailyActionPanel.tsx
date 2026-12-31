@@ -6,6 +6,7 @@ import { DAILY_UI } from "@/features/horoscope/daily-ui";
 import { dateOrdinal } from "@/features/horoscope/calculator";
 import { onSignChange, readStoredSign } from "@/lib/sign-preference";
 import type { Locale, ZodiacSignId } from "@/types";
+import { trackEvent } from "@/lib/analytics";
 
 type Modality = "cardinal" | "fixed" | "mutable";
 
@@ -101,6 +102,7 @@ export function DailyActionPanel({
 
   function pickEvening(index: number) {
     setEvening(index);
+    trackEvent("horoscope_interaction_click", null, null, `evening_${index}`);
     const map = readMemory();
     map[date] = { ...(map[date] ?? {}), evening: index };
     writeMemory(map);

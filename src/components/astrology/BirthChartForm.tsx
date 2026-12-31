@@ -26,6 +26,9 @@ import { ProfileReuseBar } from "./ProfileReuseBar";
 import type { BirthProfileState } from "./BirthProfileFields";
 import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
 import { trackEvent, trackStartOnce } from "@/lib/analytics";
+import { markJourneyStep } from "@/lib/journey-store";
+import { isKnownSign, writeStoredSign } from "@/lib/sign-preference";
+import { NextStepCard } from "./NextStepCard";
 
 interface BirthChartResult {
   chart: ComputedChart;
@@ -204,9 +207,13 @@ export function BirthChartForm() {
       setLoadingStep("rendering");
       setDstOptions(null);
       setPendingPayload(null);
-      setResult(data as BirthChartResult);
+      const chartResult = data as BirthChartResult;
+      setResult(chartResult);
       writeSessionProfile(currentProfile(dstChoice));
+      // Hand the Sun sign to the horoscope so the daily page opens on "their" card.
+      if (isKnownSign(chartResult.chart.sunSign)) writeStoredSign(chartResult.chart.sunSign);
       trackEvent("chart_generated");
+      markJourneyStep("birth_chart");
     } catch (err) {
       console.error("[birth-chart] request failed", err);
       setError(err instanceof TypeError ? t("errorNetwork") : (err as Error).message);
@@ -322,6 +329,7 @@ export function BirthChartForm() {
     const award = getAwardSelection(chart, locale);
 
     function askFromChart(question: string) {
+      trackEvent("chart_to_astrologer", null, null, "question");
       queuePendingQuestion(question);
       router.push("/ai-astrologer");
     }
@@ -614,6 +622,7 @@ export function BirthChartForm() {
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/ai-astrologer"
+              onClick={() => trackEvent("chart_to_astrologer", null, null, "cta")}
               className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
             >
               {t("continueAstrologer")}
@@ -628,6 +637,8 @@ export function BirthChartForm() {
         </div>
 
         <ChartAwardCard selection={award} locale={locale} onAsk={askFromChart} />
+
+        <NextStepCard locale={locale} current="birth_chart" />
       </div>
     );
   }

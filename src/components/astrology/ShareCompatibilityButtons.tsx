@@ -59,7 +59,7 @@ export function ShareCompatibilityButtons({
         if (old) URL.revokeObjectURL(old);
         return URL.createObjectURL(blob);
       });
-      trackEvent("share_created");
+      trackEvent("share_created", null, null, "compatibility");
       setNotice(t("done"));
     } catch {
       setError(t("error"));
@@ -162,6 +162,7 @@ export function ShareCompatibilityButtons({
               </button>
             </div>
             <SharePlatformRow
+              detail="compatibility"
               audience={audience}
               shareText={shareText}
               url={typeof window !== "undefined" ? window.location.href : "https://vorunea.com"}

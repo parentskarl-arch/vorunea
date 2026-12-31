@@ -7,6 +7,8 @@ import type { DeepReading } from "@/features/ai-reading/interpreter";
 import { TOPIC_IDS, TOPIC_LABELS, type TopicId } from "@/features/ai-reading/questions";
 import type { Locale } from "@/types";
 import { trackEvent } from "@/lib/analytics";
+import { markJourneyStep } from "@/lib/journey-store";
+import { NextStepCard } from "./NextStepCard";
 import { takePendingQuestion } from "@/lib/pending-question";
 import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
 import { ProfileReuseBar } from "./ProfileReuseBar";
@@ -119,10 +121,12 @@ export function AstrologerPanel() {
       writeSessionProfile(effective);
       if (data.kind === "reading") {
         trackEvent("reading_generated");
+        markJourneyStep("astrologer");
         setReading(data.reading as DeepReading);
         setFacts(Array.isArray(data.facts) ? data.facts : []);
         setAnswers([]);
       } else {
+        trackEvent("astrologer_question");
         setFacts(Array.isArray(data.facts) ? data.facts : []);
         setAnswers((prev) => [
           {
@@ -337,6 +341,8 @@ export function AstrologerPanel() {
             </div>
           </div>
           )}
+
+          <NextStepCard locale={locale} current="astrologer" />
 
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
             <h3 className="text-lg font-semibold text-[var(--accent-soft)]">{t("chatTitle")}</h3>

@@ -1,8 +1,9 @@
 /**
  * Privacy-preserving conversion counters.
  *
- * Records only an event name, coarse campaign source and optional video label
- * — never birth dates, times, coordinates, names, IP addresses or cookies.
+ * Records only an event name, coarse campaign source, an optional enum-like
+ * detail label (a zodiac id, a share surface, a next-step target…) — never
+ * birth dates, times, coordinates, names, free text, IP addresses or cookies.
  * Local counters live in localStorage; aggregate counters can be posted to
  * /api/events for product analytics, with no cross-site tracking.
  */
@@ -25,6 +26,18 @@ export const EVENT_NAMES = [
   "article_to_tool_click",
   "daily_card_view",
   "daily_card_complete",
+  // Journey + funnel events (see src/features/metrics/funnels.ts for the口径).
+  "daily_card_redraw",
+  "horoscope_sign_selected",
+  "horoscope_interaction_click",
+  "horoscope_history_view",
+  "birth_chart_view",
+  "chart_to_astrologer",
+  "compatibility_view",
+  "astrologer_view",
+  "astrologer_question",
+  "next_step_click",
+  "return_visit",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];
@@ -43,6 +56,60 @@ export type EventSource = (typeof ALLOWED_SOURCES)[number];
 /** Only lowercase ASCII slugs are accepted as campaign labels, preventing PII in URLs. */
 export const CAMPAIGN_PATTERN = /^[a-z0-9_]{1,40}$/;
 export const NO_CAMPAIGN = "none";
+
+/**
+ * Detail is a closed enum attached to an event: which sign was picked, which
+ * share surface was used, which next step was clicked, which feature was
+ * revisited. Anything outside this list collapses to "none", so no free text
+ * (and no PII) can ever travel in this field.
+ */
+export const ALLOWED_DETAILS = [
+  "none",
+  // share surfaces
+  "daily_card",
+  "chart",
+  "chart_award",
+  "compatibility",
+  "platform",
+  // horoscope interaction (evening check-in index)
+  "evening_0",
+  "evening_1",
+  "evening_2",
+  // return visits
+  "daily_draw",
+  "daily_draw_d1",
+  "daily_draw_dn",
+  "horoscope",
+  "birth_chart",
+  "astrologer",
+  "compatibility",
+  // next-step targets and chart → astrologer hand-off
+  "weekly",
+  "monthly",
+  "cta",
+  "question",
+  "award",
+  // zodiac sign ids
+  "aries",
+  "taurus",
+  "gemini",
+  "cancer",
+  "leo",
+  "virgo",
+  "libra",
+  "scorpio",
+  "sagittarius",
+  "capricorn",
+  "aquarius",
+  "pisces",
+] as const;
+export type EventDetail = (typeof ALLOWED_DETAILS)[number];
+export const NO_DETAIL = "none";
+
+export function normalizeDetail(raw: string | null | undefined): string {
+  const s = (raw ?? "").trim().toLowerCase();
+  return (ALLOWED_DETAILS as readonly string[]).includes(s) ? s : NO_DETAIL;
+}
 
 const UTM_SESSION_KEY = "vorunea.utm.v1";
 
@@ -121,18 +188,25 @@ export function trackStartOnce(name: EventName): void {
 export function trackEvent(
   name: EventName,
   source?: string | null,
-  campaign?: string | null
+  campaign?: string | null,
+  detail?: string | null
 ): void {
   recordLocalEvent(name);
   const session = readUtmSession();
   const normalizedSource = source ? normalizeSource(source) : session?.source;
   const normalizedCampaign =
     campaign !== undefined ? normalizeCampaign(campaign) : (session?.campaign ?? NO_CAMPAIGN);
+  const normalizedDetail = normalizeDetail(detail);
   try {
     void fetch("/api/events", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: name, source: normalizedSource, campaign: normalizedCampaign }),
+      body: JSON.stringify({
+        event: name,
+        source: normalizedSource,
+        campaign: normalizedCampaign,
+        detail: normalizedDetail,
+      }),
       keepalive: true,
     }).catch(() => undefined);
   } catch {

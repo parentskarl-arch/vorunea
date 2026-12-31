@@ -17,10 +17,12 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { get, put, BlobAccessError, BlobPreconditionFailedError } from "@vercel/blob";
 import {
+  ALLOWED_DETAILS,
   ALLOWED_SOURCES,
   CAMPAIGN_PATTERN,
   EVENT_NAMES,
   NO_CAMPAIGN,
+  NO_DETAIL,
   type EventName,
   type EventSource,
 } from "./analytics";
@@ -32,6 +34,7 @@ export interface EventBreakdownRow {
   event: string;
   source: string;
   campaign: string;
+  detail: string;
   count: number;
 }
 
@@ -43,6 +46,10 @@ export interface EventSnapshot {
   byEvent: Record<string, number>;
   bySource: Record<string, number>;
   byCampaign: Record<string, number>;
+  /** `${event}|${detail}` -> count; the detail dimension behind per-sign / per-surface funnels. */
+  byEventDetail: Record<string, number>;
+  /** `${day}|${event}` -> count; lets the report join a day against the day before. */
+  byDayEvent: Record<string, number>;
   byDay: Record<string, number>;
   breakdown: Array<Omit<EventBreakdownRow, "day">>;
   breakdownTruncated: boolean;
@@ -91,9 +98,10 @@ export function keyFor(
   day: string,
   event: string,
   source: string,
-  campaign: string
+  campaign: string,
+  detail: string = NO_DETAIL
 ): string {
-  return `${day}|${event}|${source}|${campaign}`;
+  return `${day}|${event}|${source}|${campaign}|${detail}`;
 }
 
 function blobConfigured(): boolean {
@@ -117,10 +125,13 @@ function sanitizeCounts(input: unknown): Counts {
   for (const [key, value] of entries) {
     if (typeof key !== "string" || typeof value !== "number") continue;
     if (!Number.isSafeInteger(value) || value < 1) continue;
-    const [day, event, source, campaign] = key.split("|");
-    if (partsInvalid(day, event, source, campaign)) continue;
+    const [day, event, source, campaign, rawDetail] = key.split("|");
+    // Legacy keys written before the detail dimension carry four fields.
+    const detail = rawDetail ?? NO_DETAIL;
+    if (partsInvalid(day, event, source, campaign, detail)) continue;
     if (day < earliest || day > utcDay(1)) continue;
-    out.set(key, (out.get(key) ?? 0) + value);
+    const normalized = keyFor(day, event, source, campaign, detail);
+    out.set(normalized, (out.get(normalized) ?? 0) + value);
   }
   return out;
 }
@@ -129,7 +140,8 @@ function partsInvalid(
   day: string | undefined,
   event: string | undefined,
   source: string | undefined,
-  campaign: string | undefined
+  campaign: string | undefined,
+  detail: string | undefined = NO_DETAIL
 ): boolean {
   return (
     !day ||
@@ -139,7 +151,9 @@ function partsInvalid(
     !source ||
     !(ALLOWED_SOURCES as readonly string[]).includes(source) ||
     !campaign ||
-    (campaign !== NO_CAMPAIGN && !CAMPAIGN_PATTERN.test(campaign))
+    (campaign !== NO_CAMPAIGN && !CAMPAIGN_PATTERN.test(campaign)) ||
+    !detail ||
+    !(ALLOWED_DETAILS as readonly string[]).includes(detail)
   );
 }
 
@@ -290,10 +304,11 @@ export async function flushEvents(): Promise<void> {
 export async function incrementEvent(
   name: EventName,
   source: EventSource,
-  campaign: string
+  campaign: string,
+  detail: string = NO_DETAIL
 ): Promise<void> {
   const st = state();
-  const key = keyFor(utcDay(), name, source, campaign);
+  const key = keyFor(utcDay(), name, source, campaign, detail);
   st.pending.set(key, (st.pending.get(key) ?? 0) + 1);
   // Serverless instances can freeze immediately after the response, so always
   // await the durable write instead of relying on a delayed timer.
@@ -325,27 +340,25 @@ export async function readEventSnapshot(params: URLSearchParams): Promise<EventS
   const byEvent: Record<string, number> = {};
   const bySource: Record<string, number> = {};
   const byCampaign: Record<string, number> = {};
+  const byEventDetail: Record<string, number> = {};
+  const byDayEvent: Record<string, number> = {};
   const byDay: Record<string, number> = {};
   const rows: EventBreakdownRow[] = [];
   let total = 0;
   for (const [key, count] of counts) {
-    const [day, event, source, campaign] = key.split("|");
-    if (partsInvalid(day, event, source, campaign)) continue;
+    const [day, event, source, campaign, rawDetail] = key.split("|");
+    const detail = rawDetail ?? NO_DETAIL;
+    if (partsInvalid(day, event, source, campaign, detail)) continue;
     if (day < from || day > to) continue;
     byEvent[event] = (byEvent[event] ?? 0) + count;
     bySource[source] = (bySource[source] ?? 0) + count;
     byCampaign[campaign] = (byCampaign[campaign] ?? 0) + count;
+    byEventDetail[`${event}|${detail}`] = (byEventDetail[`${event}|${detail}`] ?? 0) + count;
+    byDayEvent[`${day}|${event}`] = (byDayEvent[`${day}|${event}`] ?? 0) + count;
     byDay[day] = (byDay[day] ?? 0) + count;
-    rows.push({ day, event, source, campaign, count });
+    rows.push({ day, event, source, campaign, detail, count });
     total += count;
   }
-  rows.sort(
-    (a, b) =>
-      b.count - a.count ||
-      b.day.localeCompare(a.day) ||
-      a.event.localeCompare(b.event) ||
-      a.campaign.localeCompare(b.campaign)
-  );
   const note =
     st.mode === "blob"
       ? "Durable anonymous aggregate counters in a private Vercel Blob file; retained for 90 days."
@@ -360,8 +373,20 @@ export async function readEventSnapshot(params: URLSearchParams): Promise<EventS
     byEvent,
     bySource,
     byCampaign,
+    byEventDetail,
+    byDayEvent,
     byDay,
-    breakdown: rows.slice(0, 100).map(({ day: _day, ...rest }) => rest),
+    breakdown: rows
+      .sort(
+        (a, b) =>
+          b.count - a.count ||
+          b.day.localeCompare(a.day) ||
+          a.event.localeCompare(b.event) ||
+          a.campaign.localeCompare(b.campaign) ||
+          a.detail.localeCompare(b.detail)
+      )
+      .slice(0, 100)
+      .map(({ day: _day, ...rest }) => rest),
     breakdownTruncated: rows.length > 100,
     storage: st.mode,
     note,

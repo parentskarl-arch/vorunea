@@ -71,11 +71,17 @@ await check("homepage JSON-LD parses with WebApplication and FAQPage in both loc
     assert.equal(r.status, 200, `${pathname} -> ${r.status}`);
     const html = await r.text();
     const matches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-    assert.equal(matches.length, 1, `${pathname}: expected one JSON-LD script`);
-    const raw = matches[0][1];
-    assert.ok(!raw.includes("</script>"));
-    const data = JSON.parse(raw);
-    assert.equal(data["@context"], "https://schema.org");
+    // Layout emits site-level Organization + WebSite; the homepage adds its own WebApplication + FAQPage graph.
+    assert.ok(matches.length >= 2, `${pathname}: expected site + page JSON-LD scripts, got ${matches.length}`);
+    const parsed = matches.map((m) => JSON.parse(m[1]));
+    for (const [i, raw] of matches.map((m, idx) => [idx, m[1]])) {
+      assert.ok(!raw.includes("</script>"));
+      assert.equal(parsed[i]["@context"], "https://schema.org");
+    }
+    const siteGraph = parsed.find((d) => (d["@graph"] ?? []).some((x) => x["@type"] === "Organization"));
+    assert.ok(siteGraph, `${pathname}: missing site-level Organization/WebSite JSON-LD`);
+    const data = parsed.find((d) => (d["@graph"] ?? []).some((x) => x["@type"] === "WebApplication"));
+    assert.ok(data, `${pathname}: missing WebApplication/FAQPage JSON-LD`);
     const app = data["@graph"].find((x) => x["@type"] === "WebApplication");
     const faq = data["@graph"].find((x) => x["@type"] === "FAQPage");
     assert.ok(app && faq, `${pathname}: missing graph types`);

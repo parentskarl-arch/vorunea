@@ -1,0 +1,499 @@
+{
+  "from": "2026-12-31",
+  "to": "2026-12-31",
+  "total": 11,
+  "features": [
+    {
+      "id": "daily_draw",
+      "label": {
+        "zh": "每日星签",
+        "en": "Daily Draw"
+      },
+      "rows": [
+        {
+          "key": "view",
+          "label": {
+            "zh": "访问",
+            "en": "Visits"
+          },
+          "value": 1,
+          "base": null,
+          "rate": null,
+          "rule": {
+            "zh": "daily_card_view 次数（进入星签页）",
+            "en": "daily_card_view events (opened the draw page)"
+          }
+        },
+        {
+          "key": "first_rate",
+          "label": {
+            "zh": "首签率",
+            "en": "First-draw rate"
+          },
+          "value": 1,
+          "base": 1,
+          "rate": 1,
+          "rule": {
+            "zh": "daily_card_complete / daily_card_view（当天第一张完成 / 访问）",
+            "en": "daily_card_complete / daily_card_view"
+          }
+        },
+        {
+          "key": "redraw_rate",
+          "label": {
+            "zh": "二次抽签率",
+            "en": "Redraw rate"
+          },
+          "value": 0,
+          "base": 1,
+          "rate": 0,
+          "rule": {
+            "zh": "daily_card_redraw / daily_card_complete（花星尘再抽 / 首签完成）",
+            "en": "daily_card_redraw / daily_card_complete"
+          }
+        },
+        {
+          "key": "share_rate",
+          "label": {
+            "zh": "分享率",
+            "en": "Share rate"
+          },
+          "value": 0,
+          "base": 1,
+          "rate": 0,
+          "rule": {
+            "zh": "share_created(daily_card) / daily_card_complete",
+            "en": "share_created(daily_card) / daily_card_complete"
+          }
+        },
+        {
+          "key": "next_day_return_rate",
+          "label": {
+            "zh": "次日回访率",
+            "en": "Next-day return rate"
+          },
+          "value": 1,
+          "base": 0,
+          "rate": null,
+          "rule": {
+            "zh": "return_visit(daily_draw_d1) / 前一日 daily_card_complete 之和（本机按日去重）",
+            "en": "return_visit(daily_draw_d1) / previous-day daily_card_complete (device-deduped per day)"
+          }
+        },
+        {
+          "key": "return_later",
+          "label": {
+            "zh": "隔日回访（次日后）",
+            "en": "Returned after a longer gap"
+          },
+          "value": 0,
+          "base": null,
+          "rate": null,
+          "rule": {
+            "zh": "return_visit(daily_draw_dn)，隔 2 天及以上再次打开",
+            "en": "return_visit(daily_draw_dn): reopened 2+ days later"
+          }
+        }
+      ]
+    },
+    {
+      "id": "horoscope",
+      "label": {
+        "zh": "每日运势",
+        "en": "Daily Horoscope"
+      },
+      "rows": [
+        {
+          "key": "view",
+          "label": {
+            "zh": "访问",
+            "en": "Visits"
+          },
+          "value": 3,
+          "base": null,
+          "rate": null,
+          "rule": {
+            "zh": "horoscope_daily_visit 次数",
+            "en": "horoscope_daily_visit events"
+          }
+        },
+        {
+          "key": "sign_rate",
+          "label": {
+            "zh": "十二星座选择率",
+            "en": "Sign-selection rate"
+          },
+          "value": 1,
+          "base": 3,
+          "rate": 0.3333333333333333,
+          "rule": {
+            "zh": "horoscope_sign_selected / horoscope_daily_visit",
+            "en": "horoscope_sign_selected / horoscope_daily_visit"
+          }
+        },
+        {
+          "key": "interaction_rate",
+          "label": {
+            "zh": "互动点击率",
+            "en": "Interaction rate"
+          },
+          "value": 1,
+          "base": 3,
+          "rate": 0.3333333333333333,
+          "rule": {
+            "zh": "horoscope_interaction_click（晚间自评选项）/ horoscope_daily_visit",
+            "en": "horoscope_interaction_click (evening check-in) / horoscope_daily_visit"
+          }
+        },
+        {
+          "key": "history_rate",
+          "label": {
+            "zh": "历史回看率",
+            "en": "Past-date view rate"
+          },
+          "value": 1,
+          "base": 3,
+          "rate": 0.3333333333333333,
+          "rule": {
+            "zh": "horoscope_history_view（打开非今天的日期）/ horoscope_daily_visit",
+            "en": "horoscope_history_view (opened a past date) / horoscope_daily_visit"
+          }
+        },
+        {
+          "key": "weekly_monthly",
+          "label": {
+            "zh": "周运 / 月运访问",
+            "en": "Weekly / Monthly visits"
+          },
+          "value": 0,
+          "base": null,
+          "rate": null,
+          "rule": {
+            "zh": "horoscope_weekly_visit + horoscope_monthly_visit",
+            "en": "horoscope_weekly_visit + horoscope_monthly_visit"
+          }
+        }
+      ]
+    },
+    {
+      "id": "birth_chart",
+      "label": {
+        "zh": "出生星盘",
+        "en": "Birth Chart"
+      },
+      "rows": [
+        {
+          "key": "view",
+          "label": {
+            "zh": "访问",
+            "en": "Visits"
+          },
+          "value": 0,
+          "base": null,
+          "rate": null,
+          "rule": {
+            "zh": "birth_chart_view 次数",
+            "en": "birth_chart_view events"
+          }
+        },
+        {
+          "key": "start_rate",
+          "label": {
+            "zh": "开始填写率",
+            "en": "Form-start rate"
+          },
+          "value": 0,
+          "base": 0,
+          "rate": null,
+          "rule": {
+            "zh": "birth_chart_start / birth_chart_view",
+            "en": "birth_chart_start / birth_chart_view"
+          }
+        },
+        {
+          "key": "success_rate",
+          "label": {
+            "zh": "成功计算率",
+            "en": "Calculation-success rate"
+          },
+          "value": 0,
+          "base": 0,
+          "rate": null,
+          "rule": {
+            "zh": "chart_generated / birth_chart_start",
+            "en": "chart_generated / birth_chart_start"
+          }
+        },
+        {
+          "key": "to_astrologer_rate",
+          "label": {
+            "zh": "进入 AI 占星师比例",
+            "en": "Hand-off to AI astrologer"
+          },
+          "value": 0,
+          "base": 0,
+          "rate": null,
+          "rule": {
+            "zh": "chart_to_astrologer（点击入口或「问 AI」）/ chart_generated",
+            "en": "chart_to_astrologer (CTA or ask-AI) / chart_generated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compatibility",
+      "label": {
+        "zh": "爱情合盘",
+        "en": "Compatibility"
+      },
+      "rows": [
+        {
+          "key": "view",
+          "label": {
+            "zh": "访问",
+            "en": "Visits"
+          },
+          "value": 0,
+          "base": null,
+          "rate": null,
+          "rule": {
+            "zh": "compatibility_view 次数",
+            "en": "compatibility_view events"
+          }
+        },
+        {
+          "key": "start_rate",
+          "label": {
+            "zh": "开始填写率",
+            "en": "Form-start rate"
+          },
+          "value": 0,
+          "base": 0,
+          "rate": null,
+          "rule": {
+            "zh": "compatibility_start / compatibility_view",
+            "en": "compatibility_start / compatibility_view"
+          }
+        },
+        {
+          "key": "success_rate",
+          "label": {
+            "zh": "成功计算率",
+            "en": "Calculation-success rate"
+          },
+          "value": 0,
+          "base": 0,
+          "rate": null,
+          "rule": {
+            "zh": "compatibility_generated / compatibility_start",
+            "en": "compatibility_generated / compatibility_start"
+          }
+        },
+        {
+          "key": "share_rate",
+          "label": {
+            "zh": "分享率",
+            "en": "Share rate"
+          },
+          "value": 0,
+          "base": 0,
+          "rate": null,
+          "rule": {
+            "zh": "share_created(compatibility) / compatibility_generated",
+            "en": "share_created(compatibility) / compatibility_generated"
+          }
+        }
+      ]
+    },
+    {
+      "id": "astrologer",
+      "label": {
+        "zh": "AI 占星师",
+        "en": "AI Astrologer"
+      },
+      "rows": [
+        {
+          "key": "view",
+          "label": {
+            "zh": "访问",
+            "en": "Visits"
+          },
+          "value": 1,
+          "base": null,
+          "rate": null,
+          "rule": {
+            "zh": "astrologer_view 次数",
+            "en": "astrologer_view events"
+          }
+        },
+        {
+          "key": "reading_rate",
+          "label": {
+            "zh": "首次解读完成率",
+            "en": "First-reading completion"
+          },
+          "value": 0,
+          "base": 1,
+          "rate": 0,
+          "rule": {
+            "zh": "reading_generated / astrologer_view",
+            "en": "reading_generated / astrologer_view"
+          }
+        },
+        {
+          "key": "question_rate",
+          "label": {
+            "zh": "后续提问率",
+            "en": "Follow-up question rate"
+          },
+          "value": 0,
+          "base": 0,
+          "rate": null,
+          "rule": {
+            "zh": "astrologer_question / reading_generated",
+            "en": "astrologer_question / reading_generated"
+          }
+        },
+        {
+          "key": "return_rate",
+          "label": {
+            "zh": "回访率",
+            "en": "Return rate"
+          },
+          "value": 0,
+          "base": 1,
+          "rate": 0,
+          "rule": {
+            "zh": "return_visit(astrologer) / astrologer_view（同期近似，本机按日去重）",
+            "en": "return_visit(astrologer) / astrologer_view (same-period proxy, device-deduped)"
+          }
+        }
+      ]
+    }
+  ],
+  "signDistribution": [
+    {
+      "sign": "aries",
+      "count": 1,
+      "share": 1
+    },
+    {
+      "sign": "taurus",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "gemini",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "cancer",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "leo",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "virgo",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "libra",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "scorpio",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "sagittarius",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "capricorn",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "aquarius",
+      "count": 0,
+      "share": 0
+    },
+    {
+      "sign": "pisces",
+      "count": 0,
+      "share": 0
+    }
+  ],
+  "nextStepClicks": [
+    {
+      "target": "astrologer",
+      "count": 1
+    }
+  ],
+  "ranking": [
+    {
+      "id": "horoscope",
+      "label": {
+        "zh": "每日运势",
+        "en": "Daily Horoscope"
+      },
+      "visits": 3,
+      "completions": 1,
+      "shares": 0,
+      "returns": 0
+    },
+    {
+      "id": "daily_draw",
+      "label": {
+        "zh": "每日星签",
+        "en": "Daily Draw"
+      },
+      "visits": 1,
+      "completions": 1,
+      "shares": 0,
+      "returns": 1
+    },
+    {
+      "id": "astrologer",
+      "label": {
+        "zh": "AI 占星师",
+        "en": "AI Astrologer"
+      },
+      "visits": 1,
+      "completions": 0,
+      "shares": 0,
+      "returns": 0
+    },
+    {
+      "id": "birth_chart",
+      "label": {
+        "zh": "出生星盘",
+        "en": "Birth Chart"
+      },
+      "visits": 0,
+      "completions": 0,
+      "shares": 0,
+      "returns": 0
+    },
+    {
+      "id": "compatibility",
+      "label": {
+        "zh": "爱情合盘",
+        "en": "Compatibility"
+      },
+      "visits": 0,
+      "completions": 0,
+      "shares": 0,
+      "returns": 0
+    }
+  ]
+}

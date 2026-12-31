@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ZodiacStrip } from "@/components/astrology/ZodiacStrip";
+import { JourneyResume } from "@/components/astrology/JourneyResume";
 import { pageMetadata } from "@/lib/seo";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { homeStructuredData, serializeJsonLd } from "@/lib/structured-data";
@@ -73,6 +74,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <JourneyResume locale={lang} />
 
       <section className="mx-auto max-w-6xl px-5">
         <Link
