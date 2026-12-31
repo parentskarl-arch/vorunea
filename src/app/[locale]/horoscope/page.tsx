@@ -19,7 +19,7 @@ import {
 } from "@/features/horoscope/calculator";
 import { WeatherContextCard } from "@/components/astrology/WeatherContextCard";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
-import { HoroscopeVisitTracker } from "@/components/astrology/HoroscopeVisitTracker";
+import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { HoroscopePointsGrant } from "@/components/astrology/HoroscopePointsGrant";
 import { LocalDateSync } from "@/components/astrology/LocalDateSync";
 import { DailyActionPanel } from "@/components/astrology/DailyActionPanel";
@@ -79,7 +79,7 @@ export default async function HoroscopePage({
         <LocalDateSync renderedDate={date} />
       </Suspense>
       <HoroscopePointsGrant />
-      <HoroscopeVisitTracker event="horoscope_daily_visit" />
+      <PageVisitTracker event="horoscope_daily_visit" />
       <div className="mb-8 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea · DAILY HOROSCOPE</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>

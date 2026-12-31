@@ -25,7 +25,7 @@ import { SaveProfileButton } from "./SaveProfileButton";
 import { ProfileReuseBar } from "./ProfileReuseBar";
 import type { BirthProfileState } from "./BirthProfileFields";
 import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackStartOnce } from "@/lib/analytics";
 
 interface BirthChartResult {
   chart: ComputedChart;
@@ -216,8 +216,13 @@ export function BirthChartForm() {
     }
   }
 
+  function markStart() {
+    trackStartOnce("birth_chart_start");
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    markStart();
     setError(null);
     setDstOptions(null);
 
@@ -630,6 +635,7 @@ export function BirthChartForm() {
   return (
     <form
       onSubmit={handleSubmit}
+      onChange={markStart}
       className="mx-auto max-w-2xl space-y-5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-9"
     >
       <ProfileReuseBar

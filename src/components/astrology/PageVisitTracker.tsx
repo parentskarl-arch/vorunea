@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 import { captureUtmFromUrl, trackEvent, type EventName } from "@/lib/analytics";
 
-/** Anonymous visit counter for daily / weekly / monthly horoscope pages. */
-export function HoroscopeVisitTracker({ event }: { event: EventName }) {
+/** Anonymous visit counter for horoscope, content and tool-entry pages. */
+export function PageVisitTracker({ event }: { event: EventName }) {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const session = captureUtmFromUrl();

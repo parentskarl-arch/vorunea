@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "@/i18n/navigation";
+import { TrackedToolLink, isToolHref } from "./TrackedToolLink";
 
 /** Renders the small Markdown subset used by journal drafts without raw HTML. */
 function inline(text: string): React.ReactNode[] {
@@ -18,7 +19,9 @@ function inline(text: string): React.ReactNode[] {
     } else {
       const link = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (link && (link[2].startsWith("/") || link[2].startsWith("#"))) {
-        nodes.push(<Link key={key++} href={link[2]} className="text-[var(--accent)] hover:underline">{link[1]}</Link>);
+        nodes.push(isToolHref(link[2])
+          ? <TrackedToolLink key={key++} href={link[2]} className="text-[var(--accent)] hover:underline">{link[1]}</TrackedToolLink>
+          : <Link key={key++} href={link[2]} className="text-[var(--accent)] hover:underline">{link[1]}</Link>);
       } else if (link) {
         nodes.push(link[1]);
       }

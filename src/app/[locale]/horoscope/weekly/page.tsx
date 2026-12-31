@@ -16,7 +16,7 @@ import {
 } from "@/features/horoscope/period-reading";
 import { dateOrdinal, isValidDateStr, utcToday } from "@/features/horoscope/calculator";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
-import { HoroscopeVisitTracker } from "@/components/astrology/HoroscopeVisitTracker";
+import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
 
@@ -63,7 +63,7 @@ export default async function WeeklyHoroscopePage({
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-14">
-      <HoroscopeVisitTracker event="horoscope_weekly_visit" />
+      <PageVisitTracker event="horoscope_weekly_visit" />
       <div className="mb-8 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea · WEEKLY HOROSCOPE</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>

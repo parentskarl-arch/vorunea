@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { JournalBody } from "@/components/astrology/JournalBody";
+import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
+import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
 import { getAllSlugs, getEntryBySlug, getRelatedEntries } from "@/features/journal/content";
 import { JOURNAL_COPY } from "@/features/journal/copy";
 import type { Locale } from "@/types";
@@ -44,6 +46,7 @@ export default async function JournalEntryPage({
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
+      <PageVisitTracker event="article_view" />
       <Link href="/journal" className="-my-3 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline">
         ← {c.back}
       </Link>
@@ -93,9 +96,9 @@ export default async function JournalEntryPage({
         <p className="text-xs tracking-[0.2em] text-[var(--accent)]">{entry.product || c.featureTitle}</p>
         <h2 className="mt-2 text-base font-semibold">{c.featureTitle}</h2>
         <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{c.featureBody}</p>
-        <Link href="/birth-chart" className="-my-2 mt-4 inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[#0a0e1e]">
+        <TrackedToolLink href="/birth-chart" className="-my-2 mt-4 inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[#0a0e1e]">
           {c.featureButton}
-        </Link>
+        </TrackedToolLink>
       </section>
 
       <p className="mt-8 text-xs leading-6 text-[var(--muted)]">{c.disclaimer}</p>

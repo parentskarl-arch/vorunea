@@ -19,6 +19,10 @@ export const EVENT_NAMES = [
   "compatibility_generated",
   "share_created",
   "profile_saved",
+  "birth_chart_start",
+  "compatibility_start",
+  "article_view",
+  "article_to_tool_click",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];
@@ -86,6 +90,19 @@ export function readUtmSession(): UtmSession | null {
   } catch {
     return null;
   }
+}
+
+const startedInTab = new Set<string>();
+
+/**
+ * Fires a start-of-flow event at most once per open tab session, so the first
+ * form interaction is counted once even if the user keeps typing.
+ */
+export function trackStartOnce(name: EventName): void {
+  if (typeof window === "undefined") return;
+  if (startedInTab.has(name)) return;
+  startedInTab.add(name);
+  trackEvent(name);
 }
 
 export function trackEvent(

@@ -1,6 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import { getCalendarEntries, parseCalendarSkyDates } from "@/features/journal/content";
 import { JOURNAL_COPY } from "@/features/journal/copy";
+import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
 
@@ -74,12 +75,12 @@ export default async function CosmicCalendarPage({ params }: { params: Promise<{
         <h2 className="text-base font-semibold">{c.chartTitle}</h2>
         <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{c.chartBody}</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href="/birth-chart" className="-my-2 inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[#0a0e1e]">
+          <TrackedToolLink href="/birth-chart" className="-my-2 inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[#0a0e1e]">
             {c.chartButton}
-          </Link>
-          <Link href="/horoscope/monthly" className="-my-2 inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] px-5 text-xs text-[var(--accent-soft)]">
+          </TrackedToolLink>
+          <TrackedToolLink href="/horoscope/monthly" className="-my-2 inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] px-5 text-xs text-[var(--accent-soft)]">
             {c.monthlyHoroscopeButton}
-          </Link>
+          </TrackedToolLink>
         </div>
       </section>
 

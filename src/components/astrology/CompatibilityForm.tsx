@@ -7,7 +7,7 @@ import type { CompatibilityMetrics, SynastryAspect } from "@/features/compatibil
 import type { CompatibilityReading } from "@/features/compatibility/interpretation";
 import type { ComputedChart } from "@/features/birth-chart/calculator";
 import type { Locale } from "@/types";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackStartOnce } from "@/lib/analytics";
 import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
 import { ProfileReuseBar } from "./ProfileReuseBar";
 import {
@@ -61,7 +61,12 @@ export function CompatibilityForm() {
     setError(null);
   }
 
+  function markStart() {
+    trackStartOnce("compatibility_start");
+  }
+
   async function submit(choice?: "first" | "second", person?: "a" | "b") {
+    markStart();
     const pa = buildBirthPayload(choice && person === "a" ? { ...a, dstChoice: choice } : a, locale);
     const pb = buildBirthPayload(choice && person === "b" ? { ...b, dstChoice: choice } : b, locale);
     if (!pa.payload || !pb.payload) {
@@ -244,6 +249,7 @@ export function CompatibilityForm() {
   return (
     <form
       onSubmit={(e) => { e.preventDefault(); void submit(); }}
+      onChange={markStart}
       className="mx-auto max-w-4xl space-y-6"
     >
       <div className="grid gap-6 md:grid-cols-2">
