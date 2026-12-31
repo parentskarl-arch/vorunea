@@ -1,0 +1,42 @@
+# Vorunea
+
+> Vorunea is a bilingual (English / 中文) astrology web app. It computes real astronomical positions for a birth chart, daily horoscopes, a daily star card, relationship compatibility and an AI astrologer that reads from the computed chart rather than inventing one. Content is for entertainment and self-exploration; it does not predict outcomes or replace professional advice. All tools work without an account, and birth details are used only for the calculation and are not stored on the server.
+
+## Core tools (English)
+
+- [Home](https://vorunea.com/en): entry point with links to every tool.
+- [Birth chart](https://vorunea.com/en/birth-chart): planet positions, houses, aspects and a written reading from an Equal House calculation.
+- [Daily horoscope](https://vorunea.com/en/horoscope): today's sky, moon sign and a per-sign forecast computed from real transits.
+- [Weekly horoscope](https://vorunea.com/en/horoscope/weekly) and [monthly horoscope](https://vorunea.com/en/horoscope/monthly): the same real-sky data aggregated across the week and month.
+- [Daily star card](https://vorunea.com/en/daily-draw): one card per day with a reflection prompt and a small action; deterministic rotation, same card for everyone on a given date.
+- [Compatibility](https://vorunea.com/en/compatibility): a two-person comparison read as themes, not as a score about whether a relationship will last.
+- [AI astrologer](https://vorunea.com/en/ai-astrologer): question answering grounded in the user's computed chart.
+- [Cosmic calendar](https://vorunea.com/en/cosmic-calendar): a year of astronomical events (lunations, retrogrades, sign ingresses) computed from ephemeris data.
+
+## Zodiac sign profiles (English)
+
+- [All twelve signs](https://vorunea.com/en/zodiac)
+- [Aries](https://vorunea.com/en/zodiac/aries) · [Taurus](https://vorunea.com/en/zodiac/taurus) · [Gemini](https://vorunea.com/en/zodiac/gemini) · [Cancer](https://vorunea.com/en/zodiac/cancer) · [Leo](https://vorunea.com/en/zodiac/leo) · [Virgo](https://vorunea.com/en/zodiac/virgo) · [Libra](https://vorunea.com/en/zodiac/libra) · [Scorpio](https://vorunea.com/en/zodiac/scorpio) · [Sagittarius](https://vorunea.com/en/zodiac/sagittarius) · [Capricorn](https://vorunea.com/en/zodiac/capricorn) · [Aquarius](https://vorunea.com/en/zodiac/aquarius) · [Pisces](https://vorunea.com/en/zodiac/pisces)
+
+## Journal (English)
+
+- [Journal index](https://vorunea.com/en/journal)
+- [This month in the cosmos](https://vorunea.com/en/journal/2027-01-01-this-month-in-the-cosmos)
+- [What kind of person do you want to be in 2027](https://vorunea.com/en/journal/2027-01-01-what-kind-of-person-do-you-want-to-be-in-2027)
+- [What are Sun, Moon and Rising signs](https://vorunea.com/en/journal/2027-01-02-what-are-sun-moon-and-rising-signs)
+- [Venus sign: how you show love](https://vorunea.com/en/journal/2027-01-15-venus-sign-how-you-show-love)
+- [Mercury sign: how you think](https://vorunea.com/en/journal/2027-02-15-mercury-sign-how-you-think)
+- [The twelve houses explained](https://vorunea.com/en/journal/2027-02-22-twelve-houses-explained)
+- [Moon sign: emotional needs](https://vorunea.com/en/journal/2027-03-08-moon-sign-emotional-needs)
+
+## 中文版本
+
+- [首页](https://vorunea.com/zh)
+- [出生星盘](https://vorunea.com/zh/birth-chart) · [今日运势](https://vorunea.com/zh/horoscope) · [本周运势](https://vorunea.com/zh/horoscope/weekly) · [本月运势](https://vorunea.com/zh/horoscope/monthly) · [每日星签](https://vorunea.com/zh/daily-draw) · [合盘](https://vorunea.com/zh/compatibility) · [AI 占星师](https://vorunea.com/zh/ai-astrologer) · [宇宙日历](https://vorunea.com/zh/cosmic-calendar)
+- [十二星座](https://vorunea.com/zh/zodiac) · [手记](https://vorunea.com/zh/journal)
+
+## Notes for citation
+
+- Chart positions come from an astronomy engine (Equal House system for houses); readings are interpretations of those computed positions.
+- Compatibility pages compare two charts as themes and explicitly avoid predicting whether a relationship will succeed.
+- All pages are available in English under `/en/…` and in Simplified Chinese under `/zh/…`; each page carries reciprocal hreflang links and a canonical URL.

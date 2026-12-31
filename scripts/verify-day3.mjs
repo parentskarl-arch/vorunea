@@ -149,6 +149,10 @@ for (const locale of ["en", "zh"]) {
     const detail = await get(`/${locale}/zodiac/${sign}`);
     assert.equal(detail.status, 200, `${locale}/zodiac/${sign}`);
     assert.ok(detail.text.includes(ZODIAC_PROFILES[sign].overview[locale].slice(0, 20)), `${locale} ${sign} overview`);
+    const siblings = ZODIAC_ORDER.filter(
+      (other) => other !== sign && detail.text.includes(`href="/${locale}/zodiac/${other}"`)
+    ).length;
+    assert.equal(siblings, 11, `${locale} ${sign} links to the other eleven signs`);
   }
   passed += 1;
   console.log(`✓ ${locale}/zodiac/[sign] × 12 detail pages render localized content`);
@@ -163,6 +167,15 @@ for (const locale of ["en", "zh"]) {
   assert.equal(badAgain.status, 404);
   passed += 1;
   console.log(`✓ ${locale}/zodiac/not-a-sign renders 404 (cached status 404)`);
+}
+
+{
+  const llms = await get("/llms.txt");
+  check("llms.txt is served and points at both locale home pages", () => {
+    assert.equal(llms.status, 200);
+    assert.ok(llms.text.includes("https://vorunea.com/en"), "llms.txt missing English home");
+    assert.ok(llms.text.includes("https://vorunea.com/zh"), "llms.txt missing Chinese home");
+  });
 }
 
 // 7. Horoscope pages and homepage link wiring

@@ -150,6 +150,27 @@ export default async function ZodiacSignPage({
         </Link>
       </div>
 
+      <section className="mt-12" aria-labelledby="all-signs-heading">
+        <h2 id="all-signs-heading" className="text-base font-semibold text-[var(--accent)]">
+          {t("title")}
+        </h2>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {ZODIAC_ORDER.filter((item) => item !== id).map((item) => (
+            <Link
+              key={item}
+              href={`/zodiac/${item}`}
+              className="card-hover flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3"
+            >
+              <span className="text-2xl text-[var(--accent)]">{ZODIAC_PROFILES[item].glyph}</span>
+              <span>
+                <span className="block text-sm font-medium text-[var(--foreground)]">{names(item)}</span>
+                <span className="block text-[11px] text-[var(--muted)]">{ZODIAC_PROFILES[item].dateRange[lang]}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <p className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 text-xs leading-6 text-[var(--muted)]">
         {t("disclaimer")}
       </p>
