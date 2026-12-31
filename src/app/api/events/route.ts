@@ -49,10 +49,18 @@ export async function POST(request: Request) {
   const source = parsed.data.source ?? "direct";
   const campaign = parsed.data.campaign ?? NO_CAMPAIGN;
   const detail = parsed.data.detail ?? NO_DETAIL;
-  await incrementEvent(parsed.data.event, source, campaign, detail);
+  const outcome = await incrementEvent(parsed.data.event, source, campaign, detail);
 
   return NextResponse.json(
-    { ok: true, event: parsed.data.event, source, campaign, detail },
+    {
+      ok: true,
+      event: parsed.data.event,
+      source,
+      campaign,
+      detail,
+      persisted: outcome.persisted,
+      ...(outcome.persisted ? {} : { storage: outcome.mode, ...(outcome.error ? { writeError: outcome.error } : {}) }),
+    },
     { headers: { ...limit.headers, "Cache-Control": "no-store" } }
   );
 }

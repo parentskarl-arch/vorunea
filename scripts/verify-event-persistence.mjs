@@ -176,7 +176,14 @@ await check("source and campaign dimensions aggregate per event for attribution"
     after.byEventCampaign[`session_entry|${campaign}`],
     (before.byEventCampaign[`session_entry|${campaign}`] ?? 0) + 1
   );
-  assert.ok(after.byEventCampaign["session_entry|none"] >= 1, "untagged entries stay countable");
+  const untaggedRes = await post("/api/events", { event: "session_entry", source: "direct" });
+  assert.equal(untaggedRes.status, 200);
+  const afterUntagged = await (await get("/api/events")).json();
+  assert.equal(
+    afterUntagged.byEventCampaign["session_entry|none"],
+    (after.byEventCampaign["session_entry|none"] ?? 0) + 1,
+    "untagged entries stay countable"
+  );
   const bad = await post("/api/events", { event: "session_entry", source: "myspace", campaign });
   assert.equal(bad.status, 400, "unknown sources must be rejected");
 });

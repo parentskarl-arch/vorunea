@@ -187,11 +187,7 @@ async function readBlobRaw(st: StoreState): Promise<{ counts: Counts; etag?: str
   }
 }
 
-async function writeBlobRaw(
-  st: StoreState,
-  counts: Counts,
-  etag: string | undefined
-): Promise<void> {
+async function putBlob(st: StoreState, counts: Counts, etag: string | undefined): Promise<void> {
   const options = {
     access: st.blobAccess,
     addRandomSuffix: false,
@@ -213,6 +209,81 @@ async function writeBlobRaw(
     }
     throw error;
   }
+}
+
+function errorCode(error: unknown): string {
+  if (!error || typeof error !== "object") return "unknown";
+  const name = "name" in error && typeof error.name === "string" ? error.name : "Error";
+  const code = "code" in error && typeof error.code === "string" ? `:${error.code}` : "";
+  return `${name}${code}`;
+}
+
+/**
+ * Conditional writes use the ETag from get(). Some Blob deployments return a
+ * quoted ETag that the write endpoint rejects, and a lost conditional write
+ * must never mean a lost event: retry with the unquoted ETag, then fall back
+ * to a plain read-merge-overwrite. Returns what actually happened so the API
+ * can report it instead of claiming success blindly.
+ */
+async function writeBlobSafely(
+  st: StoreState,
+  delta: Counts
+): Promise<{ persisted: boolean; error?: string }> {
+  let lastError: unknown = null;
+  const merge = (base: Counts): Counts => {
+    const next = new Map(base);
+    for (const [key, n] of delta) next.set(key, (next.get(key) ?? 0) + n);
+    prune(next);
+    return next;
+  };
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const { counts, etag } = await readBlobRaw(st);
+    const next = merge(counts);
+    try {
+      await putBlob(st, next, etag);
+      st.counts = next;
+      return { persisted: true };
+    } catch (error) {
+      lastError = error;
+      if (error instanceof BlobPreconditionFailedError) continue;
+      break;
+    }
+  }
+
+  const { etag: latestEtag } = await readBlobRaw(st);
+  const bareEtag = latestEtag?.replace(/^W\//, "").replace(/^"|"$/g, "");
+  if (bareEtag && bareEtag !== latestEtag) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const { counts, etag } = await readBlobRaw(st);
+      const next = merge(counts);
+      try {
+        await putBlob(st, next, etag ? etag.replace(/^W\//, "").replace(/^"|"$/g, "") : undefined);
+        st.counts = next;
+        return { persisted: true };
+      } catch (error) {
+        lastError = error;
+        if (error instanceof BlobPreconditionFailedError) continue;
+        break;
+      }
+    }
+  }
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const { counts } = await readBlobRaw(st);
+    const next = merge(counts);
+    try {
+      await putBlob(st, next, undefined);
+      st.counts = next;
+      return { persisted: true };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  // Keep the increments on this warm instance so reads still include them.
+  for (const [key, n] of delta) st.counts.set(key, (st.counts.get(key) ?? 0) + n);
+  return { persisted: false, error: errorCode(lastError) };
 }
 
 async function readFileRaw(): Promise<Counts> {
@@ -267,41 +338,37 @@ async function ensureLoaded(st: StoreState): Promise<void> {
   }
 }
 
+export interface FlushOutcome {
+  persisted: boolean;
+  mode: StorageMode;
+  error?: string;
+}
+
 /** Flush pending in-memory increments into the durable backend. */
-export async function flushEvents(): Promise<void> {
+export async function flushEvents(): Promise<FlushOutcome> {
   const st = state();
-  if (st.pending.size === 0) return;
-  await runLocked(st, async () => {
-    if (st.pending.size === 0) return;
+  if (st.pending.size === 0) return { persisted: true, mode: st.mode };
+  return runLocked(st, async (): Promise<FlushOutcome> => {
+    if (st.pending.size === 0) return { persisted: true, mode: st.mode };
     const delta = new Map(st.pending);
     st.pending.clear();
     await ensureLoaded(st);
     if (st.mode === "blob") {
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        const { counts, etag } = await readBlobRaw(st);
-        for (const [key, n] of delta) counts.set(key, (counts.get(key) ?? 0) + n);
-        prune(counts);
-        try {
-          await writeBlobRaw(st, counts, etag);
-          st.counts = counts;
-          return;
-        } catch (error) {
-          if (error instanceof BlobPreconditionFailedError) continue;
-          // If the backend degraded, keep counts locally so nothing is lost.
-          for (const [key, n] of delta) st.counts.set(key, (st.counts.get(key) ?? 0) + n);
-          throw error;
-        }
-      }
-      for (const [key, n] of delta) st.counts.set(key, (st.counts.get(key) ?? 0) + n);
-      return;
-    }
-    if (st.mode === "file") {
-      for (const [key, n] of delta) st.counts.set(key, (st.counts.get(key) ?? 0) + n);
-      prune(st.counts);
-      await writeFileRaw(st.counts);
-      return;
+      const outcome = await writeBlobSafely(st, delta);
+      return { ...outcome, mode: "blob" };
     }
     for (const [key, n] of delta) st.counts.set(key, (st.counts.get(key) ?? 0) + n);
+    if (st.mode === "file") {
+      prune(st.counts);
+      try {
+        await writeFileRaw(st.counts);
+        return { persisted: true, mode: "file" };
+      } catch (error) {
+        st.mode = "memory";
+        return { persisted: false, mode: "memory", error: errorCode(error) };
+      }
+    }
+    return { persisted: false, mode: "memory" };
   });
 }
 
@@ -310,13 +377,13 @@ export async function incrementEvent(
   source: EventSource,
   campaign: string,
   detail: string = NO_DETAIL
-): Promise<void> {
+): Promise<FlushOutcome> {
   const st = state();
   const key = keyFor(utcDay(), name, source, campaign, detail);
   st.pending.set(key, (st.pending.get(key) ?? 0) + 1);
   // Serverless instances can freeze immediately after the response, so always
   // await the durable write instead of relying on a delayed timer.
-  await flushEvents();
+  return flushEvents();
 }
 
 function dayRange(params: URLSearchParams): { from: string; to: string } {
