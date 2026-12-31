@@ -74,6 +74,11 @@ export const PHASE_NAMES: Record<string, BilingualText> = {
   waningCrescent: { en: "Waning Crescent", zh: "残月" },
 };
 
+export const SKY_BASIS_NOTE: BilingualText = {
+  zh: "这张卡以当天的星象作为灵感背景，提供一种自我探索的视角，并非对个人事件的确定预测。",
+  en: "This card uses today's sky as inspiration for self-reflection — not a fixed prediction about your life.",
+};
+
 export const DRAW_CARDS: DrawCardCopy[] = [
   {
     id: "tide",
@@ -81,12 +86,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "Typed. Deleted.", zh: "打了又删" },
     line: {
-      en: "That message you've retyped three times isn't a wording problem. You know exactly what they want to hear — you just don't want to say it.",
-      zh: "那条消息你打了又删、删了又打——不是措辞有问题，是你其实知道对方想听什么，而你不想说。",
+      en: "That message you've typed and deleted three times might not need better wording. Maybe you're still figuring out which parts are what you really want to say — and which parts are just there to keep someone else happy.\n\nYou don't have to hide how you feel to keep the peace. And you don't have to hit send just to prove you're brave.",
+      zh: "那条消息，你打了又删、删了又打。也许不是措辞不够好，而是你还没想好：哪些话是真的想说，哪些话只是为了让对方满意。\n\n你不必为了维持表面的和气，把真正的感受藏起来；也不必为了证明自己勇敢，立刻按下发送。",
     },
     action: {
-      en: "Send it as-is, or close the chat for tonight. Pick one.",
-      zh: "要么照实发，要么今晚别再打开对话框。",
+      en: "Write what you really want to say. Don't send it yet. Read it again tonight, then decide if it deserves to be said.",
+      zh: "把真正想说的话先写下来，不急着发送。今晚再读一遍，决定它是否值得被说出口。",
     },
     anchor: "moon",
   },
@@ -154,14 +159,14 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     id: "start",
     glyph: "♂",
     tier: "spark",
-    title: { en: "It's not the work", zh: "你怕的不是难" },
+    title: { en: "It's Not the Work", zh: "你怕的不是难" },
     line: {
-      en: "You're not avoiding the task — you're avoiding finding out it won't match the version in your head. A rough draft beats a perfect fantasy.",
-      zh: "你拖着不是因为它难，是怕做出来没想象中好。丑的第一版，比完美的空想值钱多了。",
+      en: "Maybe you're not putting it off because it's hard. Maybe you're worried the result won't live up to the version you've imagined.\n\nBut a first draft isn't supposed to impress anyone. It's supposed to turn an idea into something real.\n\nA rough beginning is worth more than a perfect fantasy that never exists.",
+      zh: "你拖着不开始，也许不是因为它太难，而是因为你担心做出来的样子，配不上脑海里的期待。\n\n但第一版本来就不负责惊艳任何人。它只负责让事情从想象变成现实。\n\n一个粗糙的开始，比一个永远完美的空想更有价值。",
     },
     action: {
-      en: "Make the ugly version today. No edits allowed.",
-      zh: "今天只许产出「丑版」，不许改。",
+      en: "Make the ugly first version. Finish it before you start editing.",
+      zh: "今天只做一个「丑版」。先完成，不准反复修改。",
     },
     anchor: "mars",
   },
@@ -229,14 +234,14 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     id: "blank",
     glyph: "○",
     tier: "still",
-    title: { en: "Licensed to zone out", zh: "合法发呆" },
+    title: { en: "Licensed to Zone Out", zh: "合法发呆" },
     line: {
-      en: "You're not out of time to rest — you're scared that stopping means falling behind. Plot twist: everyone you're racing is also exhausted.",
-      zh: "你不是没时间休息，是不敢——好像一停下来就会被超越。事实是：你发呆的时候，别人也在硬撑。",
+      en: "You're not out of time to rest — you're afraid that stopping means falling behind.\n\nPlot twist: everyone you're racing is also exhausted.\n\nNot every minute needs to be productive. You don't have to turn rest into another task to complete.",
+      zh: "你不是没有时间休息，而是总觉得一停下来，就会被别人超越。\n\n但反转来了：你拼命追赶的那些人，可能也已经累坏了。\n\n不是每一分钟都要有产出。你不需要把休息也变成一项必须完成的任务。",
     },
     action: {
-      en: "Set a 20-minute timer to do absolutely nothing. Guilt is not invited.",
-      zh: "定个 20 分钟的「什么都不干」闹钟，愧疚不许入场。",
+      en: "Set a 20-minute timer to do absolutely nothing. Put your phone down. No agenda. Guilt is not invited.",
+      zh: "定一个 20 分钟的「什么都不干」闹钟。放下手机，别安排任务，愧疚不许入场。",
     },
     anchor: "sun",
   },
@@ -304,14 +309,14 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     id: "sweep",
     glyph: "⌂",
     tier: "flow",
-    title: { en: "Evict the badges", zh: "清清红点" },
+    title: { en: "Evict the Badges", zh: "清清红点" },
     line: {
-      en: "Those 99+ red badges aren't your to-do list — they're other people's priorities squatting on your screen. Evict a few. The world won't collapse.",
-      zh: "手机上 99+ 的红点，不是你的待办清单，是别人的优先级赖在你的屏幕上。清掉几个，世界不会塌。",
+      en: "Those 99+ red badges aren't your to-do list — they're other people's priorities squatting on your screen.\n\nYou don't have to be available for every message or treat every group chat like a mandatory meeting.\n\nEvict a few. The world won't collapse. Your boss's chat, though? Maybe check twice.",
+      zh: "手机上 99+ 的红点，不是你的待办清单，是别人的优先级赖在你的屏幕上。\n\n你不需要对每条消息随叫随到，也不必把每个群聊都当成必须参加的会议。\n\n清掉几个，世界不会塌。老板的消息除外——这条先看清楚再决定。",
     },
     action: {
-      en: "Mute or leave one group chat today. Choose wisely.",
-      zh: "今天退掉或静音一个群——手别抖，别退成老板那个。",
+      en: "Mute or leave one group chat you don't need. Just make sure it's not your boss's.",
+      zh: "今天退掉或静音一个不重要的群。手别抖，先确认不是老板那个。",
     },
     anchor: "mars",
   },
@@ -351,12 +356,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "spark",
     title: { en: "Ship the 90%", zh: "90% 就发" },
     line: {
-      en: "You've been 'about to ship it' for a month. The last 10% isn't polish — it's you avoiding being judged. The flaw you keep staring at is invisible from the outside.",
-      zh: "那件做完 90% 的事，你已经「下周就发」了四个星期。最后那 10% 不是打磨，是怕被评价。你盯着的那个瑕疵，外人根本看不见。",
+      en: "You've been getting it ready for what feels like forever — the project, the message, the application, or the idea you've kept to yourself. That final bit of polishing might make it better. Or it might just keep it safely hidden.\n\nYou don't have to be flawless to let people see what you've made.",
+      zh: "你已经准备得差不多了：那份作品、那条消息、那个申请，或者那个一直没说出口的想法。最后一点点完善，也许是在帮你变好，也可能只是让你继续躲在准备里。\n\n不用等到毫无瑕疵，才允许别人看见你的努力。",
     },
     action: {
-      en: "Ship it now. Imperfection ships too.",
-      zh: "现在就发。差的那点完美，观众看不出来。",
+      en: "Send it. Submit it. Share it with someone you trust. Let it exist outside your head.",
+      zh: "把那个已经准备好的东西发出去、交出去，或者告诉一个值得信任的人。先让它走出你的脑海。",
     },
     anchor: "sun",
   },
@@ -424,14 +429,14 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     id: "sails",
     glyph: "♃",
     tier: "spark",
-    title: { en: "Don't wait out the wind", zh: "顺风别等成逆风" },
+    title: { en: "Don't Wait Out the Wind", zh: "顺风别等成逆风" },
     line: {
-      en: "Things are moving today. That's not luck arriving — that's prep paying out. Don't sit there 'waiting for the right mood' until the wind turns.",
-      zh: "今天事情顺手，这不是运气来了，是你攒的东西到账了。别用「再等等」把顺风等成逆风。",
+      en: "Some opportunities don't arrive with a big announcement. You may be closer to ready than you think, but still waiting for the perfect moment.\n\nJupiter invites you to zoom out. Look again at the resources you already have, the experience you've built, and the possibilities you may have overlooked.\n\nNot every hesitation is caution. Not every impulse is an opportunity.",
+      zh: "有些机会不会敲锣打鼓地出现。你可能已经走到了可以尝试的地方，却还在等一个更完美的时机。\n\n木星提醒你把目光放远一点：重新看看手里的资源、过去积累的经验，以及那些被你忽略的可能性。\n\n别把每一次犹豫都当成谨慎，也别把每一次冲动都当成机会。",
     },
     action: {
-      en: "Push the postponed plan 1% forward today.",
-      zh: "那个一直「等状态」的计划，今天先推进 1%。",
+      en: "Pick one thing you've been putting off until you feel ready. Move it forward by just 1%.",
+      zh: "找出那个你一直说「等状态好了再做」的计划，今天先推进 1%。",
     },
     anchor: "jupiter",
   },

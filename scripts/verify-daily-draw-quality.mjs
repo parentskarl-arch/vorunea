@@ -63,7 +63,7 @@ for (const card of six) {
   const en = buildDailyDraw(date, card.drawIndex, "en", sky);
   hard(en.cardId === card.cardId, `card ${card.drawIndex} locale mismatch`);
   const svg = buildDailyDrawCardSvg(card, "zh");
-  for (const needle of ["Vorunea", "https://vorunea.com/zh/daily-draw", "今日天空", "今天能做的一件小事"]) {
+  for (const needle of ["Vorunea", "https://vorunea.com/zh/daily-draw", "今日星象关联", "以当天星象为灵感背景", "今天能做的一件小事"]) {
     hard(svg.includes(needle) || svg.includes(needle.replace(/&/g, "&amp;")), `share card missing ${needle}`);
   }
   hard(svg.includes(card.title) || svg.includes(card.title.replace(/&/g, "&amp;").replace(/</g, "&lt;")), `share card missing title of card ${card.drawIndex}`);
@@ -137,3 +137,13 @@ for (const [kind, items] of byKind) {
   for (const item of items) console.log(`  - ${item.id} [${item.loc ?? ""}${item.field ? "." + item.field : ""}] ${item.text}`);
 }
 if (!review.length) console.log("\nREVIEW · no soft flags");
+
+// --- manual layer: print a short bilingual checklist for editorial sign-off ---
+console.log("\nMANUAL REVIEW · 核心意思 / 行动建议 / 幽默点是否一致（需编辑判断）");
+for (const card of six) {
+  const en = buildDailyDraw(date, card.drawIndex, "en", sky);
+  console.log(`  #${card.drawIndex} ${card.cardId}`);
+  console.log(`    zh · ${card.title} | ${card.action}`);
+  console.log(`    en · ${en.title} | ${en.action}`);
+  console.log("    [ ] 核心意思一致   [ ] 行动建议一致   [ ] 幽默/语气对等");
+}

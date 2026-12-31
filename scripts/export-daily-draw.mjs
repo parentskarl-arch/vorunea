@@ -25,8 +25,8 @@ const shareUrlEn = "https://vorunea.com/en/daily-draw";
 
 function shareText(card, locale) {
   return locale === "zh"
-    ? `【Vorunea 今日星签 · ${card.date}】\n${card.glyph} ${card.title}\n${card.line}\n今日小动作：${card.action}\n今日天空：${card.skyFact}\n来抽你的：${shareUrl}`
-    : `Vorunea Daily Draw · ${card.date}\n${card.glyph} ${card.title}\n${card.line}\nToday's small step: ${card.action}\nToday's sky: ${card.skyFact}\nDraw yours: ${shareUrlEn}`;
+    ? `【Vorunea 今日星签 · ${card.date}】\n${card.glyph} ${card.title}\n${card.line}\n今日小动作：${card.action}\n今日星象关联：${card.skyFact}\n来抽你的：${shareUrl}`
+    : `Vorunea Daily Draw · ${card.date}\n${card.glyph} ${card.title}\n${card.line}\nToday's small step: ${card.action}\nToday's sky connection: ${card.skyFact}\nDraw yours: ${shareUrlEn}`;
 }
 
 const cards = Array.from({ length: 6 }, (_, i) => {
@@ -83,7 +83,7 @@ lines.push("");
 lines.push(`- 基准时刻：${sky.referenceUtcIso ?? "—"}（所有位置与相位均以该时刻实算）`);
 lines.push(`- 天象摘要：太阳 ${summaryZh.sunSignLabel} · 月亮 ${summaryZh.moonSignLabel} · ${summaryZh.moonPhaseLabel} ${summaryZh.illumination}% / Sun in ${summaryEn.sunSignLabel} · Moon in ${summaryEn.moonSignLabel} · ${summaryEn.moonPhaseLabel} ${summaryEn.illumination}%`);
 lines.push(`- 抽签算法：日期序号 + 月亮星座 + 月相 → 当日起点；28 张卡库固定步长 +5；同日 1–6 张不重复；语言不改变序列`);
-lines.push(`- 说明：每张卡的 anchor 是编辑绑定的天体，skyFact 是当日该天体的真实位置；并非由当天星象推导出主题`);
+lines.push(`- 说明：每张卡的 anchor 是编辑绑定的天体，skyFact 是当日该天体的真实位置；它是今日星象关联（灵感背景），并非由星象推导主题，也不是对个人事件的预测`);
 lines.push("");
 lines.push("## 天象层（12:00 UTC 实算）");
 lines.push("");
@@ -107,7 +107,7 @@ cards.forEach((c) => {
   lines.push(`**中文**`);
   lines.push("");
   lines.push(`- 等级 / 标题：${c.zh.tierLabel} · ${c.glyph} ${c.zh.title}`);
-  lines.push(`- 星象依据：${c.zh.anchorLabel} · ${c.zh.skyFact}`);
+  lines.push(`- 今日星象关联：${c.zh.anchorLabel} · ${c.zh.skyFact}`);
   lines.push(`- 正文：${c.zh.line}`);
   lines.push(`- 今日小动作：${c.zh.action}`);
   lines.push(`- 分享文案（自动生成）：`);
@@ -118,7 +118,7 @@ cards.forEach((c) => {
   lines.push(`**English**`);
   lines.push("");
   lines.push(`- Tier / Title：${c.en.tierLabel} · ${c.glyph} ${c.en.title}`);
-  lines.push(`- Sky basis：${c.en.anchorLabel} · ${c.en.skyFact}`);
+  lines.push(`- Today's Sky Connection：${c.en.anchorLabel} · ${c.en.skyFact}`);
   lines.push(`- Body：${c.en.line}`);
   lines.push(`- One small thing：${c.en.action}`);
   lines.push(`- Share text (auto-generated):`);

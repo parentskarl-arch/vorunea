@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-31T06:14:07.522Z",
-  "gitHead": "ebd76df4e0c0cc0e204949679668bb13eeef97a4",
+  "generatedAt": "2026-12-31T06:41:02.250Z",
+  "gitHead": "57b68b60fe0c33486a80e8ceff60a7cc409e6ec7",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 26,
-  "aggregateSha256": "c6f0c95878b2e3ead4679e4e6191ab5ab207531665a6cd3cc47066a47a55b86f",
+  "aggregateSha256": "fcff5fbdd98815a3905492d4760a9f59e2da5361e716702ca05116e2ec62566e",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -78,13 +78,13 @@
     },
     {
       "path": "src/features/daily-draw/fortune.ts",
-      "bytes": 4610,
-      "sha256": "502f3f402e4fee78e46e97ac2c2931bb5dc4641733cc4f7f42d3eeac49679dee"
+      "bytes": 4801,
+      "sha256": "8d36c8e48968886a7770c9839999bdb9267528d299df41a8b489dc5ab000679c"
     },
     {
       "path": "src/features/daily-draw/copy.ts",
-      "bytes": 19859,
-      "sha256": "9c70e9e33e1a8df93fc9d01615d93bf549c7287533f39dc000357820dddc316e"
+      "bytes": 22591,
+      "sha256": "1e19d6747b6a1a4e4b371300221876186a7c9de2ea403bf3b15a910a644f48ac"
     },
     {
       "path": "src/features/daily-draw/ledger.ts",
@@ -118,13 +118,13 @@
     },
     {
       "path": "messages/en.json",
-      "bytes": 39544,
-      "sha256": "6b31b618d142d985a07b1f4e8cdb70953c1b27c72e62c2a7477d5852106a221d"
+      "bytes": 39557,
+      "sha256": "50b9e046f8625bba7f3aa349f36e01b4c77c29e0b7d373a50fe1925b544bb1ab"
     },
     {
       "path": "messages/zh.json",
-      "bytes": 37039,
-      "sha256": "6cc3cd8e63a99c967e19b5427a2a77abb537c3cf7eea0ee41a95cee88b5dc7d0"
+      "bytes": 37045,
+      "sha256": "b24ca3107b9ce5f9e0b2cff7aab4be6fc2ce0677c3fff3b3dc9c6c0b075e34c0"
     },
     {
       "path": "src/lib/brand.ts",

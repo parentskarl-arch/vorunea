@@ -16,6 +16,7 @@ import {
   type PointsLedger,
 } from "@/features/daily-draw/ledger";
 import { buildDailyDraw, buildSkySummary, type DailyDrawCard } from "@/features/daily-draw/fortune";
+import { SKY_BASIS_NOTE } from "@/features/daily-draw/copy";
 import {
   buildPersonalReading,
   readNatalContext,
@@ -182,8 +183,8 @@ export function DailyDrawPanel() {
   const shareUrl = `https://vorunea.com/${locale}/daily-draw`;
   const shareText = latest
     ? locale === "zh"
-      ? `【Vorunea 今日星签 · ${latest.date}】\n${latest.glyph} ${latest.title}\n${latest.line}\n今日小动作：${latest.action}\n今日天空：${latest.skyFact}\n来抽你的：${shareUrl}`
-      : `Vorunea Daily Draw · ${latest.date}\n${latest.glyph} ${latest.title}\n${latest.line}\nToday's small step: ${latest.action}\nToday's sky: ${latest.skyFact}\nDraw yours: ${shareUrl}`
+      ? `【Vorunea 今日星签 · ${latest.date}】\n${latest.glyph} ${latest.title}\n${latest.line}\n今日小动作：${latest.action}\n今日星象关联：${latest.skyFact}\n来抽你的：${shareUrl}`
+      : `Vorunea Daily Draw · ${latest.date}\n${latest.glyph} ${latest.title}\n${latest.line}\nToday's small step: ${latest.action}\nToday's sky connection: ${latest.skyFact}\nDraw yours: ${shareUrl}`
     : "";
 
   useEffect(() => {
@@ -341,10 +342,11 @@ export function DailyDrawPanel() {
                 <h2 className="mt-1 text-2xl font-semibold">{latest.title}</h2>
               </div>
             </div>
-            <p className="mt-6 text-sm leading-7 text-[var(--foreground)]">{latest.line}</p>
+            <p className="mt-6 whitespace-pre-line text-sm leading-7 text-[var(--foreground)]">{latest.line}</p>
             <div className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
               <p className="text-xs text-[var(--muted)]">{t("skyBasis")} · {latest.anchorLabel}</p>
               <p className="mt-1 text-sm text-[var(--accent-soft)]">{latest.skyFact}</p>
+              <p className="mt-2 text-[11px] leading-5 text-[var(--muted)]">{SKY_BASIS_NOTE[locale]}</p>
             </div>
             {personal && (
               <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">

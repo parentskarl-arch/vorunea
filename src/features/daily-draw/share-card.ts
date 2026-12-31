@@ -25,19 +25,35 @@ function wrap(text: string, maxUnits: number, maxLines: number): string[] {
 
   const tokens = /[\u2e80-\u9fff\uff00-\uffef]|[^\s\u2e80-\u9fff\uff00-\uffef]+|\s+/g;
   const closing = /^[。，、；：！？）」』】》]$/;
-  for (const match of text.matchAll(tokens)) {
-    const token = match[0];
-    const w = [...token].reduce((sum, ch) => sum + width(ch), 0);
-    // Keep closing punctuation attached to the previous line instead of starting a new one.
-    if (units + w > maxUnits && line.trim() && !closing.test(token)) {
+
+  // Card copy keeps its paragraph breaks. Start each paragraph on a new line,
+  // but don't waste a full line on an empty gap.
+  const paragraphs = text
+    .split(/\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  for (const paragraph of paragraphs) {
+    if (line.trim()) {
       lines.push(line.trim());
-      if (lines.length >= maxLines) return lines;
       line = "";
       units = 0;
     }
-    if (/^\s+$/.test(token) && !line) continue;
-    line += token;
-    units += w;
+    if (lines.length >= maxLines) return lines;
+    for (const match of paragraph.matchAll(tokens)) {
+      const token = match[0];
+      const w = [...token].reduce((sum, ch) => sum + width(ch), 0);
+      // Keep closing punctuation attached to the previous line instead of starting a new one.
+      if (units + w > maxUnits && line.trim() && !closing.test(token)) {
+        lines.push(line.trim());
+        if (lines.length >= maxLines) return lines;
+        line = "";
+        units = 0;
+      }
+      if (/^\s+$/.test(token) && !line) continue;
+      line += token;
+      units += w;
+    }
   }
   if (line.trim() && lines.length < maxLines) lines.push(line.trim());
   return lines;
@@ -72,22 +88,62 @@ export function buildDailyDrawCardSvg(card: DailyDrawCard, locale: Locale): stri
     : "'Helvetica Neue',Helvetica,Arial,sans-serif";
   const kicker = zh ? "V O R U N E A · 今日星签" : "V O R U N E A · DAILY DRAW";
   const eyebrow = zh ? `第 ${card.drawIndex} 张 · ${card.tierLabel}` : `Card ${card.drawIndex} · ${card.tierLabel}`;
-  const skyLabel = zh ? "今日天空" : "TODAY'S SKY";
+  const skyLabel = zh ? "今日星象关联" : "TODAY'S SKY CONNECTION";
   const actionLabel = zh ? "今天能做的一件小事" : "TODAY'S SMALL STEP";
-  const footer = zh ? "娱乐与自我探索 · 基于真实天文计算" : "Entertainment & self-exploration · Real astronomical calculation";
+  const footer = zh
+    ? "以当天星象为灵感背景 · 并非对个人事件的预测"
+    : "Inspired by today's sky — not a prediction about your life";
   const url = `https://vorunea.com/${locale}/daily-draw`;
 
   const titleLines = wrap(card.title, 12, 2);
-  const bodyLines = wrap(card.line, 18, 5);
   const skyLines = wrap(card.skyFact, 26, 3);
-  const actionLines = wrap(card.action, 24, 3);
+  const actionLines = wrap(card.action, 25, 4);
 
-  const titleY = 640;
-  const bodyY = titleY + titleLines.length * 92 + 70;
-  const skyBoxY = bodyY + bodyLines.length * 60 + 60;
-  const skyTextY = skyBoxY + 78;
-  const actionBoxY = skyTextY + skyLines.length * 48 + 60;
-  const actionTextY = actionBoxY + 76;
+  const titleY = 610;
+  const titleLineHeight = 86;
+  const titleBottom = titleY + (titleLines.length - 1) * titleLineHeight;
+
+  // Sky and action boxes use a fixed size; the body copy chooses the largest
+  // font size that still leaves room for them and the brand footer.
+  const skyTextY = 84;
+  const skyLineHeight = 46;
+  const skyBoxHeight = skyTextY + (skyLines.length - 1) * skyLineHeight + 28;
+  const actionTextY = 84;
+  const actionLineHeight = 46;
+  const actionBoxHeight = actionTextY + (actionLines.length - 1) * actionLineHeight + 28;
+  const maxBottom = 1680;
+
+  let bodySize = 36;
+  let bodyLineHeight = 50;
+  let bodyLines: string[] = [];
+  let bodyY = titleBottom + 112;
+  let skyBoxY = 0;
+  for (const size of [42, 40, 38, 36, 34, 32, 30]) {
+    const lineHeight = Math.round(size * 1.38);
+    const maxUnits = Math.max(12, Math.floor(824 / size));
+    const lines = wrap(card.line, maxUnits, 20);
+    const firstBaseline = titleBottom + 112;
+    const lastBaseline = firstBaseline + (lines.length - 1) * lineHeight;
+    const boxY = lastBaseline + 62;
+    const actionY = boxY + skyBoxHeight + 24;
+    if (actionY + actionBoxHeight <= maxBottom) {
+      bodySize = size;
+      bodyLineHeight = lineHeight;
+      bodyLines = lines;
+      bodyY = firstBaseline;
+      skyBoxY = boxY;
+      break;
+    }
+  }
+  if (!bodyLines.length) {
+    bodySize = 30;
+    bodyLineHeight = Math.round(30 * 1.38);
+    bodyLines = wrap(card.line, Math.max(12, Math.floor(824 / 30)), 20);
+    bodyY = titleBottom + 112;
+    skyBoxY = bodyY + (bodyLines.length - 1) * bodyLineHeight + 62;
+  }
+  const actionBoxY = skyBoxY + skyBoxHeight + 24;
+  const actionTextStartY = actionBoxY + actionTextY;
 
   // Deterministic star positions (no Math.random: SSR/client parity).
   const stars: string[] = [];
@@ -118,14 +174,14 @@ export function buildDailyDrawCardSvg(card: DailyDrawCard, locale: Locale): stri
   <text x="540" y="235" text-anchor="middle" font-family="${font}" font-size="32" fill="#9A9FB8">${esc(card.date)}</text>
   <text x="540" y="430" text-anchor="middle" font-family="${font}" font-size="148" fill="#D4AF37">${esc(card.glyph)}</text>
   <text x="540" y="530" text-anchor="middle" font-family="${font}" font-size="30" letter-spacing="2" fill="#9A9FB8">${esc(eyebrow)}</text>
-  ${textLines(titleLines, 540, titleY, 92, 72, "#F5E6C8", "600").replace(/<text /g, '<text text-anchor="middle" ')}
-  ${textLines(bodyLines, 120, bodyY, 60, 42, "#F5E6C8")}
-  <rect x="96" y="${skyBoxY}" width="${SHARE_CARD_WIDTH - 192}" height="${skyTextY - skyBoxY + skyLines.length * 48 - 18}" rx="24" fill="#FFFFFF" fill-opacity="0.04" stroke="#D4AF37" stroke-opacity="0.22"/>
+  ${textLines(titleLines, 540, titleY, titleLineHeight, 72, "#F5E6C8", "600").replace(/<text /g, '<text text-anchor="middle" ')}
+  ${textLines(bodyLines, 120, bodyY, bodyLineHeight, bodySize, "#F5E6C8")}
+  <rect x="96" y="${skyBoxY}" width="${SHARE_CARD_WIDTH - 192}" height="${skyBoxHeight}" rx="24" fill="#FFFFFF" fill-opacity="0.04" stroke="#D4AF37" stroke-opacity="0.22"/>
   <text x="132" y="${skyBoxY + 44}" font-family="${font}" font-size="24" letter-spacing="2" fill="#D4AF37">${esc(skyLabel)}</text>
-  ${textLines(skyLines, 132, skyTextY, 48, 32, "#C8CDE4")}
-  <rect x="96" y="${actionBoxY}" width="${SHARE_CARD_WIDTH - 192}" height="${actionTextY - actionBoxY + actionLines.length * 48 - 18}" rx="24" fill="#D4AF37" fill-opacity="0.07" stroke="#D4AF37" stroke-opacity="0.3"/>
+  ${textLines(skyLines, 132, skyBoxY + skyTextY, skyLineHeight, 32, "#C8CDE4")}
+  <rect x="96" y="${actionBoxY}" width="${SHARE_CARD_WIDTH - 192}" height="${actionBoxHeight}" rx="24" fill="#D4AF37" fill-opacity="0.07" stroke="#D4AF37" stroke-opacity="0.3"/>
   <text x="132" y="${actionBoxY + 44}" font-family="${font}" font-size="24" letter-spacing="2" fill="#D4AF37">${esc(actionLabel)}</text>
-  ${textLines(actionLines, 132, actionTextY, 48, 32, "#F5E6C8")}
+  ${textLines(actionLines, 132, actionTextStartY, actionLineHeight, 32, "#F5E6C8")}
   <text x="540" y="${SHARE_CARD_HEIGHT - 195}" text-anchor="middle" font-family="${font}" font-size="34" font-weight="600" fill="#D4AF37">Vorunea</text>
   <text x="540" y="${SHARE_CARD_HEIGHT - 140}" text-anchor="middle" font-family="${font}" font-size="26" fill="#9A9FB8">${esc(url)}</text>
   <text x="540" y="${SHARE_CARD_HEIGHT - 96}" text-anchor="middle" font-family="${font}" font-size="20" fill="#7A809C">${esc(footer)}</text>

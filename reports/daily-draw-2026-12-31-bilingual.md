@@ -3,7 +3,7 @@
 - 基准时刻：2026-12-31T12:00:00.000Z（所有位置与相位均以该时刻实算）
 - 天象摘要：太阳 摩羯座 · 月亮 天秤座 · 下弦月 43% / Sun in Capricorn · Moon in Libra · Last Quarter 43%
 - 抽签算法：日期序号 + 月亮星座 + 月相 → 当日起点；28 张卡库固定步长 +5；同日 1–6 张不重复；语言不改变序列
-- 说明：每张卡的 anchor 是编辑绑定的天体，skyFact 是当日该天体的真实位置；并非由当天星象推导出主题
+- 说明：每张卡的 anchor 是编辑绑定的天体，skyFact 是当日该天体的真实位置；它是今日星象关联（灵感背景），并非由星象推导主题，也不是对个人事件的预测
 
 ## 天象层（12:00 UTC 实算）
 
@@ -33,32 +33,40 @@
 **中文**
 
 - 等级 / 标题：高光 · ☉ 90% 就发
-- 星象依据：太阳 · 太阳 ☉ 摩羯座 9°
-- 正文：那件做完 90% 的事，你已经「下周就发」了四个星期。最后那 10% 不是打磨，是怕被评价。你盯着的那个瑕疵，外人根本看不见。
-- 今日小动作：现在就发。差的那点完美，观众看不出来。
+- 今日星象关联：太阳 · 太阳 ☉ 摩羯座 9°
+- 正文：你已经准备得差不多了：那份作品、那条消息、那个申请，或者那个一直没说出口的想法。最后一点点完善，也许是在帮你变好，也可能只是让你继续躲在准备里。
+
+不用等到毫无瑕疵，才允许别人看见你的努力。
+- 今日小动作：把那个已经准备好的东西发出去、交出去，或者告诉一个值得信任的人。先让它走出你的脑海。
 - 分享文案（自动生成）：
 ```
 【Vorunea 今日星签 · 2026-12-31】
 ☉ 90% 就发
-那件做完 90% 的事，你已经「下周就发」了四个星期。最后那 10% 不是打磨，是怕被评价。你盯着的那个瑕疵，外人根本看不见。
-今日小动作：现在就发。差的那点完美，观众看不出来。
-今日天空：太阳 ☉ 摩羯座 9°
+你已经准备得差不多了：那份作品、那条消息、那个申请，或者那个一直没说出口的想法。最后一点点完善，也许是在帮你变好，也可能只是让你继续躲在准备里。
+
+不用等到毫无瑕疵，才允许别人看见你的努力。
+今日小动作：把那个已经准备好的东西发出去、交出去，或者告诉一个值得信任的人。先让它走出你的脑海。
+今日星象关联：太阳 ☉ 摩羯座 9°
 来抽你的：https://vorunea.com/zh/daily-draw
 ```
 
 **English**
 
 - Tier / Title：Main character · ☉ Ship the 90%
-- Sky basis：Sun · Sun ☉ Capricorn 9°
-- Body：You've been 'about to ship it' for a month. The last 10% isn't polish — it's you avoiding being judged. The flaw you keep staring at is invisible from the outside.
-- One small thing：Ship it now. Imperfection ships too.
+- Today's Sky Connection：Sun · Sun ☉ Capricorn 9°
+- Body：You've been getting it ready for what feels like forever — the project, the message, the application, or the idea you've kept to yourself. That final bit of polishing might make it better. Or it might just keep it safely hidden.
+
+You don't have to be flawless to let people see what you've made.
+- One small thing：Send it. Submit it. Share it with someone you trust. Let it exist outside your head.
 - Share text (auto-generated):
 ```
 Vorunea Daily Draw · 2026-12-31
 ☉ Ship the 90%
-You've been 'about to ship it' for a month. The last 10% isn't polish — it's you avoiding being judged. The flaw you keep staring at is invisible from the outside.
-Today's small step: Ship it now. Imperfection ships too.
-Today's sky: Sun ☉ Capricorn 9°
+You've been getting it ready for what feels like forever — the project, the message, the application, or the idea you've kept to yourself. That final bit of polishing might make it better. Or it might just keep it safely hidden.
+
+You don't have to be flawless to let people see what you've made.
+Today's small step: Send it. Submit it. Share it with someone you trust. Let it exist outside your head.
+Today's sky connection: Sun ☉ Capricorn 9°
 Draw yours: https://vorunea.com/en/daily-draw
 ```
 
@@ -67,32 +75,48 @@ Draw yours: https://vorunea.com/en/daily-draw
 **中文**
 
 - 等级 / 标题：高光 · ♃ 顺风别等成逆风
-- 星象依据：木星 · 木星 ♃ 狮子座 26° 逆行
-- 正文：今天事情顺手，这不是运气来了，是你攒的东西到账了。别用「再等等」把顺风等成逆风。
-- 今日小动作：那个一直「等状态」的计划，今天先推进 1%。
+- 今日星象关联：木星 · 木星 ♃ 狮子座 26° 逆行
+- 正文：有些机会不会敲锣打鼓地出现。你可能已经走到了可以尝试的地方，却还在等一个更完美的时机。
+
+木星提醒你把目光放远一点：重新看看手里的资源、过去积累的经验，以及那些被你忽略的可能性。
+
+别把每一次犹豫都当成谨慎，也别把每一次冲动都当成机会。
+- 今日小动作：找出那个你一直说「等状态好了再做」的计划，今天先推进 1%。
 - 分享文案（自动生成）：
 ```
 【Vorunea 今日星签 · 2026-12-31】
 ♃ 顺风别等成逆风
-今天事情顺手，这不是运气来了，是你攒的东西到账了。别用「再等等」把顺风等成逆风。
-今日小动作：那个一直「等状态」的计划，今天先推进 1%。
-今日天空：木星 ♃ 狮子座 26° 逆行
+有些机会不会敲锣打鼓地出现。你可能已经走到了可以尝试的地方，却还在等一个更完美的时机。
+
+木星提醒你把目光放远一点：重新看看手里的资源、过去积累的经验，以及那些被你忽略的可能性。
+
+别把每一次犹豫都当成谨慎，也别把每一次冲动都当成机会。
+今日小动作：找出那个你一直说「等状态好了再做」的计划，今天先推进 1%。
+今日星象关联：木星 ♃ 狮子座 26° 逆行
 来抽你的：https://vorunea.com/zh/daily-draw
 ```
 
 **English**
 
-- Tier / Title：Main character · ♃ Don't wait out the wind
-- Sky basis：Jupiter · Jupiter ♃ Leo 26° Retrograde
-- Body：Things are moving today. That's not luck arriving — that's prep paying out. Don't sit there 'waiting for the right mood' until the wind turns.
-- One small thing：Push the postponed plan 1% forward today.
+- Tier / Title：Main character · ♃ Don't Wait Out the Wind
+- Today's Sky Connection：Jupiter · Jupiter ♃ Leo 26° Retrograde
+- Body：Some opportunities don't arrive with a big announcement. You may be closer to ready than you think, but still waiting for the perfect moment.
+
+Jupiter invites you to zoom out. Look again at the resources you already have, the experience you've built, and the possibilities you may have overlooked.
+
+Not every hesitation is caution. Not every impulse is an opportunity.
+- One small thing：Pick one thing you've been putting off until you feel ready. Move it forward by just 1%.
 - Share text (auto-generated):
 ```
 Vorunea Daily Draw · 2026-12-31
-♃ Don't wait out the wind
-Things are moving today. That's not luck arriving — that's prep paying out. Don't sit there 'waiting for the right mood' until the wind turns.
-Today's small step: Push the postponed plan 1% forward today.
-Today's sky: Jupiter ♃ Leo 26° Retrograde
+♃ Don't Wait Out the Wind
+Some opportunities don't arrive with a big announcement. You may be closer to ready than you think, but still waiting for the perfect moment.
+
+Jupiter invites you to zoom out. Look again at the resources you already have, the experience you've built, and the possibilities you may have overlooked.
+
+Not every hesitation is caution. Not every impulse is an opportunity.
+Today's small step: Pick one thing you've been putting off until you feel ready. Move it forward by just 1%.
+Today's sky connection: Jupiter ♃ Leo 26° Retrograde
 Draw yours: https://vorunea.com/en/daily-draw
 ```
 
@@ -101,32 +125,40 @@ Draw yours: https://vorunea.com/en/daily-draw
 **中文**
 
 - 等级 / 标题：稳住 · ☽ 打了又删
-- 星象依据：月亮 · 月亮 ☽ 天秤座 18°
-- 正文：那条消息你打了又删、删了又打——不是措辞有问题，是你其实知道对方想听什么，而你不想说。
-- 今日小动作：要么照实发，要么今晚别再打开对话框。
+- 今日星象关联：月亮 · 月亮 ☽ 天秤座 18°
+- 正文：那条消息，你打了又删、删了又打。也许不是措辞不够好，而是你还没想好：哪些话是真的想说，哪些话只是为了让对方满意。
+
+你不必为了维持表面的和气，把真正的感受藏起来；也不必为了证明自己勇敢，立刻按下发送。
+- 今日小动作：把真正想说的话先写下来，不急着发送。今晚再读一遍，决定它是否值得被说出口。
 - 分享文案（自动生成）：
 ```
 【Vorunea 今日星签 · 2026-12-31】
 ☽ 打了又删
-那条消息你打了又删、删了又打——不是措辞有问题，是你其实知道对方想听什么，而你不想说。
-今日小动作：要么照实发，要么今晚别再打开对话框。
-今日天空：月亮 ☽ 天秤座 18°
+那条消息，你打了又删、删了又打。也许不是措辞不够好，而是你还没想好：哪些话是真的想说，哪些话只是为了让对方满意。
+
+你不必为了维持表面的和气，把真正的感受藏起来；也不必为了证明自己勇敢，立刻按下发送。
+今日小动作：把真正想说的话先写下来，不急着发送。今晚再读一遍，决定它是否值得被说出口。
+今日星象关联：月亮 ☽ 天秤座 18°
 来抽你的：https://vorunea.com/zh/daily-draw
 ```
 
 **English**
 
 - Tier / Title：Grounded · ☽ Typed. Deleted.
-- Sky basis：Moon · Moon ☽ Libra 18°
-- Body：That message you've retyped three times isn't a wording problem. You know exactly what they want to hear — you just don't want to say it.
-- One small thing：Send it as-is, or close the chat for tonight. Pick one.
+- Today's Sky Connection：Moon · Moon ☽ Libra 18°
+- Body：That message you've typed and deleted three times might not need better wording. Maybe you're still figuring out which parts are what you really want to say — and which parts are just there to keep someone else happy.
+
+You don't have to hide how you feel to keep the peace. And you don't have to hit send just to prove you're brave.
+- One small thing：Write what you really want to say. Don't send it yet. Read it again tonight, then decide if it deserves to be said.
 - Share text (auto-generated):
 ```
 Vorunea Daily Draw · 2026-12-31
 ☽ Typed. Deleted.
-That message you've retyped three times isn't a wording problem. You know exactly what they want to hear — you just don't want to say it.
-Today's small step: Send it as-is, or close the chat for tonight. Pick one.
-Today's sky: Moon ☽ Libra 18°
+That message you've typed and deleted three times might not need better wording. Maybe you're still figuring out which parts are what you really want to say — and which parts are just there to keep someone else happy.
+
+You don't have to hide how you feel to keep the peace. And you don't have to hit send just to prove you're brave.
+Today's small step: Write what you really want to say. Don't send it yet. Read it again tonight, then decide if it deserves to be said.
+Today's sky connection: Moon ☽ Libra 18°
 Draw yours: https://vorunea.com/en/daily-draw
 ```
 
@@ -135,32 +167,48 @@ Draw yours: https://vorunea.com/en/daily-draw
 **中文**
 
 - 等级 / 标题：高光 · ♂ 你怕的不是难
-- 星象依据：火星 · 火星 ♂ 处女座 9°
-- 正文：你拖着不是因为它难，是怕做出来没想象中好。丑的第一版，比完美的空想值钱多了。
-- 今日小动作：今天只许产出「丑版」，不许改。
+- 今日星象关联：火星 · 火星 ♂ 处女座 9°
+- 正文：你拖着不开始，也许不是因为它太难，而是因为你担心做出来的样子，配不上脑海里的期待。
+
+但第一版本来就不负责惊艳任何人。它只负责让事情从想象变成现实。
+
+一个粗糙的开始，比一个永远完美的空想更有价值。
+- 今日小动作：今天只做一个「丑版」。先完成，不准反复修改。
 - 分享文案（自动生成）：
 ```
 【Vorunea 今日星签 · 2026-12-31】
 ♂ 你怕的不是难
-你拖着不是因为它难，是怕做出来没想象中好。丑的第一版，比完美的空想值钱多了。
-今日小动作：今天只许产出「丑版」，不许改。
-今日天空：火星 ♂ 处女座 9°
+你拖着不开始，也许不是因为它太难，而是因为你担心做出来的样子，配不上脑海里的期待。
+
+但第一版本来就不负责惊艳任何人。它只负责让事情从想象变成现实。
+
+一个粗糙的开始，比一个永远完美的空想更有价值。
+今日小动作：今天只做一个「丑版」。先完成，不准反复修改。
+今日星象关联：火星 ♂ 处女座 9°
 来抽你的：https://vorunea.com/zh/daily-draw
 ```
 
 **English**
 
-- Tier / Title：Main character · ♂ It's not the work
-- Sky basis：Mars · Mars ♂ Virgo 9°
-- Body：You're not avoiding the task — you're avoiding finding out it won't match the version in your head. A rough draft beats a perfect fantasy.
-- One small thing：Make the ugly version today. No edits allowed.
+- Tier / Title：Main character · ♂ It's Not the Work
+- Today's Sky Connection：Mars · Mars ♂ Virgo 9°
+- Body：Maybe you're not putting it off because it's hard. Maybe you're worried the result won't live up to the version you've imagined.
+
+But a first draft isn't supposed to impress anyone. It's supposed to turn an idea into something real.
+
+A rough beginning is worth more than a perfect fantasy that never exists.
+- One small thing：Make the ugly first version. Finish it before you start editing.
 - Share text (auto-generated):
 ```
 Vorunea Daily Draw · 2026-12-31
-♂ It's not the work
-You're not avoiding the task — you're avoiding finding out it won't match the version in your head. A rough draft beats a perfect fantasy.
-Today's small step: Make the ugly version today. No edits allowed.
-Today's sky: Mars ♂ Virgo 9°
+♂ It's Not the Work
+Maybe you're not putting it off because it's hard. Maybe you're worried the result won't live up to the version you've imagined.
+
+But a first draft isn't supposed to impress anyone. It's supposed to turn an idea into something real.
+
+A rough beginning is worth more than a perfect fantasy that never exists.
+Today's small step: Make the ugly first version. Finish it before you start editing.
+Today's sky connection: Mars ♂ Virgo 9°
 Draw yours: https://vorunea.com/en/daily-draw
 ```
 
@@ -169,32 +217,48 @@ Draw yours: https://vorunea.com/en/daily-draw
 **中文**
 
 - 等级 / 标题：稳住 · ○ 合法发呆
-- 星象依据：太阳 · 太阳 ☉ 摩羯座 9°
-- 正文：你不是没时间休息，是不敢——好像一停下来就会被超越。事实是：你发呆的时候，别人也在硬撑。
-- 今日小动作：定个 20 分钟的「什么都不干」闹钟，愧疚不许入场。
+- 今日星象关联：太阳 · 太阳 ☉ 摩羯座 9°
+- 正文：你不是没有时间休息，而是总觉得一停下来，就会被别人超越。
+
+但反转来了：你拼命追赶的那些人，可能也已经累坏了。
+
+不是每一分钟都要有产出。你不需要把休息也变成一项必须完成的任务。
+- 今日小动作：定一个 20 分钟的「什么都不干」闹钟。放下手机，别安排任务，愧疚不许入场。
 - 分享文案（自动生成）：
 ```
 【Vorunea 今日星签 · 2026-12-31】
 ○ 合法发呆
-你不是没时间休息，是不敢——好像一停下来就会被超越。事实是：你发呆的时候，别人也在硬撑。
-今日小动作：定个 20 分钟的「什么都不干」闹钟，愧疚不许入场。
-今日天空：太阳 ☉ 摩羯座 9°
+你不是没有时间休息，而是总觉得一停下来，就会被别人超越。
+
+但反转来了：你拼命追赶的那些人，可能也已经累坏了。
+
+不是每一分钟都要有产出。你不需要把休息也变成一项必须完成的任务。
+今日小动作：定一个 20 分钟的「什么都不干」闹钟。放下手机，别安排任务，愧疚不许入场。
+今日星象关联：太阳 ☉ 摩羯座 9°
 来抽你的：https://vorunea.com/zh/daily-draw
 ```
 
 **English**
 
-- Tier / Title：Grounded · ○ Licensed to zone out
-- Sky basis：Sun · Sun ☉ Capricorn 9°
-- Body：You're not out of time to rest — you're scared that stopping means falling behind. Plot twist: everyone you're racing is also exhausted.
-- One small thing：Set a 20-minute timer to do absolutely nothing. Guilt is not invited.
+- Tier / Title：Grounded · ○ Licensed to Zone Out
+- Today's Sky Connection：Sun · Sun ☉ Capricorn 9°
+- Body：You're not out of time to rest — you're afraid that stopping means falling behind.
+
+Plot twist: everyone you're racing is also exhausted.
+
+Not every minute needs to be productive. You don't have to turn rest into another task to complete.
+- One small thing：Set a 20-minute timer to do absolutely nothing. Put your phone down. No agenda. Guilt is not invited.
 - Share text (auto-generated):
 ```
 Vorunea Daily Draw · 2026-12-31
-○ Licensed to zone out
-You're not out of time to rest — you're scared that stopping means falling behind. Plot twist: everyone you're racing is also exhausted.
-Today's small step: Set a 20-minute timer to do absolutely nothing. Guilt is not invited.
-Today's sky: Sun ☉ Capricorn 9°
+○ Licensed to Zone Out
+You're not out of time to rest — you're afraid that stopping means falling behind.
+
+Plot twist: everyone you're racing is also exhausted.
+
+Not every minute needs to be productive. You don't have to turn rest into another task to complete.
+Today's small step: Set a 20-minute timer to do absolutely nothing. Put your phone down. No agenda. Guilt is not invited.
+Today's sky connection: Sun ☉ Capricorn 9°
 Draw yours: https://vorunea.com/en/daily-draw
 ```
 
@@ -203,32 +267,48 @@ Draw yours: https://vorunea.com/en/daily-draw
 **中文**
 
 - 等级 / 标题：顺流 · ⌂ 清清红点
-- 星象依据：火星 · 火星 ♂ 处女座 9°
-- 正文：手机上 99+ 的红点，不是你的待办清单，是别人的优先级赖在你的屏幕上。清掉几个，世界不会塌。
-- 今日小动作：今天退掉或静音一个群——手别抖，别退成老板那个。
+- 今日星象关联：火星 · 火星 ♂ 处女座 9°
+- 正文：手机上 99+ 的红点，不是你的待办清单，是别人的优先级赖在你的屏幕上。
+
+你不需要对每条消息随叫随到，也不必把每个群聊都当成必须参加的会议。
+
+清掉几个，世界不会塌。老板的消息除外——这条先看清楚再决定。
+- 今日小动作：今天退掉或静音一个不重要的群。手别抖，先确认不是老板那个。
 - 分享文案（自动生成）：
 ```
 【Vorunea 今日星签 · 2026-12-31】
 ⌂ 清清红点
-手机上 99+ 的红点，不是你的待办清单，是别人的优先级赖在你的屏幕上。清掉几个，世界不会塌。
-今日小动作：今天退掉或静音一个群——手别抖，别退成老板那个。
-今日天空：火星 ♂ 处女座 9°
+手机上 99+ 的红点，不是你的待办清单，是别人的优先级赖在你的屏幕上。
+
+你不需要对每条消息随叫随到，也不必把每个群聊都当成必须参加的会议。
+
+清掉几个，世界不会塌。老板的消息除外——这条先看清楚再决定。
+今日小动作：今天退掉或静音一个不重要的群。手别抖，先确认不是老板那个。
+今日星象关联：火星 ♂ 处女座 9°
 来抽你的：https://vorunea.com/zh/daily-draw
 ```
 
 **English**
 
-- Tier / Title：In flow · ⌂ Evict the badges
-- Sky basis：Mars · Mars ♂ Virgo 9°
-- Body：Those 99+ red badges aren't your to-do list — they're other people's priorities squatting on your screen. Evict a few. The world won't collapse.
-- One small thing：Mute or leave one group chat today. Choose wisely.
+- Tier / Title：In flow · ⌂ Evict the Badges
+- Today's Sky Connection：Mars · Mars ♂ Virgo 9°
+- Body：Those 99+ red badges aren't your to-do list — they're other people's priorities squatting on your screen.
+
+You don't have to be available for every message or treat every group chat like a mandatory meeting.
+
+Evict a few. The world won't collapse. Your boss's chat, though? Maybe check twice.
+- One small thing：Mute or leave one group chat you don't need. Just make sure it's not your boss's.
 - Share text (auto-generated):
 ```
 Vorunea Daily Draw · 2026-12-31
-⌂ Evict the badges
-Those 99+ red badges aren't your to-do list — they're other people's priorities squatting on your screen. Evict a few. The world won't collapse.
-Today's small step: Mute or leave one group chat today. Choose wisely.
-Today's sky: Mars ♂ Virgo 9°
+⌂ Evict the Badges
+Those 99+ red badges aren't your to-do list — they're other people's priorities squatting on your screen.
+
+You don't have to be available for every message or treat every group chat like a mandatory meeting.
+
+Evict a few. The world won't collapse. Your boss's chat, though? Maybe check twice.
+Today's small step: Mute or leave one group chat you don't need. Just make sure it's not your boss's.
+Today's sky connection: Mars ♂ Virgo 9°
 Draw yours: https://vorunea.com/en/daily-draw
 ```
 
