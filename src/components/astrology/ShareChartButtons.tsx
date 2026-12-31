@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ComputedChart } from "@/features/birth-chart/calculator";
 import type { ChartInterpretation } from "@/features/birth-chart/interpretation";
-import { buildShareCardSvg } from "@/features/birth-chart/share-card";
+import { buildShareCardQrGeometry, buildShareCardSvg } from "@/features/birth-chart/share-card";
 import {
   detectShareSupport,
   isInAppBrowser,
@@ -55,13 +55,16 @@ export function ShareChartButtons({
 
   async function ensurePng(): Promise<PngAsset> {
     if (pngBlob && pngDataUrl) return { blob: pngBlob, dataUrl: pngDataUrl };
+    const siteOrigin = typeof window !== "undefined" ? window.location.origin : undefined;
     const svg = buildShareCardSvg({
       chart,
       reading,
       locale,
-      siteOrigin: typeof window !== "undefined" ? window.location.origin : undefined,
+      siteOrigin,
     });
-    const asset = await svgToPngAsset(svg);
+    // The QR is composited onto the PNG canvas too, so it survives WebViews
+    // that fail to rasterise long paths from the SVG.
+    const asset = await svgToPngAsset(svg, buildShareCardQrGeometry(locale, siteOrigin));
     setPngBlob(asset.blob);
     setPngDataUrl(asset.dataUrl);
     return asset;

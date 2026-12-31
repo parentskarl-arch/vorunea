@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { SIGN_NAMES, buildShareCardSvg, shareCardQrUrl, wrapShareText } from "../src/features/birth-chart/share-card.ts";
+import { SIGN_NAMES, buildShareCardQrGeometry, buildShareCardSvg, shareCardQrUrl, wrapShareText } from "../src/features/birth-chart/share-card.ts";
 
 const BASE = process.env.ASTRA_BASE_URL ?? "http://127.0.0.1:3000";
 
@@ -108,6 +108,29 @@ check("QR code is embedded and points at the localised birth-chart page with qr 
   assert.ok(zhSvg.includes('<rect x="749" y="1632" width="259" height="259" rx="18" fill="#FFFFFF"/>'));
   const qrPath = zhSvg.match(/data-qr="chart" d="([^"]+)"/);
   assert.ok(qrPath && qrPath[1].length > 2000, "QR path looks empty");
+});
+
+check("QR is also composited straight onto the PNG canvas (survives SVG path drops)", () => {
+  const root = new URL("../", import.meta.url);
+  const read = (rel) => readFileSync(new URL(rel, root), "utf8");
+  const g = buildShareCardQrGeometry("zh", "https://vorunea.com");
+  assert.equal(g.tileX, 749);
+  assert.equal(g.tileY, 1632);
+  assert.equal(g.tileSize, 259);
+  assert.equal(g.cell, 7);
+  assert.equal(g.count, 29);
+  assert.equal(g.originX, 777);
+  assert.equal(g.originY, 1660);
+  assert.equal(g.modules.length, 29 * 29);
+  assert.ok(g.modules.filter(Boolean).length > 200, "QR matrix looks empty");
+  const enG = buildShareCardQrGeometry("en", "http://localhost:3000");
+  assert.ok(enG.modules.some((m, i) => m !== g.modules[i]), "en QR should encode its own locale URL");
+  const image = read("src/features/birth-chart/share-image.ts");
+  assert.ok(image.includes("function paintQr"), "missing canvas QR compositor");
+  assert.ok(image.includes("if (qr) paintQr(ctx, qr)"), "QR compositor is never invoked");
+  assert.ok(image.includes("ctx.fillRect(g.originX + col * g.cell, g.originY + row * g.cell, g.cell, g.cell)"));
+  const buttons = read("src/components/astrology/ShareChartButtons.tsx");
+  assert.ok(buttons.includes("buildShareCardQrGeometry(locale, siteOrigin)"), "chart share must pass the QR geometry to the rasteriser");
 });
 
 check("Unknown birth time card marks estimates and omits ASC/MC/houses", () => {

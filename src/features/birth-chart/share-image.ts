@@ -1,4 +1,4 @@
-import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from "./share-card";
+import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, type QrGeometry } from "./share-card";
 
 export interface PngAsset {
   blob: Blob;
@@ -7,8 +7,41 @@ export interface PngAsset {
   dataUrl: string;
 }
 
+/**
+ * Composite the share-card QR straight onto the canvas. The card SVG carries
+ * the same QR as one long path, but some mobile WebViews drop long SVG paths
+ * when rasterising, so the modules are drawn again at integer pixel
+ * coordinates: the QR is then guaranteed to exist in the PNG on every engine.
+ */
+function paintQr(ctx: CanvasRenderingContext2D, g: QrGeometry): void {
+  ctx.save();
+  const { tileX: x, tileY: y, tileSize: s, tileRadius: r } = g;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + s - r, y);
+  ctx.quadraticCurveTo(x + s, y, x + s, y + r);
+  ctx.lineTo(x + s, y + s - r);
+  ctx.quadraticCurveTo(x + s, y + s, x + s - r, y + s);
+  ctx.lineTo(x + r, y + s);
+  ctx.quadraticCurveTo(x, y + s, x, y + s - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#0A0E1E";
+  for (let row = 0; row < g.count; row += 1) {
+    for (let col = 0; col < g.count; col += 1) {
+      if (g.modules[row * g.count + col]) {
+        ctx.fillRect(g.originX + col * g.cell, g.originY + row * g.cell, g.cell, g.cell);
+      }
+    }
+  }
+  ctx.restore();
+}
+
 /** Rasterize a self-contained SVG string to a 1080x1920 PNG (blob + data URL). */
-export async function svgToPngAsset(svg: string): Promise<PngAsset> {
+export async function svgToPngAsset(svg: string, qr?: QrGeometry): Promise<PngAsset> {
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
   try {
     const img = new Image();
@@ -24,6 +57,7 @@ export async function svgToPngAsset(svg: string): Promise<PngAsset> {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D context unavailable");
     ctx.drawImage(img, 0, 0, SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT);
+    if (qr) paintQr(ctx, qr);
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/png")
     );

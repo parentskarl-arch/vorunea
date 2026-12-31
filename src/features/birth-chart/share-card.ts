@@ -299,36 +299,74 @@ export function shareCardQrUrl(locale: Locale, siteOrigin?: string): string {
 export const QR_CARD_SIZE = 259; // 29 modules * 7px + 28px quiet zone on each side
 export const QR_CARD_PADDING = 28;
 
+export interface QrGeometry {
+  tileX: number;
+  tileY: number;
+  tileSize: number;
+  tileRadius: number;
+  originX: number;
+  originY: number;
+  cell: number;
+  count: number;
+  /** Row-major module matrix (count * count): true = dark module. */
+  modules: boolean[];
+}
+
 /**
- * Render a scannable QR into the SVG: white rounded tile (acts as the quiet
- * zone) + one path of horizontal runs in dark ink. Integer module sizes keep
- * edges crisp when the SVG is rasterised to PNG.
+ * QR layout shared by the SVG card and the canvas compositor: white rounded
+ * tile (acts as the quiet zone) + an integer-cell module matrix in dark ink.
+ * Integer module sizes keep edges crisp when the SVG is rasterised to PNG.
  */
-export function buildQrSvg(url: string, x: number, y: number, size = QR_CARD_SIZE, padding = QR_CARD_PADDING): string {
+export function buildQrGeometry(url: string, x: number, y: number, size = QR_CARD_SIZE, padding = QR_CARD_PADDING): QrGeometry {
   const qr = qrcode(0, "L");
   qr.addData(url);
   qr.make();
   const count = qr.getModuleCount();
   const cell = Math.max(1, Math.floor((size - padding * 2) / count));
   const draw = cell * count;
-  const ox = x + Math.floor((size - draw) / 2);
-  const oy = y + Math.floor((size - draw) / 2);
-  const parts: string[] = [];
+  const modules: boolean[] = new Array(count * count);
   for (let r = 0; r < count; r += 1) {
+    for (let c = 0; c < count; c += 1) {
+      modules[r * count + c] = qr.isDark(r, c);
+    }
+  }
+  return {
+    tileX: x,
+    tileY: y,
+    tileSize: size,
+    tileRadius: 18,
+    originX: x + Math.floor((size - draw) / 2),
+    originY: y + Math.floor((size - draw) / 2),
+    cell,
+    count,
+    modules,
+  };
+}
+
+/** Geometry of the QR printed on the birth-chart share card. */
+export function buildShareCardQrGeometry(locale: Locale, siteOrigin?: string): QrGeometry {
+  return buildQrGeometry(shareCardQrUrl(locale, siteOrigin), 1008 - QR_CARD_SIZE, 1632);
+}
+
+/** Render the QR into the SVG as one crisp path of horizontal runs. */
+export function buildQrSvg(url: string, x: number, y: number, size = QR_CARD_SIZE, padding = QR_CARD_PADDING): string {
+  const g = buildQrGeometry(url, x, y, size, padding);
+  const parts: string[] = [];
+  for (let r = 0; r < g.count; r += 1) {
     let c = 0;
-    while (c < count) {
-      if (!qr.isDark(r, c)) {
+    while (c < g.count) {
+      if (!g.modules[r * g.count + c]) {
         c += 1;
         continue;
       }
       let run = 1;
-      while (c + run < count && qr.isDark(r, c + run)) run += 1;
-      parts.push(`M${ox + c * cell} ${oy + r * cell}h${run * cell}v${cell}h-${run * cell}z`);
+      while (c + run < g.count && g.modules[r * g.count + c + run]) run += 1;
+      parts.push(`M${g.originX + c * g.cell} ${g.originY + r * g.cell}h${run * g.cell}v${g.cell}h-${run * g.cell}z`);
       c += run;
     }
   }
   return [
-    `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="18" fill="#FFFFFF"/>`,
+    `<rect x="${g.tileX}" y="${g.tileY}" width="${g.tileSize}" height="${g.tileSize}" rx="${g.tileRadius}" fill="#FFFFFF"/>`,
     `<path data-qr="chart" d="${parts.join("")}" fill="#0A0E1E"/>`,
   ].join("");
 }
