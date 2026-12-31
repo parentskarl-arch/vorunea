@@ -50,7 +50,8 @@ import {
   applyCheckIn, applyFirstDraw, applyExtraDraw, applyHoroscopeVisit, shiftLocalDate,
 } from ${JSON.stringify(process.cwd() + "/src/features/daily-draw/ledger.ts")};
 import { DRAW_CARDS, TIER_NAMES, ANCHOR_LABELS } from ${JSON.stringify(process.cwd() + "/src/features/daily-draw/copy.ts")};
-import { buildDailyDraw, drawCardIdFor } from ${JSON.stringify(process.cwd() + "/src/features/daily-draw/fortune.ts")};
+import { buildDailyDraw, drawCardIdFor, anchorSkyFact } from ${JSON.stringify(process.cwd() + "/src/features/daily-draw/fortune.ts")};
+import { computeDailySky } from ${JSON.stringify(process.cwd() + "/src/features/horoscope/calculator.ts")};
 import { readPointsLedger, writePointsLedger } from ${JSON.stringify(process.cwd() + "/src/lib/points-store.ts")};
 import { readDrawHistory, writeDrawHistory, DRAW_HISTORY_KEY } from ${JSON.stringify(process.cwd() + "/src/lib/daily-draw-store.ts")};
 import { LOCAL_DATA_KEYS, exportLocalData, clearAllLocalData } from ${JSON.stringify(process.cwd() + "/src/lib/profile-store.ts")};
@@ -197,6 +198,25 @@ ok("fortune-deterministic-and-bilingual-stable", () => {
 ok("fortune-six-cards-distinct", () => {
   const ids = Array.from({ length: MAX_DRAWS_PER_DAY }, (_, i) => drawCardIdFor(D, i + 1));
   assert.equal(new Set(ids).size, MAX_DRAWS_PER_DAY);
+});
+
+ok("fortune-sky-fact-prints-real-anchor", () => {
+  const sky = computeDailySky(D);
+  const seen = new Set();
+  for (const c of DRAW_CARDS) {
+    if (seen.has(c.anchor)) continue;
+    seen.add(c.anchor);
+    const zh = anchorSkyFact(sky, c.anchor, "zh");
+    const en = anchorSkyFact(sky, c.anchor, "en");
+    assert.notEqual(zh, ANCHOR_LABELS[c.anchor].zh, c.anchor + " fell back to label");
+    assert.notEqual(en, ANCHOR_LABELS[c.anchor].en, c.anchor + " fell back to label");
+    if (["moon", "sun", "mercury", "venus", "mars", "jupiter", "saturn"].includes(c.anchor)) {
+      assert.match(zh, /[°]/, c.anchor + " missing degree: " + zh);
+      assert.match(en, /[°]/, c.anchor + " missing degree: " + en);
+    }
+    if (c.anchor === "phase") assert.match(zh, /%/, "phase missing illumination: " + zh);
+    if (c.anchor === "aspect") assert.match(zh, /[°]/, "aspect missing orb: " + zh);
+  }
 });
 
 ok("fortune-varies-across-dates", () => {

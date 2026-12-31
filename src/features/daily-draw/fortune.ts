@@ -116,7 +116,8 @@ export function anchorSkyFact(
     const glyph = ASPECT_GLYPHS[aspect.type];
     return `${bodyLabel(aspect.a, locale)} ${glyph} ${bodyLabel(aspect.b, locale)} · ${aspect.orb.toFixed(1)}°`;
   }
-  const planet = sky.planets.find((p) => p.id === anchor);
+  // Card anchors are lowercase ("sun"), while sky bodies use capitalized ids ("Sun").
+  const planet = sky.planets.find((p) => p.id.toLowerCase() === anchor);
   if (!planet) return ANCHOR_LABELS[anchor][locale];
   const sign = SIGN_NAMES[locale][planet.sign];
   return `${bodyLabel(planet.id, locale)} ${planet.glyph} ${sign} ${planet.degree}°`;
