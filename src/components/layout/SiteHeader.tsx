@@ -5,6 +5,8 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { JOURNAL_COPY } from "@/features/journal/copy";
+import type { Locale } from "@/types";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 
 const NAV_ITEMS = [
@@ -15,6 +17,7 @@ const NAV_ITEMS = [
   { key: "aiAstrologer", href: "/ai-astrologer" },
   { key: "compatibility", href: "/compatibility" },
   { key: "zodiac", href: "/zodiac" },
+  { key: "journal", href: "/journal" },
 ] as const;
 
 export function SiteHeader() {
@@ -22,6 +25,8 @@ export function SiteHeader() {
   const router = useRouter();
   const pathname = usePathname();
   const locale = useLocale();
+  const lang: Locale = locale === "zh" ? "zh" : "en";
+  const navLabel = (key: string) => key === "journal" ? JOURNAL_COPY[lang].navJournal : t(key);
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Close the mobile sheet whenever the route changes (adjusted during render
@@ -70,7 +75,7 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-6 text-sm text-[var(--muted)] lg:flex">
           {NAV_ITEMS.map((item) => (
             <Link key={item.key} href={item.href} className="hover:text-[var(--accent)] transition-colors">
-              {t(item.key)}
+              {navLabel(item.key)}
             </Link>
           ))}
         </nav>
@@ -100,7 +105,7 @@ export function SiteHeader() {
                 href={item.href}
                 className="-mx-2 flex min-h-11 items-center border-b border-[var(--border-subtle)] px-2 text-sm text-[var(--muted)] last:border-none hover:text-[var(--accent)]"
               >
-                {t(item.key)}
+                {navLabel(item.key)}
               </Link>
             ))}
           </div>

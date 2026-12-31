@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { ZODIAC_ORDER } from "@/features/birth-chart/calculator";
+import { getAllSlugs } from "@/features/journal/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
@@ -14,6 +15,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/ai-astrologer",
     "/compatibility",
     "/zodiac",
+    "/journal",
+    "/cosmic-calendar",
+    ...getAllSlugs().map((slug) => `/journal/${slug}`),
     "/start",
     "/privacy",
     "/terms",

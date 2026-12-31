@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { InstallPrompt } from "@/components/layout/InstallPrompt";
 import { Analytics } from "@vercel/analytics/next";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import type { Locale } from "@/types";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -95,6 +96,7 @@ export default async function LocaleLayout({
     notFound();
   }
 
+  const lang: Locale = locale === "zh" ? "zh" : "en";
   const messages = await getMessages();
 
   return (
@@ -106,7 +108,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <SiteHeader />
           <div className="flex-1">{children}</div>
-          <SiteFooter />
+          <SiteFooter locale={lang} />
           <InstallPrompt />
           <Analytics />
         </NextIntlClientProvider>

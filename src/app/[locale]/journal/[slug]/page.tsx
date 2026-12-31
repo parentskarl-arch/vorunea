@@ -1,0 +1,104 @@
+import { notFound } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { JournalBody } from "@/components/astrology/JournalBody";
+import { getAllSlugs, getEntryBySlug, getRelatedEntries } from "@/features/journal/content";
+import { JOURNAL_COPY } from "@/features/journal/copy";
+import type { Locale } from "@/types";
+import { pageMetadata } from "@/lib/seo";
+
+export function generateStaticParams() {
+  return getAllSlugs().flatMap((slug) => [
+    { locale: "zh", slug },
+    { locale: "en", slug },
+  ]);
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  const lang: Locale = locale === "zh" ? "zh" : "en";
+  const entry = getEntryBySlug(slug, lang);
+  if (!entry) return {};
+  return pageMetadata({
+    locale,
+    path: `/journal/${slug}`,
+    title: `${entry.title} · Vorunea`,
+    description: entry.excerpt,
+  });
+}
+
+export default async function JournalEntryPage({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  const lang: Locale = locale === "zh" ? "zh" : "en";
+  const entry = getEntryBySlug(slug, lang);
+  if (!entry) notFound();
+  const c = JOURNAL_COPY[lang].entry;
+  const related = getRelatedEntries(entry);
+
+  return (
+    <main className="mx-auto max-w-3xl px-5 py-12">
+      <Link href="/journal" className="-my-3 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline">
+        ← {c.back}
+      </Link>
+
+      <article className="mt-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-10">
+        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <span className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-[var(--accent-soft)]">
+            {entry.kind === "cosmic-calendar" ? c.calendarBadge : c.articleBadge}
+          </span>
+          {entry.cluster && <span className="rounded-full bg-[var(--surface-raised)] px-3 py-1 text-[var(--muted)]">{entry.cluster}</span>}
+          <span className="text-[var(--muted)]">{c.dateLabel} {entry.date}</span>
+        </div>
+
+        <h1 className="mt-5 text-2xl font-semibold leading-9 sm:text-3xl sm:leading-10">{entry.title}</h1>
+        <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{entry.excerpt}</p>
+
+        {entry.seo && (
+          <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
+            <span>{c.seoLabel}：</span>
+            {entry.seo.split(/\s+/).filter(Boolean).map((kw) => (
+              <span key={kw} className="rounded-full border border-[var(--border-subtle)] px-2 py-0.5 text-[var(--accent-soft)]">{kw}</span>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-8 border-t border-[var(--border-subtle)] pt-6">
+          <JournalBody body={entry.body} />
+        </div>
+      </article>
+
+      {related.length > 0 && (
+        <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
+          <h2 className="text-sm font-semibold text-[var(--accent)]">{c.relatedTitle}</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {related.map((r) => (
+              <li key={r.slug}>
+                <Link href={`/journal/${r.slug}`} className="text-[var(--accent-soft)] hover:text-[var(--accent)] hover:underline">
+                  {r.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
+        <p className="text-xs tracking-[0.2em] text-[var(--accent)]">{entry.product || c.featureTitle}</p>
+        <h2 className="mt-2 text-base font-semibold">{c.featureTitle}</h2>
+        <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{c.featureBody}</p>
+        <Link href="/birth-chart" className="-my-2 mt-4 inline-flex min-h-11 items-center rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[#0a0e1e]">
+          {c.featureButton}
+        </Link>
+      </section>
+
+      <p className="mt-8 text-xs leading-6 text-[var(--muted)]">{c.disclaimer}</p>
+    </main>
+  );
+}
