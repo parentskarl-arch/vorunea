@@ -256,7 +256,7 @@ await check("analytics: UTM source normalization whitelist", async () => {
   const loader = join(tmpdir(), "astra-verify-loader.mjs");
   const script = `
     const m = await import(${JSON.stringify("file://" + process.cwd() + "/src/lib/analytics.ts")});
-    const cases = [["youtube", "youtube"], ["yt_shorts", "yt_shorts"], ["ytshort", "yt_shorts"], ["instagram", "instagram"], ["ig", "instagram"], ["tiktok", "tiktok"], ["facebook", "facebook"], ["meta", "facebook"], ["pinterest", "pinterest"], ["pin", "pinterest"], ["google", "direct"], ["", "direct"], ["evil<script>", "direct"]];
+    const cases = [["youtube", "youtube"], ["yt_shorts", "yt_shorts"], ["ytshort", "yt_shorts"], ["instagram", "instagram"], ["ig", "instagram"], ["tiktok", "tiktok"], ["facebook", "facebook"], ["meta", "facebook"], ["pinterest", "pinterest"], ["pin", "pinterest"], ["google", "google"], ["bing", "bing"], ["", "direct"], ["evil<script>", "direct"]];
     for (const [input, expected] of cases) {
       if (m.normalizeSource(input) !== expected) throw new Error(input + " -> " + m.normalizeSource(input));
     }

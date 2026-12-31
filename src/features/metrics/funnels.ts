@@ -18,6 +18,9 @@ export interface MetricsSnapshot {
   byEvent: Record<string, number>;
   byEventDetail: Record<string, number>;
   byDayEvent?: Record<string, number>;
+  bySource?: Record<string, number>;
+  byEventSource?: Record<string, number>;
+  byEventCampaign?: Record<string, number>;
 }
 
 export interface Bilingual {
@@ -143,6 +146,7 @@ const SHARE_DETAILS = {
 
 export function buildFeatureMetrics(s: MetricsSnapshot): FeatureMetricsResult {
   const dailyView = count(s, "daily_card_view");
+  const dailyStart = count(s, "daily_card_start");
   const dailyComplete = count(s, "daily_card_complete");
   const dailyRedraw = count(s, "daily_card_redraw");
   const dailyShare = sumDetails(s, "share_created", SHARE_DETAILS.daily_draw);
@@ -166,6 +170,7 @@ export function buildFeatureMetrics(s: MetricsSnapshot): FeatureMetricsResult {
   const kShare = sumDetails(s, "share_created", SHARE_DETAILS.compatibility);
 
   const aView = count(s, "astrologer_view");
+  const aStart = count(s, "astrologer_start");
   const aReading = count(s, "reading_generated");
   const aQuestion = count(s, "astrologer_question");
   const aReturn = detailCount(s, "return_visit", "astrologer");
@@ -178,6 +183,10 @@ export function buildFeatureMetrics(s: MetricsSnapshot): FeatureMetricsResult {
         countRow("view", { zh: "访问", en: "Visits" }, dailyView, {
           zh: "daily_card_view 次数（进入星签页）",
           en: "daily_card_view events (opened the draw page)",
+        }),
+        rateRow("start_rate", { zh: "开始抽签率", en: "Draw-start rate" }, dailyStart, dailyView, {
+          zh: "daily_card_start（首次点击抽签按钮）/ daily_card_view",
+          en: "daily_card_start (first tap on the draw button) / daily_card_view",
         }),
         rateRow("first_rate", { zh: "首签率", en: "First-draw rate" }, dailyComplete, dailyView, {
           zh: "daily_card_complete / daily_card_view（当天第一张完成 / 访问）",
@@ -289,6 +298,10 @@ export function buildFeatureMetrics(s: MetricsSnapshot): FeatureMetricsResult {
         countRow("view", { zh: "访问", en: "Visits" }, aView, {
           zh: "astrologer_view 次数",
           en: "astrologer_view events",
+        }),
+        rateRow("start_rate", { zh: "开始对话率", en: "Chat-start rate" }, aStart, aView, {
+          zh: "astrologer_start（提交出生资料、请求首次解读）/ astrologer_view",
+          en: "astrologer_start (submitted profile for the first reading) / astrologer_view",
         }),
         rateRow("reading_rate", { zh: "首次解读完成率", en: "First-reading completion" }, aReading, aView, {
           zh: "reading_generated / astrologer_view",

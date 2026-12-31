@@ -11,9 +11,10 @@ import { captureUtmFromUrl, trackEvent, type EventName } from "@/lib/analytics";
 export function PageVisitTracker({ event, detail }: { event: EventName; detail?: string }) {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      const session = captureUtmFromUrl();
-      const utm = new URLSearchParams(window.location.search).get("utm_source");
-      trackEvent(event, utm, session?.campaign, detail);
+      // Capture (UTM or referrer) first, then let trackEvent read the session so
+      // utm_medium=shorts and referrer-derived sources stay consistent everywhere.
+      captureUtmFromUrl();
+      trackEvent(event, null, undefined, detail);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [event, detail]);

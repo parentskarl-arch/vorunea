@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { InstallPrompt } from "@/components/layout/InstallPrompt";
+import { SiteAttribution } from "@/components/analytics/SiteAttribution";
 import { Analytics } from "@vercel/analytics/next";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { serializeJsonLd, siteStructuredData } from "@/lib/structured-data";
@@ -128,6 +129,7 @@ export default async function LocaleLayout({
           <div className="flex-1">{children}</div>
           <SiteFooter locale={lang} />
           <InstallPrompt />
+          <SiteAttribution />
           <Analytics />
         </NextIntlClientProvider>
       </body>

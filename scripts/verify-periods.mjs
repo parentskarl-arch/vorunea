@@ -201,7 +201,7 @@ const script = `
   const cases = [
     ["youtube", "youtube"], ["yt_shorts", "yt_shorts"], ["ytshort", "yt_shorts"], ["instagram", "instagram"],
     ["tiktok", "tiktok"], ["facebook", "facebook"], ["pinterest", "pinterest"],
-    ["fb", "facebook"], ["meta", "facebook"], ["google", "direct"], ["referral", "direct"], ["", "direct"],
+    ["fb", "facebook"], ["meta", "facebook"], ["google", "google"], ["referral", "referral_other"], ["", "direct"],
   ];
   for (const [input, expected] of cases) {
     if (m.normalizeSource(input) !== expected) throw new Error(input + " -> " + m.normalizeSource(input));

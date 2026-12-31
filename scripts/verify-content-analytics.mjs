@@ -1,5 +1,5 @@
 /**
- * Content-to-tool analytics acceptance checks (26 whitelisted events, closed detail enum, 5 social UTM sources).
+ * Content-to-tool analytics acceptance checks (30 whitelisted events, closed detail enum, social/search/referral UTM sources).
  * Run against a live server: node scripts/verify-content-analytics.mjs
  * Set ASTRA_BASE_URL=https://vorunea.com for online checks (POST is local-only).
  */
@@ -44,9 +44,13 @@ const EXPECTED_EVENTS = [
   "astrologer_question",
   "next_step_click",
   "return_visit",
+  "session_entry",
+  "site_view",
+  "daily_card_start",
+  "astrologer_start",
 ];
 
-await check("analytics whitelist contains 26 unique events", () => {
+await check("analytics whitelist contains 30 unique events", () => {
   const analytics = read("src/lib/analytics.ts");
   const block = analytics.match(/export const EVENT_NAMES = \[([\s\S]*?)\] as const;/);
   assert.ok(block, "EVENT_NAMES not found");
@@ -113,26 +117,45 @@ await check("daily_card_view is mounted on daily draw page and daily_card_comple
   assert.ok(panel.includes('trackEvent("daily_card_complete")'));
 });
 
-await check("all five social platforms are accepted as anonymous UTM sources", () => {
+await check("social, search, email and referral sources are accepted as anonymous UTM sources", () => {
   const analytics = read("src/lib/analytics.ts");
   const block = analytics.match(/export const ALLOWED_SOURCES = \[([\s\S]*?)\] as const;/);
   assert.ok(block, "ALLOWED_SOURCES not found");
   const sources = [...block[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
-  for (const s of ["youtube", "yt_shorts", "instagram", "tiktok", "facebook", "pinterest", "direct"]) {
+  for (const s of [
+    "youtube",
+    "yt_shorts",
+    "instagram",
+    "tiktok",
+    "facebook",
+    "pinterest",
+    "google",
+    "bing",
+    "search_other",
+    "x",
+    "reddit",
+    "email",
+    "referral_other",
+    "direct",
+  ]) {
     assert.ok(sources.includes(s), `missing source ${s}`);
   }
-  for (const needle of ['s.includes("instagram")', 's.includes("tiktok")', 's.includes("pinterest")']) {
+  for (const needle of ['s.includes("instagram")', 's.includes("tiktok")', 's.includes("pinterest")', 's.includes("google")']) {
     assert.ok(analytics.includes(needle), `missing normalizeSource rule ${needle}`);
   }
+  assert.ok(analytics.includes("export function sourceFromReferrer"), "missing referrer fallback");
+  assert.ok(analytics.includes("export function resolveCampaign"), "missing utm_content merge");
 });
 
-await check("event store validates against the same 26-name whitelist and the detail enum", () => {
+await check("event store validates against the same 30-name whitelist and the detail enum", () => {
   const store = read("src/lib/event-store.ts");
   assert.ok(store.includes("EVENT_NAMES"));
   assert.ok(store.includes("partsInvalid"));
   assert.ok(store.includes("ALLOWED_DETAILS"));
   assert.ok(store.includes("byEventDetail"));
   assert.ok(store.includes("byDayEvent"));
+  assert.ok(store.includes("byEventSource"));
+  assert.ok(store.includes("byEventCampaign"));
 });
 
 await check("detail is a closed enum, so no free text or PII can ride along", () => {

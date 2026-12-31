@@ -54,6 +54,7 @@ export function AstrologerPanel() {
   const [question, setQuestion] = useState("");
   const [answers, setAnswers] = useState<AnswerItem[]>([]);
   const autoAsked = useRef(false);
+  const startedRef = useRef(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -92,6 +93,11 @@ export function AstrologerPanel() {
     if (!payload) {
       setError(errorKey ? tBirth(errorKey as never) : tBirth("errorValidation"));
       return;
+    }
+    // Intent signal: the user asked for their first reading (not a follow-up question).
+    if (!startedRef.current && reading === null && extra.question === undefined && extra.topic === undefined) {
+      startedRef.current = true;
+      trackEvent("astrologer_start");
     }
     setBusy(true);
     setError(null);

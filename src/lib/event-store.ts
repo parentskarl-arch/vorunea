@@ -48,6 +48,10 @@ export interface EventSnapshot {
   byCampaign: Record<string, number>;
   /** `${event}|${detail}` -> count; the detail dimension behind per-sign / per-surface funnels. */
   byEventDetail: Record<string, number>;
+  /** `${event}|${source}` -> count; conversion per traffic source. */
+  byEventSource: Record<string, number>;
+  /** `${event}|${campaign}` -> count; entries and conversions per campaign. */
+  byEventCampaign: Record<string, number>;
   /** `${day}|${event}` -> count; lets the report join a day against the day before. */
   byDayEvent: Record<string, number>;
   byDay: Record<string, number>;
@@ -341,6 +345,8 @@ export async function readEventSnapshot(params: URLSearchParams): Promise<EventS
   const bySource: Record<string, number> = {};
   const byCampaign: Record<string, number> = {};
   const byEventDetail: Record<string, number> = {};
+  const byEventSource: Record<string, number> = {};
+  const byEventCampaign: Record<string, number> = {};
   const byDayEvent: Record<string, number> = {};
   const byDay: Record<string, number> = {};
   const rows: EventBreakdownRow[] = [];
@@ -354,6 +360,8 @@ export async function readEventSnapshot(params: URLSearchParams): Promise<EventS
     bySource[source] = (bySource[source] ?? 0) + count;
     byCampaign[campaign] = (byCampaign[campaign] ?? 0) + count;
     byEventDetail[`${event}|${detail}`] = (byEventDetail[`${event}|${detail}`] ?? 0) + count;
+    byEventSource[`${event}|${source}`] = (byEventSource[`${event}|${source}`] ?? 0) + count;
+    byEventCampaign[`${event}|${campaign}`] = (byEventCampaign[`${event}|${campaign}`] ?? 0) + count;
     byDayEvent[`${day}|${event}`] = (byDayEvent[`${day}|${event}`] ?? 0) + count;
     byDay[day] = (byDay[day] ?? 0) + count;
     rows.push({ day, event, source, campaign, detail, count });
@@ -374,6 +382,8 @@ export async function readEventSnapshot(params: URLSearchParams): Promise<EventS
     bySource,
     byCampaign,
     byEventDetail,
+    byEventSource,
+    byEventCampaign,
     byDayEvent,
     byDay,
     breakdown: rows

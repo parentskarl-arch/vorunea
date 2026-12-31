@@ -157,6 +157,30 @@ await check("detail dimension is persisted, aggregated and exposed in the snapsh
   assert.ok(row, "breakdown row should carry the detail dimension");
 });
 
+await check("source and campaign dimensions aggregate per event for attribution", async () => {
+  const before = await (await get("/api/events")).json();
+  const campaign = `attr_check_${Date.now().toString(36)}`;
+  const res = await post("/api/events", {
+    event: "session_entry",
+    source: "yt_shorts",
+    campaign,
+    detail: "home",
+  });
+  assert.equal(res.status, 200);
+  const after = await (await get("/api/events")).json();
+  assert.equal(
+    after.byEventSource["session_entry|yt_shorts"],
+    (before.byEventSource["session_entry|yt_shorts"] ?? 0) + 1
+  );
+  assert.equal(
+    after.byEventCampaign[`session_entry|${campaign}`],
+    (before.byEventCampaign[`session_entry|${campaign}`] ?? 0) + 1
+  );
+  assert.ok(after.byEventCampaign["session_entry|none"] >= 1, "untagged entries stay countable");
+  const bad = await post("/api/events", { event: "session_entry", source: "myspace", campaign });
+  assert.equal(bad.status, 400, "unknown sources must be rejected");
+});
+
 console.log(`\n${passed}/${total} passed`);
 if (failures.length) {
   console.error(failures.join("\n"));

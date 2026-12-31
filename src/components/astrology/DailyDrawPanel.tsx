@@ -155,6 +155,8 @@ export function DailyDrawPanel() {
 
   function handleDraw() {
     if (!sky || !canDraw || drawing || drawingRef.current) return;
+    // Intent signal: the first tap on the draw button, before the reveal timer.
+    if (nextIndex === 1) trackEvent("daily_card_start");
     // Extra draws spend Starlight: ask once, inline, instead of acting on the first tap.
     if (nextIndex > 1 && !confirmRedraw) {
       setConfirmRedraw(true);

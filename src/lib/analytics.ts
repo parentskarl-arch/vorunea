@@ -38,6 +38,11 @@ export const EVENT_NAMES = [
   "astrologer_question",
   "next_step_click",
   "return_visit",
+  // Traffic attribution + the two remaining actions from the growth checklist.
+  "session_entry",
+  "site_view",
+  "daily_card_start",
+  "astrologer_start",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];
@@ -49,6 +54,13 @@ export const ALLOWED_SOURCES = [
   "tiktok",
   "facebook",
   "pinterest",
+  "google",
+  "bing",
+  "search_other",
+  "x",
+  "reddit",
+  "email",
+  "referral_other",
   "direct",
 ] as const;
 export type EventSource = (typeof ALLOWED_SOURCES)[number];
@@ -102,6 +114,13 @@ export const ALLOWED_DETAILS = [
   "capricorn",
   "aquarius",
   "pisces",
+  // page ids (entry + page-view attribution)
+  "home",
+  "zodiac",
+  "journal",
+  "start",
+  "cosmic_calendar",
+  "other",
 ] as const;
 export type EventDetail = (typeof ALLOWED_DETAILS)[number];
 export const NO_DETAIL = "none";
@@ -119,18 +138,87 @@ export interface UtmSession {
 }
 
 /**
- * Five social origins (YouTube Shorts split out) plus direct.
- * Everything else — search engines, referrals, malformed values — is "direct".
+ * UTM sources are bucketed into a closed list: the social platforms we post on,
+ * the search engines that matter, email, other referrals, and direct.
+ * `medium` is only used to split YouTube Shorts out of YouTube
+ * (`utm_source=youtube&utm_medium=shorts`).
  */
-export function normalizeSource(raw: string | null | undefined): EventSource {
-  const s = (raw ?? "").toLowerCase();
-  if (s.includes("shorts") || s.includes("ytshort")) return "yt_shorts";
+export function normalizeSource(
+  raw: string | null | undefined,
+  medium?: string | null | undefined
+): EventSource {
+  const s = (raw ?? "").toLowerCase().trim();
+  const m = (medium ?? "").toLowerCase().trim();
+  if (!s) return "direct";
+  if (
+    s.includes("shorts") ||
+    s.includes("ytshort") ||
+    ((s.includes("youtube") || s === "yt") && m.includes("shorts"))
+  ) {
+    return "yt_shorts";
+  }
   if (s.includes("youtube") || s === "yt") return "youtube";
   if (s.includes("instagram") || s === "ig") return "instagram";
   if (s.includes("tiktok")) return "tiktok";
   if (s.includes("facebook") || s === "fb" || s.includes("meta")) return "facebook";
   if (s.includes("pinterest") || s === "pin") return "pinterest";
+  if (s.includes("google")) return "google";
+  if (s.includes("bing") || s.includes("msn")) return "bing";
+  if (
+    s.includes("duckduckgo") ||
+    s.includes("yahoo") ||
+    s.includes("search") ||
+    s === "seo"
+  ) {
+    return "search_other";
+  }
+  if (s === "x" || s === "x.com" || s.includes("twitter")) return "x";
+  if (s.includes("reddit")) return "reddit";
+  if (s.includes("email") || s.includes("newsletter") || s.includes("mail")) return "email";
+  if (s.includes("referral") || s.includes("partner") || s.includes("linkedin")) {
+    return "referral_other";
+  }
   return "direct";
+}
+
+/**
+ * Referrer-host fallback for visits that arrive without any UTM tag
+ * (principally Google/Bing results and links shared in posts).
+ * Returns null for empty, malformed or same-site referrers so the caller can
+ * fall back to the tab session / direct.
+ */
+export function sourceFromReferrer(referrer: string | null | undefined): EventSource | null {
+  if (!referrer) return null;
+  let host = "";
+  try {
+    host = new URL(referrer).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (!host) return null;
+  if (host === "vorunea.com" || host.endsWith(".vorunea.com")) return null;
+  if (host.endsWith("youtube.com") || host === "youtu.be") return "youtube";
+  if (host.endsWith("instagram.com")) return "instagram";
+  if (host.endsWith("tiktok.com")) return "tiktok";
+  if (host.endsWith("facebook.com") || host === "fb.me" || host === "fb.com") return "facebook";
+  if (host.endsWith("pinterest.com") || host === "pin.it" || host.endsWith(".pinterest.com")) return "pinterest";
+  if (/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2,3})?$/.test(host)) return "google";
+  if (host.endsWith("bing.com")) return "bing";
+  if (
+    host.endsWith("duckduckgo.com") ||
+    host.endsWith("search.yahoo.com") ||
+    host.endsWith("yahoo.com") ||
+    host.endsWith("ecosia.org") ||
+    host.endsWith("search.brave.com")
+  ) {
+    return "search_other";
+  }
+  if (host === "x.com" || host === "t.co" || host.endsWith(".twitter.com") || host === "twitter.com") return "x";
+  if (host.endsWith("reddit.com")) return "reddit";
+  if (host.endsWith("mail.google.com") || host.endsWith("outlook.live.com") || host.endsWith("mail.yahoo.com")) {
+    return "email";
+  }
+  return "referral_other";
 }
 
 export function normalizeCampaign(raw: string | null | undefined): string {
@@ -138,17 +226,49 @@ export function normalizeCampaign(raw: string | null | undefined): string {
   return CAMPAIGN_PATTERN.test(s) ? s : NO_CAMPAIGN;
 }
 
-/** Capture UTM parameters into the tab session so downstream events stay attributed. */
+/**
+ * One campaign label per landing: `utm_campaign` is the series/content id and
+ * `utm_content` (optional) is the per-video variant. Both are kept when they
+ * fit the 40-char slug ("series_video01"); otherwise the campaign wins.
+ */
+export function resolveCampaign(
+  rawCampaign: string | null | undefined,
+  rawContent?: string | null | undefined
+): string {
+  const c = normalizeCampaign(rawCampaign);
+  const k = normalizeCampaign(rawContent);
+  if (c === NO_CAMPAIGN && k === NO_CAMPAIGN) return NO_CAMPAIGN;
+  if (c === NO_CAMPAIGN) return k;
+  if (k === NO_CAMPAIGN) return c;
+  const joined = `${c}_${k}`;
+  return CAMPAIGN_PATTERN.test(joined) ? joined : c;
+}
+
+/**
+ * Capture where this visit came from and keep it on the tab session so
+ * downstream events (draws, charts, questions) stay attributed.
+ *
+ * Order: UTM parameters (utm_source/utm_medium/utm_campaign/utm_content), then
+ * the external referrer host, otherwise nothing (caller falls back to direct).
+ */
 export function captureUtmFromUrl(): UtmSession | null {
   if (typeof window === "undefined") return null;
   const params = new URLSearchParams(window.location.search);
   const rawSource = params.get("utm_source");
+  const rawMedium = params.get("utm_medium");
   const rawCampaign = params.get("utm_campaign");
-  if (rawSource === null && rawCampaign === null) return null;
-  const session: UtmSession = {
-    source: normalizeSource(rawSource),
-    campaign: normalizeCampaign(rawCampaign),
-  };
+  const rawContent = params.get("utm_content");
+  let session: UtmSession | null = null;
+  if (rawSource !== null || rawMedium !== null || rawCampaign !== null || rawContent !== null) {
+    session = {
+      source: normalizeSource(rawSource, rawMedium),
+      campaign: resolveCampaign(rawCampaign, rawContent),
+    };
+  } else {
+    const fromReferrer = sourceFromReferrer(document.referrer);
+    if (fromReferrer) session = { source: fromReferrer, campaign: NO_CAMPAIGN };
+  }
+  if (!session) return null;
   try {
     window.sessionStorage.setItem(UTM_SESSION_KEY, JSON.stringify(session));
   } catch {
