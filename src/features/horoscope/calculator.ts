@@ -63,6 +63,18 @@ function geoLongitude(body: Astronomy.Body, time: Astronomy.AstroTime): number {
   return Astronomy.Ecliptic(Astronomy.GeoVector(body, time, true)).elon;
 }
 
+/**
+ * Geocentric apparent daily motion over one day; negative means retrograde.
+ * The Sun and Moon never go retrograde geocentrically.
+ */
+function isRetrograde(body: Astronomy.Body, time: Astronomy.AstroTime, utcDate: Date): boolean {
+  const lon0 = geoLongitude(body, time);
+  const nextTime = Astronomy.MakeTime(new Date(utcDate.getTime() + 86400000));
+  const lon1 = geoLongitude(body, nextTime);
+  const dailyMotion = ((lon1 - lon0 + 540) % 360) - 180;
+  return dailyMotion < 0;
+}
+
 const PLANET_GLYPHS: Record<string, string> = {
   Sun: "☉",
   Moon: "☽",
@@ -73,7 +85,7 @@ const PLANET_GLYPHS: Record<string, string> = {
   Saturn: "♄",
 };
 
-function placement(id: string, longitude: number): PlanetPlacement {
+function placement(id: string, longitude: number, retrograde = false): PlanetPlacement {
   const lon = normalizeDeg(longitude);
   const sign = signFromLongitude(lon);
   const degreeInSign = lon % 30;
@@ -84,7 +96,7 @@ function placement(id: string, longitude: number): PlanetPlacement {
     sign,
     degree: Math.floor(degreeInSign),
     minute: Math.floor((degreeInSign % 1) * 60),
-    retrograde: false,
+    retrograde,
   };
 }
 
@@ -137,7 +149,9 @@ export function computeDailySky(dateStr: string): DailySky {
   const planets: PlanetPlacement[] = [
     placement("Sun", sunLon),
     placement("Moon", moonLon),
-    ...DAILY_BODIES.map((body) => placement(body, geoLongitude(body, time))),
+    ...DAILY_BODIES.map((body) =>
+      placement(body, geoLongitude(body, time), isRetrograde(body, time, noonUtc))
+    ),
   ];
 
   return {

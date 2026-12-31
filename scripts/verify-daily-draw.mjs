@@ -217,6 +217,13 @@ ok("fortune-sky-fact-prints-real-anchor", () => {
     if (c.anchor === "phase") assert.match(zh, /%/, "phase missing illumination: " + zh);
     if (c.anchor === "aspect") assert.match(zh, /[°]/, "aspect missing orb: " + zh);
   }
+  // 2026-12-31: Jupiter is retrograde in Leo; the Sun is direct.
+  const jupiterDay = computeDailySky("2026-12-31");
+  assert.match(anchorSkyFact(jupiterDay, "jupiter", "zh"), /逆行/, "Jupiter should be marked retrograde");
+  assert.match(anchorSkyFact(jupiterDay, "jupiter", "en"), /Retrograde/);
+  assert.doesNotMatch(anchorSkyFact(jupiterDay, "sun", "zh"), /逆行/);
+  const jup = jupiterDay.planets.find((p) => p.id === "Jupiter");
+  assert.equal(jup.retrograde, true);
 });
 
 ok("fortune-varies-across-dates", () => {

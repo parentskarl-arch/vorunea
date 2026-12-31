@@ -120,7 +120,8 @@ export function anchorSkyFact(
   const planet = sky.planets.find((p) => p.id.toLowerCase() === anchor);
   if (!planet) return ANCHOR_LABELS[anchor][locale];
   const sign = SIGN_NAMES[locale][planet.sign];
-  return `${bodyLabel(planet.id, locale)} ${planet.glyph} ${sign} ${planet.degree}°`;
+  const rx = planet.retrograde ? (locale === "zh" ? " 逆行" : " Retrograde") : "";
+  return `${bodyLabel(planet.id, locale)} ${planet.glyph} ${sign} ${planet.degree}°${rx}`;
 }
 
 export function buildDailyDraw(
