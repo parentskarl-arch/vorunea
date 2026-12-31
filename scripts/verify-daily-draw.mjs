@@ -206,8 +206,10 @@ ok("fortune-varies-across-dates", () => {
 });
 
 ok("fortune-cards-complete", () => {
-  assert.equal(DRAW_CARDS.length, 24);
-  assert.equal(new Set(DRAW_CARDS.map((c) => c.id)).size, 24);
+  assert.equal(DRAW_CARDS.length, 28);
+  assert.equal(new Set(DRAW_CARDS.map((c) => c.id)).size, 28);
+  assert.equal(new Set(DRAW_CARDS.map((c) => c.title.zh)).size, 28);
+  assert.equal(new Set(DRAW_CARDS.map((c) => c.title.en)).size, 28);
   for (const c of DRAW_CARDS) {
     assert.ok(c.title.en && c.title.zh);
     assert.ok(c.line.en && c.line.zh);

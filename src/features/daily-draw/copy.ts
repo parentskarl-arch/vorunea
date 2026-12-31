@@ -435,4 +435,64 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     },
     anchor: "jupiter",
   },
+  {
+    id: "seen",
+    glyph: "☿",
+    tier: "still",
+    title: { en: "Seen counts as a reply", zh: "「收到」也算回信" },
+    line: {
+      en: "You left that message on read for hours because you wanted to answer it perfectly. Meanwhile the other person is just staring at a typing bubble that never came.",
+      zh: "那条消息晾了半天，可能只是因为你想回得太周到。",
+    },
+    action: {
+      en: "Send 'Got it — I'll give you a real answer once I'm free.'",
+      zh: "先回一句「我看到了，等我忙完好好回你。」",
+    },
+    anchor: "mercury",
+  },
+  {
+    id: "saturday",
+    glyph: "♄",
+    tier: "still",
+    title: { en: "Leave Saturday a blank space", zh: "给周六留个空位" },
+    line: {
+      en: "Your weekend looks great on paper. There's just one person missing from the plan: the version of you who wants to stay in bed with no agenda.",
+      zh: "你已经把周末安排得很精彩了。那个只想赖床的你，坐哪儿？",
+    },
+    action: {
+      en: "Block one hour and don't say yes to anyone during it.",
+      zh: "圈出一小时，先别答应任何人。",
+    },
+    anchor: "saturn",
+  },
+  {
+    id: "small",
+    glyph: "☽",
+    tier: "flow",
+    title: { en: "Order the small version of 'someday'", zh: "这次别点老样子" },
+    line: {
+      en: "That thing you said you'd try 'next time'? Today has a smaller, lower-stakes version of it hiding in plain sight.",
+      zh: "你上次说「下次试试」的那件事，今天刚好有个小号版本。",
+    },
+    action: {
+      en: "Take a different way home and duck into a shop you've never noticed.",
+      zh: "换条路回家，找一家以前没留意过的小店。",
+    },
+    anchor: "moon",
+  },
+  {
+    id: "compliment",
+    glyph: "♡",
+    tier: "spark",
+    title: { en: "Just take the compliment", zh: "夸奖请签收" },
+    line: {
+      en: "Someone picked their words carefully to make you feel seen, and 'oh, it's nothing' handed it straight back to them.",
+      zh: "一句「哪有啦」，把人家认真挑的好话又原路退回去了。",
+    },
+    action: {
+      en: "Next time, try 'Thank you — that really made my day.'",
+      zh: "下次试着只说「谢谢，我听了真开心。」",
+    },
+    anchor: "venus",
+  },
 ];

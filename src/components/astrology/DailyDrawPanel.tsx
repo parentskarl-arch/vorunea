@@ -33,6 +33,7 @@ import {
   sharePng,
 } from "@/features/birth-chart/share-image";
 import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
+import { DailyDrawKeepNote } from "./DailyDrawKeepNote";
 import type { Locale } from "@/types";
 
 type Notice = { kind: "reward" | "spent" | "error" | "info"; text: string } | null;
@@ -365,6 +366,7 @@ export function DailyDrawPanel() {
               <p className="text-xs text-[var(--muted)]">{t("actionTitle")}</p>
               <p className="mt-1 text-sm text-[var(--foreground)]">{latest.action}</p>
             </div>
+            <DailyDrawKeepNote key={latest.cardId + latest.drawIndex} locale={locale} />
             <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-4">
               <button
                 type="button"
