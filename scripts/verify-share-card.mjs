@@ -172,11 +172,22 @@ check("Mobile save flow uses preview/share sheet instead of an album-less downlo
   assert.ok(shareImage.includes("export function isIOSDevice"), "missing iOS detection");
   assert.ok(shareImage.includes("export function isInAppBrowser"), "missing in-app browser detection");
   assert.ok(shareImage.includes("export async function svgToPngAsset"), "missing PNG data URL asset");
+  // Mobile preview must be a compact JPEG data URL, not the ~1.2M-char PNG:
+  // Huawei Browser (HarmonyOS) silently refuses to save base64 images over ~1 MB,
+  // and ArkWeb drops blob: URL downloads.
+  assert.ok(shareImage.includes('canvas.toDataURL("image/jpeg", PREVIEW_JPEG_QUALITY)'), "preview must be JPEG data URL");
+  assert.ok(shareImage.includes("previewDataUrl"), "asset missing compact preview field");
+  assert.ok(shareImage.includes("export function triggerDataUrlDownload"), "missing data: URL download helper");
+  assert.ok(shareImage.includes("export function jpegFileName"), "missing jpeg filename helper");
+  assert.ok(/HarmonyOS|OpenHarmony|ArkWeb/.test(shareImage), "touch detection must recognise HarmonyOS UAs");
   const chartButtons = read("src/components/astrology/ShareChartButtons.tsx");
-  for (const needle of ["isTouchDevice", "MOBILE_SAVE_COPY", "data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "detectShareSupport", "svgToPngAsset"]) {
+  for (const needle of ["isTouchDevice", "MOBILE_SAVE_COPY", "data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "detectShareSupport", "svgToPngAsset", "previewDataUrl", "triggerDataUrlDownload", "jpegFileName"]) {
     assert.ok(chartButtons.includes(needle), `chart share missing ${needle}`);
   }
   assert.ok(chartButtons.includes("if (touch) void handleSaveToAlbum()"));
+  assert.ok(chartButtons.includes("setPreviewUrl(next.previewDataUrl)"), "preview modal must use the compact JPEG");
+  assert.ok(chartButtons.includes("triggerDataUrlDownload(asset.previewDataUrl, albumFileName)"), "album button must download via data: URL");
+  assert.ok(!chartButtons.includes("triggerPngDownload(pngBlob"), "album save must not rely on blob: download on phones");
   const compatButtons = read("src/components/astrology/ShareCompatibilityButtons.tsx");
   for (const needle of ["isTouchDevice", "data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "svgToPngAsset"]) {
     assert.ok(compatButtons.includes(needle), `compatibility share missing ${needle}`);

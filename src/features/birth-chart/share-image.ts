@@ -2,10 +2,19 @@ import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, type QrGeometry } from "./share-ca
 
 export interface PngAsset {
   blob: Blob;
-  /** Base64 PNG. Used as the on-screen preview so phones can long-press to save it
-   *  (blob: URLs are not long-press savable in several in-app browsers). */
+  /** Base64 PNG (1080x1920, lossless). Kept for File/share-sheet use on phones. */
   dataUrl: string;
+  /**
+   * Compressed JPEG (1080x1920) shown as the on-screen preview and used for
+   * data: URL downloads. Deliberately far smaller than the PNG data URL
+   * (~350K vs ~1.2M chars) because some mobile browsers (Huawei Browser on
+   * HarmonyOS) silently refuse to save a base64 image once its data URL
+   * crosses ~1 MB, and huge data: URLs break anchor downloads on ArkWeb.
+   */
+  previewDataUrl: string;
 }
+
+const PREVIEW_JPEG_QUALITY = 0.93;
 
 /**
  * Composite the share-card QR straight onto the canvas. The card SVG carries
@@ -40,7 +49,7 @@ function paintQr(ctx: CanvasRenderingContext2D, g: QrGeometry): void {
   ctx.restore();
 }
 
-/** Rasterize a self-contained SVG string to a 1080x1920 PNG (blob + data URL). */
+/** Rasterize a self-contained SVG string to a 1080x1920 PNG blob + PNG data URL + compact JPEG preview. */
 export async function svgToPngAsset(svg: string, qr?: QrGeometry): Promise<PngAsset> {
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
   try {
@@ -64,7 +73,9 @@ export async function svgToPngAsset(svg: string, qr?: QrGeometry): Promise<PngAs
     if (!blob) throw new Error("PNG encoding failed");
     const dataUrl = canvas.toDataURL("image/png");
     if (!dataUrl.startsWith("data:image/png")) throw new Error("PNG data URL unavailable");
-    return { blob, dataUrl };
+    const previewDataUrl = canvas.toDataURL("image/jpeg", PREVIEW_JPEG_QUALITY);
+    if (!previewDataUrl.startsWith("data:image/jpeg")) throw new Error("JPEG preview unavailable");
+    return { blob, dataUrl, previewDataUrl };
   } finally {
     URL.revokeObjectURL(svgUrl);
   }
@@ -93,6 +104,11 @@ export function chartAwardFileName(locale: "en" | "zh"): string {
   return locale === "zh" ? "Vorunea-朋友颁的奖.png" : "Vorunea-friend-award.png";
 }
 
+/** Same base name with a .jpg extension, for the compact JPEG preview asset. */
+export function jpegFileName(pngName: string): string {
+  return pngName.replace(/\.png$/i, ".jpg");
+}
+
 export function triggerPngDownload(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -106,6 +122,22 @@ export function triggerPngDownload(blob: Blob, fileName: string): void {
 }
 
 /**
+ * Download straight from a data: URL. Used on touch devices (Android /
+ * HarmonyOS) where blob: downloads are silently ignored by some browsers,
+ * notably Huawei Browser on HarmonyOS (ArkWeb). Must be called inside the
+ * click handler (no awaits before it) so the user gesture is still active.
+ */
+export function triggerDataUrlDownload(dataUrl: string, fileName: string): void {
+  const link = document.createElement("a");
+  link.href = dataUrl;
+  link.download = fileName;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+/**
  * Phones and tablets (including iPadOS, which reports a Macintosh UA) cannot
  * put a downloaded file into the photo library: it lands in Files/Downloads.
  * They need the long-press preview or the native share sheet instead.
@@ -113,7 +145,7 @@ export function triggerPngDownload(blob: Blob, fileName: string): void {
 export function isTouchDevice(): boolean {
   if (typeof window === "undefined") return false;
   const ua = navigator.userAgent || "";
-  if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
+  if (/iPhone|iPad|iPod|Android|HarmonyOS|OpenHarmony|ArkWeb|HuaweiBrowser/i.test(ua)) return true;
   if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1) return true;
   return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 }

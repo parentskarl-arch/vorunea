@@ -50,7 +50,7 @@ export function ShareCompatibilityButtons({
   useEffect(() => { setTouch(isTouchDevice()); }, []);
 
   async function ensurePng(): Promise<PngAsset> {
-    if (pngBlob && pngDataUrl) return { blob: pngBlob, dataUrl: pngDataUrl };
+    if (pngBlob && pngDataUrl) return { blob: pngBlob, dataUrl: pngDataUrl, previewDataUrl: pngDataUrl };
     const svg = buildCompatibilityShareCardSvg({ metrics, reading, locale });
     const asset = await svgToPngAsset(svg);
     setPngBlob(asset.blob);

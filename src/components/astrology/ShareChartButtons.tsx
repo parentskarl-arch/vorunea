@@ -10,9 +10,11 @@ import {
   isInAppBrowser,
   isIOSDevice,
   isTouchDevice,
+  jpegFileName,
   shareFileName,
   sharePng,
   svgToPngAsset,
+  triggerDataUrlDownload,
   triggerPngDownload,
   type PngAsset,
 } from "@/features/birth-chart/share-image";
@@ -33,8 +35,7 @@ export function ShareChartButtons({
   const t = useTranslations("Share");
   const tZodiac = useTranslations("Zodiac.names");
   const audience = useShareAudience(locale);
-  const [pngBlob, setPngBlob] = useState<Blob | null>(null);
-  const [pngDataUrl, setPngDataUrl] = useState<string | null>(null);
+  const [asset, setAsset] = useState<PngAsset | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState<"save" | "share" | null>(null);
   const [touch, setTouch] = useState(false);
@@ -43,6 +44,7 @@ export function ShareChartButtons({
 
   const mobileCopy = MOBILE_SAVE_COPY[locale];
   const fileName = shareFileName(locale);
+  const albumFileName = jpegFileName(fileName);
   const sunText = `${tZodiac(chart.sunSign)}${chart.sunSignEstimated ? " ≈" : ""}`;
   const moonText = `${tZodiac(chart.moonSign)}${chart.timeUnknown ? " ≈" : ""}`;
   const shareText = locale === "zh"
@@ -54,7 +56,7 @@ export function ShareChartButtons({
   }, []);
 
   async function ensurePng(): Promise<PngAsset> {
-    if (pngBlob && pngDataUrl) return { blob: pngBlob, dataUrl: pngDataUrl };
+    if (asset) return asset;
     const siteOrigin = typeof window !== "undefined" ? window.location.origin : undefined;
     const svg = buildShareCardSvg({
       chart,
@@ -64,10 +66,9 @@ export function ShareChartButtons({
     });
     // The QR is composited onto the PNG canvas too, so it survives WebViews
     // that fail to rasterise long paths from the SVG.
-    const asset = await svgToPngAsset(svg, buildShareCardQrGeometry(locale, siteOrigin));
-    setPngBlob(asset.blob);
-    setPngDataUrl(asset.dataUrl);
-    return asset;
+    const next = await svgToPngAsset(svg, buildShareCardQrGeometry(locale, siteOrigin));
+    setAsset(next);
+    return next;
   }
 
   async function handleSave() {
@@ -75,16 +76,17 @@ export function ShareChartButtons({
     setError(null);
     setNotice(null);
     try {
-      const asset = await ensurePng();
-      // The preview is a data: URL so phones can long-press to save it
-      // (blob: URLs are not long-press savable in several webviews).
-      setPreviewUrl(asset.dataUrl);
+      const next = await ensurePng();
+      // The preview is a compact JPEG data: URL so phones can long-press to
+      // save it (blob: URLs are not long-press savable, and a PNG data: URL
+      // crosses the ~1 MB base64 limit Huawei Browser enforces).
+      setPreviewUrl(next.previewDataUrl);
       if (touch) {
         // A download link on a phone goes to Files/Downloads, not Photos:
         // keep the preview up and explain long-press / share sheet instead.
         setNotice(mobileCopy.longPressOnly);
       } else {
-        triggerPngDownload(asset.blob, fileName);
+        triggerPngDownload(next.blob, fileName);
         setNotice(t("done"));
       }
       trackEvent("share_created", null, null, "chart");
@@ -96,20 +98,20 @@ export function ShareChartButtons({
   }
 
   async function handleSaveToAlbum() {
-    if (!pngBlob) return;
+    if (!asset) return;
     setBusy("share");
     setError(null);
     setNotice(null);
     try {
       if (isInAppBrowser()) {
-        // WeChat-style webviews block blob downloads and have no usable share
+        // WeChat-style webviews block downloads and have no usable share
         // sheet; the preview is a data: URL, so long-press is the working path.
         setNotice(mobileCopy.longPressOnly);
         return;
       }
       // iOS share sheet has a built-in “Save Image” action that lands in Photos.
       if (isIOSDevice() && detectShareSupport(fileName).canShareFiles) {
-        const result = await sharePng(pngBlob, fileName, t("title"), shareText, window.location.href);
+        const result = await sharePng(asset.blob, fileName, t("title"), shareText, window.location.href);
         if (result === "files") {
           setNotice(mobileCopy.shared);
           return;
@@ -119,8 +121,11 @@ export function ShareChartButtons({
           return;
         }
       }
-      // Android browsers (and iOS fallbacks) save downloads into a gallery-visible folder.
-      triggerPngDownload(pngBlob, fileName);
+      // Android / HarmonyOS browsers: blob: URL downloads are silently dropped
+      // by Huawei Browser on HarmonyOS (ArkWeb), so download the compact JPEG
+      // straight from its data: URL instead. Synchronous click inside the
+      // handler keeps the user gesture active.
+      triggerDataUrlDownload(asset.previewDataUrl, albumFileName);
       setNotice(mobileCopy.downloadStarted);
     } catch {
       setError(t("error"));
@@ -134,10 +139,10 @@ export function ShareChartButtons({
     setError(null);
     setNotice(null);
     try {
-      const asset = await ensurePng();
-      const result = await sharePng(asset.blob, fileName, t("title"), shareText, window.location.href);
+      const next = await ensurePng();
+      const result = await sharePng(next.blob, fileName, t("title"), shareText, window.location.href);
       if (result === "unsupported") {
-        setPreviewUrl(asset.dataUrl);
+        setPreviewUrl(next.previewDataUrl);
         setNotice(t("fallback"));
       } else if (result === "cancelled") {
         setNotice(t("cancelled"));
@@ -175,7 +180,7 @@ export function ShareChartButtons({
       {notice && <p className="mt-2 text-xs text-[var(--accent-soft)]" role="status">{notice}</p>}
       {error && <p className="mt-2 text-xs text-rose-300" role="alert">{error}</p>}
 
-      {previewUrl && pngBlob && (
+      {previewUrl && asset && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
           role="dialog"
@@ -229,7 +234,7 @@ export function ShareChartButtons({
                   </button>
                   <button
                     type="button"
-                    onClick={() => triggerPngDownload(pngBlob, fileName)}
+                    onClick={() => triggerDataUrlDownload(asset.previewDataUrl, albumFileName)}
                     className="rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
                   >
                     {t("download")}
@@ -239,7 +244,7 @@ export function ShareChartButtons({
                 <>
                   <button
                     type="button"
-                    onClick={() => triggerPngDownload(pngBlob, fileName)}
+                    onClick={() => triggerPngDownload(asset.blob, fileName)}
                     className="rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
                   >
                     {t("download")}
@@ -262,7 +267,7 @@ export function ShareChartButtons({
               url={typeof window !== "undefined" ? window.location.href : "https://vorunea.com"}
               onSaveImage={() => {
                 if (touch) void handleSaveToAlbum();
-                else triggerPngDownload(pngBlob, fileName);
+                else triggerPngDownload(asset.blob, fileName);
               }}
             />
           </div>
