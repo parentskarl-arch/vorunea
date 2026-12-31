@@ -47,6 +47,11 @@ export async function generateMetadata({
     metadataBase: new URL(siteUrl),
     manifest: "/manifest.webmanifest",
     applicationName: BRAND_NAME,
+    // Google Search Console domain ownership (HTML tag method). Kept permanently:
+    // Google re-checks this tag periodically after verification.
+    verification: {
+      google: "JsXAAqIEOnU68wKXZS-O5SXuM3qXgZgqgMY9bHsYfKg",
+    },
     icons: {
       icon: [
         { url: "/brand/favicon.svg", type: "image/svg+xml" },
