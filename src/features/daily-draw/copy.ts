@@ -1,5 +1,5 @@
 /**
- * Twenty-four invitation cards for the Daily Draw.
+ * Twenty-eight invitation cards for the Daily Draw.
  *
  * Each card is a reflection prompt anchored to a real astronomical element of
  * the day (see `anchor`). Cards carry no prediction of luck, money or romance:
@@ -13,8 +13,13 @@
  *   themselves instantly.
  * - A friend's sass, never a guru's sermon: direct, a little savage, always
  *   on the reader's side. No lecturing, no pity, no preaching.
- * - Actions stay one line long. English and Chinese are written
- *   independently, each native to its own internet.
+ * - No mind-reading: observations are hedged ("maybe", "也许") rather than
+ *   diagnosing the reader ("you're just afraid to..."). No absolute promises.
+ * - The sky anchor is an editorial backdrop, never a cause. Bodies don't claim
+ *   a planet made something happen today.
+ * - Actions stay one line long and doable today. English and Chinese are
+ *   written independently, each native to its own internet, but they must
+ *   carry the same insight, the same action and the same joke.
  */
 
 export type DrawAnchor =
@@ -99,14 +104,14 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     id: "show",
     glyph: "☉",
     tier: "spark",
-    title: { en: "Just post it", zh: "就发了吧" },
+    title: { en: "Wanting to Be Seen Isn't a Flaw", zh: "想被看见，不丢人" },
     line: {
-      en: "You've opened that draft eight times. That's not proofreading — that's wanting to be seen. Stop pretending it's about timing.",
-      zh: "那条动态你已经翻回去看了八遍。这不叫「再检查一下」，这叫想让人看见。",
+      en: "You post something, then find yourself opening the app every few minutes to see if anyone responded. That small knot of nerves doesn't mean you're vain — it means you cared about what you put out.\n\nWanting to be seen isn't a flaw. What's a shame is wanting it, pretending you don't need it, and swallowing what you meant to say.",
+      zh: "发完一条动态，隔几分钟就想点开看一眼有没有人回应——那点紧张不代表你虚荣，只说明你在乎自己拿出来的东西。\n\n想被看见从来不是丢人的事。真正可惜的是：明明希望有人看见，却假装什么都不需要，最后把想说的话又咽了回去。",
     },
     action: {
-      en: "Post it now. The perfect moment doesn't exist.",
-      zh: "直接发。所谓最佳时间，就是现在。",
+      en: "Post it without the \"sorry for the spam\" disclaimer.",
+      zh: "发一条动态，删掉开头那句「不好意思刷屏」。",
     },
     anchor: "sun",
   },
@@ -114,14 +119,14 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     id: "light",
     glyph: "◐",
     tier: "flow",
-    title: { en: "Not falling apart", zh: "不是堕落" },
+    title: { en: "A Bad Day Isn't a Verdict", zh: "今天不行，不等于你不行" },
     line: {
-      en: "Wanting to do nothing today isn't you 'falling apart' — it's your body filing a formal complaint. Whatever you force out today will be mediocre anyway.",
-      zh: "今天什么都不想干，不是你废了，是身体在替你喊停。硬撑出来的效率，也就那样。",
+      en: "Today you don't want to do anything, everything annoys you, and replying to one message takes half your strength. On days like this it's tempting to conclude that something is wrong with you.\n\nBut a low mood is a state, not a verdict. The moon has phases; your energy does too. Lower the bar to the floor today, and don't let one grey afternoon write a report card on your whole life.",
+      zh: "今天什么都不想干，看什么都烦，连回一条消息都要攒半天气力。这种时候，人很容易顺手得出一个结论：「我最近是不是不行了。」\n\n但低潮是一个状态，不是判决书。月亮有圆缺，状态也有涨落。今天先把标准降到最低，别拿一个下午的感觉，去给整个人生定性。",
     },
     action: {
-      en: "Pick one thing. Let the rest roll to tomorrow, guilt-free.",
-      zh: "今天只做一件事，剩下的明天见，不许愧疚。",
+      en: "Promise yourself exactly one small thing today. Everything else goes to tomorrow, untouched.",
+      zh: "今天只答应自己完成一件最小的事，剩下的原封不动留到明天。",
     },
     anchor: "phase",
   },
@@ -131,12 +136,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "flow",
     title: { en: "You already know", zh: "你早知道了" },
     line: {
-      en: "You've asked five people the same question. You're not collecting advice — you're collecting permission. Fine: go.",
-      zh: "那个问题你已经问了五个人。你要的不是建议，是有人点头说「行，去吧」。行，去吧。",
+      en: "By the fifth person you ask, the answer isn't really coming from them anymore. Maybe what you're waiting for is a nod — someone to say \"go on, it's allowed.\"\n\nAdvice is worth hearing, but nobody else will live the days after you choose. A fifth opinion will usually just become a sixth way to hesitate.",
+      zh: "同一个问题，问到第五个人，答案其实已经不在他们嘴里了。你也许在等一个点头——有人替你说一句：这条路可以走。\n\n意见可以参考，但没人能替你过选完之后的每一天。第五个建议，大概率只会变成第六种犹豫。",
     },
     action: {
-      en: "No fifth opinion. You had your answer at one.",
-      zh: "不许再问第六个人了，去干。",
+      en: "No sixth opinion today. Write down the answer you already have, and the next step it asks for.",
+      zh: "今天别再问第六个人了。把心里那个答案写下来，再写下一步要做的一件事。",
     },
     anchor: "mercury",
   },
@@ -146,12 +151,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "flow",
     title: { en: "That compliment went stale", zh: "那句夸你没发" },
     line: {
-      en: "That compliment you've been 'saving' since last week — praise doesn't ferment. It just goes stale.",
-      zh: "上周想夸 ta 的那句话，你现在还存着呢。赞美不会越放越醇，只会过期。",
+      en: "Last week you saw something they made and wanted to say something nice. It felt a little sudden, so you saved it.\n\nBut praise isn't wine. It doesn't improve with age — it goes stale. By the time you finally say it, they may not remember what you're talking about. The moment it crosses your mind is the right time.",
+      zh: "上周刷到那条动态，你当时想夸一句，又觉得有点突然，就先存着了。\n\n但赞美不是酒，不会越放越醇，它只会过期。等你终于开口，对方可能已经想不起你在说哪件事。想到的时候说，就是最好的时机。",
     },
     action: {
-      en: "Send it now, in your original words.",
-      zh: "现在发出去，原话，别润色。",
+      en: "Say it now, in the words you had then. No polish, no \"haha\" to soften it.",
+      zh: "现在就去说。用你当时想到的那句原话，别润色，也别加「哈哈」。",
     },
     anchor: "venus",
   },
@@ -176,12 +181,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "flow",
     title: { en: "Wrap the series", zh: "连续剧杀青吧" },
     line: {
-      en: "You're 800 episodes deep in the mental series. The other person is barely on episode two. Wrap it — reality is shorter than your script.",
-      zh: "那件事你在脑子里已经演到第八百集了，对方可能才看到第二集。杀青吧，现实比你的剧本短。",
+      en: "Something hasn't happened yet, and in your head it's already season eight: exactly what they'll say, how the silence will feel, and the perfect line you'll deliver at the end.\n\nMeanwhile the other person is barely on episode two — or hasn't joined the cast. A mental rehearsal helps you prepare, but it can't stand in for reality. No matter how many episodes you write, the scene still has to be filmed.",
+      zh: "一件还没发生的事，你在脑子里已经演到第八百集：对方会怎么回，空气会怎么冷，你如何在最后一句漂亮收场。\n\n可惜对面的人可能才看到第二集，甚至还没进组。脑内预演能帮你准备，但替不了现实。演到第几集都一样，该上场还是得上。",
     },
     action: {
-      en: "Write down what you're actually afraid of. Three lines, max.",
-      zh: "写下你到底在怕什么，只许写三行。",
+      en: "Write the plot down in three lines, then cross out every guess and keep only the facts.",
+      zh: "把脑内那三集写成三行字，然后划掉所有猜测，只留下你确认的事实。",
     },
     anchor: "jupiter",
   },
@@ -191,12 +196,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "You don't have to pick that up", zh: "不用接" },
     line: {
-      en: "The task dumped in the group chat, the last-minute plan, the work that's clearly someone else's — you can put it down. The sky stays up. And anyone who'll be 'disappointed' has simply gotten used to you swallowing it.",
-      zh: "群里甩来的活儿、临时加的局、明摆着该别人干的锅——你不接，天塌不下来。谁会「失望」，说明谁拿捏你拿惯了。",
+      en: "The task tossed into the group chat, the plan added at the last minute, the job that was never yours to begin with — most of these don't fall on you. They get handed to you because it's assumed you'll take them.\n\nThe sky won't fall if you say no. And whoever ends up \"disappointed\" may simply be used to you swallowing it. A boundary isn't built by an argument; it's built by saying \"not this time,\" one clear no at a time.",
+      zh: "群里甩来的活、临时加的局、明摆着该别人做的事——很多事不是落在你头上的，是被默认你会接。\n\n不接，天不会塌。真正会「失望」的人，往往是习惯了你把事吞下去的人。边界不是吵出来的，是一次次说「这次我不接」立起来的。",
     },
     action: {
-      en: "Decline one thing you'd normally swallow.",
-      zh: "今天拒绝一件你平时会硬吞下的事。",
+      en: "Decline one thing you'd normally swallow. \"I can't take this one\" is a complete sentence.",
+      zh: "今天拒绝一件你平时会硬吞下的事。说「这次我不接」就够了，不用附三行解释。",
     },
     anchor: "saturn",
   },
@@ -206,12 +211,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "spark",
     title: { en: "No big calls at 1am", zh: "别在凌晨做决定" },
     line: {
-      en: "Nothing you decide at 1am is binding. Late-night dread and late-night ambition are both wearing filters — don't let either one sign anything for you.",
-      zh: "凌晨一点的你做的任何决定，都代表不了白天的你。半夜的悲观和热血都加了滤镜，别让它们替你签字。",
+      en: "Nothing you think at 1 a.m. comes unfiltered. Either everything is falling apart, or tomorrow you reinvent your whole life. The late-night dread and the late-night ambition are both editing the footage.\n\nKeep the thought if you like. Just don't let either one sign anything on behalf of your daytime self. Sleep on it, then check in the morning whether it still holds.",
+      zh: "凌晨一点的想法都自带滤镜：要么世界要完，要么明天就能彻底翻身。半夜的悲观和半夜的雄心，都不太像白天的你。\n\n那些念头可以留着，但别让它们替白天的你签字。睡一觉，明早再看一眼，还要不要作数。",
     },
     action: {
-      en: "Sleep on it. It'll look smaller at breakfast, promise.",
-      zh: "去睡觉。明早再看，它大概率没你想的那么大。",
+      en: "Write the decision down and read it after breakfast. If it still holds, it's yours.",
+      zh: "把此刻的决定写下来，明早再看。还想做，那才算你的决定。",
     },
     anchor: "aspect",
   },
@@ -221,12 +226,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "Not your progress bar", zh: "那不是你的进度条" },
     line: {
-      en: "You scrolled an hour of other people's lives and now you feel behind. That's their progress bar. Stop using it to measure yours.",
-      zh: "刷了一小时别人的生活，然后觉得自己落后了——拜托，那是别人的进度条，你拿它卡自己干嘛。",
+      en: "You scroll through other people's lives for an hour, put the phone down, and suddenly feel behind.\n\nBut what you saw were highlights, measured on their progress bar — different roads, different starting lines, different costs.\n\nClose the app. Moving one notch past yesterday's you is enough for today.",
+      zh: "刷了一小时别人的生活，放下手机，忽然觉得自己落后了。\n\n但你看到的是别人的高光片段，量的是 ta 的进度条——赛道不同，起点不同，代价也不同。\n\n关掉它。你只需要比昨天的自己多走一格，就够今天用了。",
     },
     action: {
-      en: "Close the app. Move your bar, not theirs.",
-      zh: "关掉那个 app，做一件只对你进度有用的事。",
+      en: "Close the app and do one thing that moves your own bar. Five minutes counts.",
+      zh: "关掉那个 app，做一件只推动你自己进度的小事，五分钟也算。",
     },
     anchor: "moon",
   },
@@ -251,12 +256,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "Stop refreshing", zh: "别再刷了" },
     line: {
-      en: "The answer won't improve because you refresh hourly. It doesn't even know you're watching. Go live your day; it'll grow on its own.",
-      zh: "那个结果不会因为你每小时刷一次就变好。它甚至不知道你在刷。去干点别的，让它自己长。",
+      en: "Refreshing every hour won't change the answer. It doesn't even know you're watching.\n\nThe exhausting part of waiting isn't the time — it's spending all your attention on something you've already handed over. Every check winds you up a little more.\n\nGo do something else. Let it grow on its own.",
+      zh: "那个结果不会因为你每小时刷一次就变好。它甚至不知道你在刷。\n\n等待最耗人的地方不是时间，是你把注意力全押在一件已经交出去的事上。手一动，心就跟着悬起来一次。\n\n去干点别的，让它自己长。",
     },
     action: {
-      en: "Close the page. One check per day, that's the deal.",
-      zh: "把那个页面关掉，今天最多看一次。",
+      en: "Close the page. One check today, saved for bedtime.",
+      zh: "把那个页面关掉，今天最多看一次，留到睡前。",
     },
     anchor: "venus",
   },
@@ -266,12 +271,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "Worry doesn't pay bills", zh: "焦虑不算账" },
     line: {
-      en: "You spent an hour at 2am calculating whether the money will last. The bill didn't change; your sleep did. Money fears specifics.",
-      zh: "半夜算「钱够不够花」算了一小时，账单一分没少，觉没了。钱的问题要用数字解决，不是用恐惧解决。",
+      en: "Lying awake at 2 a.m. doing the math on whether the money will last. An hour later the bill hasn't moved, but your sleep is gone.\n\nVague fear grows in the dark. Numbers — even unflattering ones — tell you what to do next. You can't worry your way out of a money problem; you can only count your way through it.",
+      zh: "半夜躺在床上算「钱还够不够」，算了一小时，账单一分没少，觉倒是没了。\n\n模糊的恐惧会越滚越大，具体的数字才会告诉你下一步做什么。钱的问题，怕不出答案，算才算得清。",
     },
     action: {
-      en: "Open your banking app once today. Look at the real number. That's it.",
-      zh: "打开银行 app 看一眼真实数字，就一次。看完该干嘛干嘛。",
+      en: "Open your banking app or a blank sheet. Look at the real number, write down the one that matters most.",
+      zh: "打开账户或表格，把真实的数字看一遍，写下最要紧的那一个。",
     },
     anchor: "saturn",
   },
@@ -281,12 +286,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "1% battery, not open for business", zh: "电量 1%，暂停营业" },
     line: {
-      en: "Not every 'you up?' deserves a reply tonight. Running on 1% and still performing 'fine' is how people brick themselves.",
-      zh: "「在吗」先别回，饭局先别去。电量 1% 还硬营业，说出来的每句话都带着杂音。先把自己充满，再照顾别人。",
+      en: "That \"you up?\" can wait until tomorrow. If you've been running on 1% for days, still saying \"I'm fine,\" every sentence comes out with static in it.\n\nYou're allowed to close for the night. You're not a customer service desk — nobody needs you online around the clock. Charge yourself first, then go take care of everyone else.",
+      zh: "今晚的「在吗」不回，天不会塌。如果已经连续很多天把电量用到 1% 还在硬撑，嘴上说「没事」，其实每句话都带着杂音。\n\n允许自己暂停营业几个小时。你不是客服，不需要全天在线；先把自己充满，才有力气照顾别人。",
     },
     action: {
-      en: "Two hours of unread messages tonight. That's maintenance, not rudeness.",
-      zh: "今晚已读不回两小时——不算失礼，算保修。",
+      en: "Take two hours off tonight and leave non-urgent messages unread. Not rude — maintenance.",
+      zh: "今晚留两小时「暂停营业」，非紧急消息不回。这不算失礼，算保修。",
     },
     anchor: "moon",
   },
@@ -296,12 +301,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "flow",
     title: { en: "You paused on their story", zh: "你在 ta 那儿停了 3 秒" },
     line: {
-      en: "You paused three seconds on their story and didn't tap. You miss them. Texting first isn't losing — it's winning.",
-      zh: "刷到 ta 的动态你停了 3 秒，但你没点赞。别演了，你想 ta 了。先开口的人不丢人，先开口的人赢。",
+      en: "You paused three seconds on their story, kept scrolling, then drifted back and still didn't tap the like.\n\nThose three seconds were probably not an accident. Missing someone isn't embarrassing, and going first costs you nothing — one message is enough to say \"I still think of you.\" Don't wait for a natural opening. It rarely shows up on its own.",
+      zh: "刷到 ta 的动态，你停了 3 秒，又划走了；过一会儿刷回来，还是没点那个赞。\n\n那 3 秒大概不是手滑。想念不丢人，先开口也不掉价——发一条过去，只是让对方知道「我还记得你」。别等一个自然的时机，它通常不来。",
     },
     action: {
-      en: "Send one message that doesn't need a reply.",
-      zh: "给 ta 发条不用回的消息，一句就好。",
+      en: "Send one message that doesn't require an answer. One line is plenty.",
+      zh: "给 ta 发一条不用回的消息，一句就好。",
     },
     anchor: "venus",
   },
@@ -324,14 +329,14 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     id: "window",
     glyph: "⊙",
     tier: "spark",
-    title: { en: "Three days, five minutes", zh: "开口问不丢人" },
+    title: { en: "Three days, five minutes", zh: "三天换五分钟" },
     line: {
-      en: "You've rehearsed that question for three days. It would've taken them five minutes to answer. That's a 3-to-5 exchange rate you should never accept again.",
-      zh: "那个问题你在心里排练了三天，对方五分钟就能答完。三天换五分钟，这汇率别再认了。",
+      en: "You've rehearsed that question for three days: how to open, how to phrase it, whether it'll sound stupid.\n\nActually answering it probably takes them five minutes. Three days for five minutes is a terrible exchange rate. Stop accepting it.\n\nMost questions people are afraid to ask get far more ordinary answers than they rehearsed for.",
+      zh: "那个问题你在心里排练了三天：怎么开口，怎么措辞，会不会显得很蠢。\n\n而对方真正回答它，可能只需要五分钟。三天换五分钟，这汇率不划算，以后别再认了。\n\n很多「不敢问」的问题，答案都比你想的普通。",
     },
     action: {
-      en: "Ask it. Then lock your screen immediately — no staring.",
-      zh: "直接问。发出去之后马上锁屏，别盯着。",
+      en: "Ask it today. Lock your screen straight after — no staring at the typing dots.",
+      zh: "今天把它问出去。发完立刻锁屏，别盯着等回复。",
     },
     anchor: "jupiter",
   },
@@ -339,14 +344,14 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     id: "orbit",
     glyph: "☿",
     tier: "flow",
-    title: { en: "The saved folder isn't a skill", zh: "收藏夹不吃灰" },
+    title: { en: "Saving isn't learning", zh: "收藏不等于学会" },
     line: {
-      en: "Your saved folder isn't a skill. It's a wishing well — every new save is another coin thrown instead of a lesson done.",
-      zh: "收藏夹里躺着的教程，不会因为你又收藏了新的就学会。收藏是许愿，学会是动手。今天拆一条。",
+      en: "Your saved folder holds dozens of \"I'll watch this later, for real\" tutorials. Saving one more won't teach you a thing.\n\nSaving is a wish; doing is how you learn. What holds you back was never a shortage of good material — it's that none of it ever gets finished.",
+      zh: "收藏夹里躺着几十条「以后一定要看」的教程。你再收藏一条，也不会因此多会一点。\n\n收藏是许愿，动手才是学。卡住你的从来不是找不到好内容，而是没有一条被真的做完。",
     },
     action: {
-      en: "Open the folder. Pick one. Finish it. Hands on, today.",
-      zh: "打开收藏夹，挑一条看完它，跟着做一遍。",
+      en: "Open the folder. Pick one. Do it along with the video today.",
+      zh: "打开收藏夹，挑一条，今天跟着做完一遍。",
     },
     anchor: "mercury",
   },
@@ -371,12 +376,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "Five nets, no fish", zh: "五个坑，没一个满" },
     line: {
-      en: "Five projects, each stuck at 20%. That's not hustle — that's casting five nets and landing no fish. Save one, release the rest.",
-      zh: "同时开了五个坑，每个都停在 20%。这不叫努力，这叫撒了五张网一条鱼都没捞着。先救一个，其他放生。",
+      en: "Five projects open at once, all parked at 20%. Every day is busy, and not one thing actually moves far.\n\nThat's not hustle — that's casting five nets and pulling up water. Attention isn't a tap; the more you open it, the thinner each stream gets.\n\nSave one. Let the rest go.",
+      zh: "同时开着五个项目，每个都停在 20%。每天都很忙，但没有一件真的往前挪了一大步。\n\n这不叫努力，叫撒了五张网，每条只捞上来一点水。注意力不是水龙头，开得越多，每一条越细。\n\n先救一个，其他放生。",
     },
     action: {
-      en: "Write down the ONE thing this month. Tape it where you can see it.",
-      zh: "写下这个月只做好的一件事，贴在屏幕边上。",
+      en: "Write down the one thing you'll actually finish this month and put it where you'll see it.",
+      zh: "写下这个月只打算做成的那一件事，贴在屏幕边上。",
     },
     anchor: "phase",
   },
@@ -386,11 +391,11 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "flow",
     title: { en: "Let your legs think", zh: "让腿替脑子干活" },
     line: {
-      en: "You've chewed on that problem for four hours at your desk. Chewing longer won't soften it. Walk 20 minutes and let your legs do the thinking.",
-      zh: "同一个问题你在工位上嚼了一下午，再嚼两小时它也不会变软。出门走 20 分钟，让腿替脑子干活。",
+      en: "Same problem, chewed over all afternoon at your desk. Another two hours won't soften it.\n\nWhen you're stuck, the mind mostly loops in place. Move your body and the track changes. Take a 20-minute walk and let your legs do the thinking.",
+      zh: "同一个问题，你在工位上嚼了一下午。再嚼两小时，它也不会变软。\n\n卡住的时候，脑子往往只在原地打转。身体一动，思路才换轨道——走 20 分钟，让腿替脑子干活。",
     },
     action: {
-      en: "Get out now. Phone optional, moving mandatory.",
+      en: "Get out and walk. Phone optional. You are not.",
       zh: "现在出门走一圈。手机可带可不带，人必须带。",
     },
     anchor: "mars",
@@ -401,12 +406,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "Three months, zero texts", zh: "三个月没聊的那个朋友" },
     line: {
-      en: "The friend you haven't texted in three months? The friendship isn't broken, it's just waiting. Nobody's keeping score on who reached out first.",
-      zh: "那个三个月没聊的朋友，关系没坏，只是没人先开口。友谊不记「谁先联系」的仇——突然想起一个人，从来不算冒犯。",
+      en: "The friend you haven't texted in three months isn't a broken friendship — it's one waiting for someone to go first.\n\nThe most common misunderstanding between adults is treating \"we've both been busy\" as an ending. Most people aren't avoiding you; they're just trying not to intrude. Thinking of someone out of nowhere is never an imposition.",
+      zh: "那个三个月没聊的朋友，关系没坏，只是在等有人先开口。\n\n成年人之间最常见的误会，是把「最近都好忙」当成关系结束。多数人并非不想联系，只是担心打扰。突然想起一个人，从来不算冒犯。",
     },
     action: {
-      en: "Forward one thing that made you think of them.",
-      zh: "转给 ta 一条你会想跟 ta 聊的内容。",
+      en: "Forward them one thing that made you think of them. No preamble needed.",
+      zh: "转给 ta 一条你会想起 ta 的内容，不用加开场白。",
     },
     anchor: "venus",
   },
@@ -416,12 +421,12 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "flow",
     title: { en: "Explain it or learn it", zh: "讲不出来就是没懂" },
     line: {
-      en: "You understand it — until you have to explain it out loud. Wherever you stall is exactly where you don't. Cheapest quality check in the universe.",
-      zh: "你以为你懂了，直到要讲给别人听——卡壳的那句就是没懂的地方。别尴尬，这是全宇宙最便宜的质检。",
+      en: "You understand it — right up until you have to say it out loud. The sentence where you stall is exactly the place you don't get yet.\n\nThat's not embarrassing; it's the cheapest quality check in the universe. No exam, no fee — three sentences will show you what you actually know.",
+      zh: "你以为你懂了，直到要讲给别人听——卡壳的那一句，就是没懂的地方。\n\n这跟丢人没关系，它是全宇宙最便宜的质检。不用考试，不用花钱，三句话就能查出来你到底懂多少。",
     },
     action: {
-      en: "Explain one new thing to someone in three sentences.",
-      zh: "今天把最近学的东西讲给一个人，三句以内。",
+      en: "Explain one thing you learned recently to a real person, in three sentences or fewer.",
+      zh: "今天把最近学的东西讲给一个人听，三句以内。",
     },
     anchor: "mercury",
   },
@@ -446,11 +451,11 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "Seen counts as a reply", zh: "「收到」也算回信" },
     line: {
-      en: "You left that message on read for hours because you wanted to answer it perfectly. Meanwhile the other person is just staring at a typing bubble that never came.",
-      zh: "那条消息晾了半天，可能只是因为你想回得太周到。",
+      en: "That message has been sitting there for hours while you draft a third version of the perfect reply, each one still not good enough, so you send none.\n\nMeanwhile the other person is watching a typing indicator that never arrives — waiting for an answer that doesn't have to be perfect.",
+      zh: "那条消息你晾了半天，脑子里已经写好了三版回复，每一版都觉得不够周到，于是干脆先没回。\n\n可屏幕上那个「正在输入」消失了半天，对方可能一直在等一个哪怕不完美的答案。",
     },
     action: {
-      en: "Send 'Got it — I'll give you a real answer once I'm free.'",
+      en: "Send \"Got it — I'll give you a proper answer once I'm free.\"",
       zh: "先回一句「我看到了，等我忙完好好回你。」",
     },
     anchor: "mercury",
@@ -461,11 +466,11 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "still",
     title: { en: "Leave Saturday a blank space", zh: "给周六留个空位" },
     line: {
-      en: "Your weekend looks great on paper. There's just one person missing from the plan: the version of you who wants to stay in bed with no agenda.",
-      zh: "你已经把周末安排得很精彩了。那个只想赖床的你，坐哪儿？",
+      en: "Your weekend looks great on paper: brunch, the exhibition, friends, and a second plan at night.\n\nThe one person missing from the schedule is the version of you who wants to stay in bed with no agenda at all. Rest isn't the leftover time after everything is filled — it needs a seat at the table first.",
+      zh: "你的周末排得很好看：早午餐、展览、朋友局，晚上还约了第二场。\n\n只是有一件事没排进去——那个只想赖床、什么都不想安排的你。休息不是把时间填满后的边角料，它得先占个座位。",
     },
     action: {
-      en: "Block one hour and don't say yes to anyone during it.",
+      en: "Block one hour and tell anyone who asks that you're taken.",
       zh: "圈出一小时，先别答应任何人。",
     },
     anchor: "saturn",
@@ -476,11 +481,11 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "flow",
     title: { en: "Order the small version of 'someday'", zh: "这次别点老样子" },
     line: {
-      en: "That thing you said you'd try 'next time'? Today has a smaller, lower-stakes version of it hiding in plain sight.",
-      zh: "你上次说「下次试试」的那件事，今天刚好有个小号版本。",
+      en: "That thing you keep saying you'll try \"next time\" has a smaller version available today — no time off, no big spend, no preparation required.\n\nThe shop you want to visit, the hobby you want to start, the street you always pass: take the smallest entrance. Big plans can wait. A small attempt fits today.",
+      zh: "你总说「下次试试」的那件事，其实今天就有个小号版本：不用请假，不用花钱，也不用先准备好。\n\n想试的那家店、那个爱好、那条路，先挑最小的入口进去。大计划留给以后，小尝试今天就够。",
     },
     action: {
-      en: "Take a different way home and duck into a shop you've never noticed.",
+      en: "Take a different way home and duck into one shop you've never noticed.",
       zh: "换条路回家，找一家以前没留意过的小店。",
     },
     anchor: "moon",
@@ -491,11 +496,11 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     tier: "spark",
     title: { en: "Just take the compliment", zh: "夸奖请签收" },
     line: {
-      en: "Someone picked their words carefully to make you feel seen, and 'oh, it's nothing' handed it straight back to them.",
-      zh: "一句「哪有啦」，把人家认真挑的好话又原路退回去了。",
+      en: "Someone chose their words carefully to make you feel seen, and \"oh, it's nothing\" handed the compliment straight back to them.\n\nModesty is fine, but it has a side effect: it can push their kindness back out the door. Next time, just receive it. The sky stays up, and you end up a little closer.",
+      zh: "有人认真挑了一句好话给你，你一句「哪有啦」就把它原路退了回去。\n\n谦虚是美德，但它有个副作用：把对方的心意轻轻推回门外。下次试着只接住它——天不会塌，关系还会近一点。",
     },
     action: {
-      en: "Next time, try 'Thank you — that really made my day.'",
+      en: "Next time, try \"Thank you — that really made my day.\"",
       zh: "下次试着只说「谢谢，我听了真开心。」",
     },
     anchor: "venus",

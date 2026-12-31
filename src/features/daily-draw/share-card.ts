@@ -39,14 +39,17 @@ function wrap(text: string, maxUnits: number, maxLines: number): string[] {
       line = "";
       units = 0;
     }
-    if (lines.length >= maxLines) return lines;
+    // Keep a visual gap between paragraphs: an empty entry is rendered as
+    // extra vertical space, never as a text line, and doesn't count to maxLines.
+    if (lines.filter(Boolean).length >= maxLines) return lines;
+    if (lines.length > 0 && lines[lines.length - 1] !== "") lines.push("");
     for (const match of paragraph.matchAll(tokens)) {
       const token = match[0];
       const w = [...token].reduce((sum, ch) => sum + width(ch), 0);
       // Keep closing punctuation attached to the previous line instead of starting a new one.
       if (units + w > maxUnits && line.trim() && !closing.test(token)) {
         lines.push(line.trim());
-        if (lines.length >= maxLines) return lines;
+        if (lines.filter(Boolean).length >= maxLines) return lines;
         line = "";
         units = 0;
       }
@@ -55,8 +58,26 @@ function wrap(text: string, maxUnits: number, maxLines: number): string[] {
       units += w;
     }
   }
-  if (line.trim() && lines.length < maxLines) lines.push(line.trim());
+  if (line.trim() && lines.filter(Boolean).length < maxLines) lines.push(line.trim());
   return lines;
+}
+
+/** Extra space between paragraphs, as a fraction of the line height. */
+const PARAGRAPH_GAP = 0.42;
+
+/** Vertical distance from the first baseline to the last baseline. */
+function blockHeight(lines: string[], lineHeight: number): number {
+  let offset = 0;
+  let rendered = 0;
+  for (const line of lines) {
+    if (!line) {
+      offset += Math.round(lineHeight * PARAGRAPH_GAP);
+      continue;
+    }
+    if (rendered > 0) offset += lineHeight;
+    rendered += 1;
+  }
+  return offset;
 }
 
 function textLines(
@@ -68,12 +89,19 @@ function textLines(
   fill: string,
   weight = "400",
 ): string {
-  return lines
-    .map(
-      (line, i) =>
-        `<text x="${x}" y="${y + i * lineHeight}" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc(line)}</text>`,
-    )
-    .join("");
+  const out: string[] = [];
+  let cursor = y;
+  let rendered = 0;
+  for (const line of lines) {
+    if (!line) {
+      cursor += Math.round(lineHeight * PARAGRAPH_GAP);
+      continue;
+    }
+    if (rendered > 0) cursor += lineHeight;
+    out.push(`<text x="${x}" y="${cursor}" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc(line)}</text>`);
+    rendered += 1;
+  }
+  return out.join("");
 }
 
 /**
@@ -101,16 +129,16 @@ export function buildDailyDrawCardSvg(card: DailyDrawCard, locale: Locale): stri
 
   const titleY = 610;
   const titleLineHeight = 86;
-  const titleBottom = titleY + (titleLines.length - 1) * titleLineHeight;
+  const titleBottom = titleY + blockHeight(titleLines, titleLineHeight);
 
   // Sky and action boxes use a fixed size; the body copy chooses the largest
   // font size that still leaves room for them and the brand footer.
   const skyTextY = 84;
   const skyLineHeight = 46;
-  const skyBoxHeight = skyTextY + (skyLines.length - 1) * skyLineHeight + 28;
+  const skyBoxHeight = skyTextY + blockHeight(skyLines, skyLineHeight) + 28;
   const actionTextY = 84;
   const actionLineHeight = 46;
-  const actionBoxHeight = actionTextY + (actionLines.length - 1) * actionLineHeight + 28;
+  const actionBoxHeight = actionTextY + blockHeight(actionLines, actionLineHeight) + 28;
   const maxBottom = 1680;
 
   let bodySize = 36;
@@ -123,7 +151,7 @@ export function buildDailyDrawCardSvg(card: DailyDrawCard, locale: Locale): stri
     const maxUnits = Math.max(12, Math.floor(824 / size));
     const lines = wrap(card.line, maxUnits, 20);
     const firstBaseline = titleBottom + 112;
-    const lastBaseline = firstBaseline + (lines.length - 1) * lineHeight;
+    const lastBaseline = firstBaseline + blockHeight(lines, lineHeight);
     const boxY = lastBaseline + 62;
     const actionY = boxY + skyBoxHeight + 24;
     if (actionY + actionBoxHeight <= maxBottom) {
@@ -140,7 +168,7 @@ export function buildDailyDrawCardSvg(card: DailyDrawCard, locale: Locale): stri
     bodyLineHeight = Math.round(30 * 1.38);
     bodyLines = wrap(card.line, Math.max(12, Math.floor(824 / 30)), 20);
     bodyY = titleBottom + 112;
-    skyBoxY = bodyY + (bodyLines.length - 1) * bodyLineHeight + 62;
+    skyBoxY = bodyY + blockHeight(bodyLines, bodyLineHeight) + 62;
   }
   const actionBoxY = skyBoxY + skyBoxHeight + 24;
   const actionTextStartY = actionBoxY + actionTextY;

@@ -8,6 +8,8 @@
  * - sky basis prints the real anchor placement (degree / illumination / orb),
  *   including retrograde status, and never falls back to a bare label;
  * - the share card contains title, body, sky fact, action, brand and URL;
+ * - for ALL 28 cards in both locales, the 1080x1920 share card renders the
+ *   full title/body/sky/action without truncation, overlap or overflow;
  * - the six cards of the date are distinct.
  *
  * Soft (listed for human review, never fails):
@@ -18,7 +20,7 @@
  *
  * Run: node --import ./scripts/ts-alias-register.mjs scripts/verify-daily-draw-quality.mjs [YYYY-MM-DD]
  */
-import { DRAW_CARDS, ANCHOR_LABELS } from "@/features/daily-draw/copy";
+import { DRAW_CARDS, ANCHOR_LABELS, TIER_NAMES } from "@/features/daily-draw/copy";
 import { buildDailyDraw, anchorSkyFact, drawCardIdFor } from "@/features/daily-draw/fortune";
 import { computeDailySky } from "@/features/horoscope/calculator";
 import { buildDailyDrawCardSvg } from "@/features/daily-draw/share-card";
@@ -70,6 +72,46 @@ for (const card of six) {
 }
 hard(new Set(six.map((c) => c.cardId)).size === 6, "six cards are not distinct");
 
+// --- hard checks: every card renders completely on the 1080x1920 share card ---
+{
+  const unesc = (v) => v.replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  const norm = (v) => v.replace(/\s+/g, "");
+  for (const locale of ["zh", "en"]) {
+    for (const copy of DRAW_CARDS) {
+      const card = {
+        date, drawIndex: 1, cardId: copy.id, glyph: copy.glyph, tier: copy.tier,
+        tierLabel: TIER_NAMES[copy.tier][locale],
+        title: copy.title[locale], line: copy.line[locale], action: copy.action[locale],
+        anchor: copy.anchor, anchorLabel: ANCHOR_LABELS[copy.anchor][locale],
+        skyFact: anchorSkyFact(sky, copy.anchor, locale), isFree: true,
+      };
+      const svg = buildDailyDrawCardSvg(card, locale);
+      const texts = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((m) => ({ attrs: m[1], text: unesc(m[2]) }));
+      const yOf = (el) => parseFloat(/y="([\d.]+)"/.exec(el.attrs)[1]);
+      const boxes = [...svg.matchAll(/<rect x="96" y="([\d.]+)" width="\d+" height="([\d.]+)"/g)].map((m) => ({ y: +m[1], h: +m[2] }));
+      const [skyBox, actionBox] = boxes;
+      const byX = (x) => texts.filter((t) => t.attrs.includes(`x="${x}"`));
+      const bodyEls = byX(120);
+      const titleEls = byX(540).filter((t) => /font-size="72"/.test(t.attrs));
+      const sideEls = byX(132).filter((t) => !/font-size="24"/.test(t.attrs));
+      const skyTexts = sideEls.filter((t) => yOf(t) < actionBox.y);
+      const actionTexts = sideEls.filter((t) => yOf(t) >= actionBox.y);
+      const complete = (els, expected) => norm(els.map((e) => e.text).join("")) === norm(expected);
+      hard(complete(titleEls, card.title), `${copy.id}/${locale} share card title truncated`);
+      hard(complete(bodyEls, card.line), `${copy.id}/${locale} share card body truncated`);
+      hard(complete(skyTexts, card.skyFact), `${copy.id}/${locale} share card sky fact truncated`);
+      hard(complete(actionTexts, card.action), `${copy.id}/${locale} share card action truncated`);
+      const bodySize = bodyEls.length ? +/font-size="(\d+)"/.exec(bodyEls[0].attrs)[1] : 0;
+      const bodyLast = bodyEls.length ? yOf(bodyEls[bodyEls.length - 1]) : 0;
+      hard(bodyLast + bodySize * 0.3 <= skyBox.y, `${copy.id}/${locale} share card body overlaps sky box`);
+      const actionLast = actionTexts.length ? yOf(actionTexts[actionTexts.length - 1]) : 0;
+      const boxBottom = actionBox.y + actionBox.h;
+      hard(actionLast + 32 * 0.3 <= boxBottom, `${copy.id}/${locale} share card action overflows its box`);
+      hard(boxBottom <= 1680, `${copy.id}/${locale} share card boxes exceed safe area (${boxBottom})`);
+    }
+  }
+}
+
 // --- soft checks: wording that needs a human decision ---
 const ABSOLUTE = [
   /一定(会|能|顺利|成功)/, /必然/, /注定/, /肯定会/, /保证/, /百分百/, /绝对(会|能)/,
@@ -116,7 +158,7 @@ if (fail.length) {
   for (const f of fail) console.log("  ✗", f);
   process.exit(1);
 }
-console.log(`HARD PASS · ${DRAW_CARDS.length} cards · ${date} · six cards distinct · sky basis + share card verified`);
+console.log(`HARD PASS · ${DRAW_CARDS.length} cards · ${date} · six cards distinct · sky basis verified · 56 share cards complete (28 cards x zh/en)`);
 
 // Drop duplicate flags (one sentence can match several patterns).
 const seenReview = new Set();
@@ -139,11 +181,10 @@ for (const [kind, items] of byKind) {
 if (!review.length) console.log("\nREVIEW · no soft flags");
 
 // --- manual layer: print a short bilingual checklist for editorial sign-off ---
-console.log("\nMANUAL REVIEW · 核心意思 / 行动建议 / 幽默点是否一致（需编辑判断）");
-for (const card of six) {
-  const en = buildDailyDraw(date, card.drawIndex, "en", sky);
-  console.log(`  #${card.drawIndex} ${card.cardId}`);
-  console.log(`    zh · ${card.title} | ${card.action}`);
-  console.log(`    en · ${en.title} | ${en.action}`);
+console.log("\nMANUAL REVIEW · 全卡库核心意思 / 行动建议 / 幽默点是否一致（需编辑判断）");
+for (const copy of DRAW_CARDS) {
+  console.log(`  ${copy.id} · ${copy.tier} · anchor ${copy.anchor}`);
+  console.log(`    zh · ${copy.title.zh} | ${copy.action.zh}`);
+  console.log(`    en · ${copy.title.en} | ${copy.action.en}`);
   console.log("    [ ] 核心意思一致   [ ] 行动建议一致   [ ] 幽默/语气对等");
 }
