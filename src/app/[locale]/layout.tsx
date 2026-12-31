@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { InstallPrompt } from "@/components/layout/InstallPrompt";
 import { Analytics } from "@vercel/analytics/next";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
+import { serializeJsonLd, siteStructuredData } from "@/lib/structured-data";
 import type { Locale } from "@/types";
 import "../globals.css";
 
@@ -72,12 +73,20 @@ export async function generateMetadata({
       description: "Real astronomical birth charts, bilingual AI readings and privacy-safe share cards.",
       locale: lang === "zh" ? "zh_CN" : "en_US",
       alternateLocale: [lang === "zh" ? "en_US" : "zh_CN"],
-      images: [{ url: "/brand/logo.svg", width: 512, height: 512, alt: BRAND_NAME }],
+      images: [
+        {
+          url: `/og/og-${lang}.png`,
+          width: 1200,
+          height: 630,
+          alt: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
+        },
+      ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
       description: "Real astronomical birth charts and bilingual AI readings.",
+      images: [`/og/og-${lang}.png`],
     },
     robots: { index: true, follow: true },
   };
@@ -105,6 +114,10 @@ export default async function LocaleLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="cosmic-sky min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteStructuredData(lang)) }}
+        />
         <NextIntlClientProvider messages={messages}>
           <SiteHeader />
           <div className="flex-1">{children}</div>

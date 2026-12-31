@@ -232,11 +232,29 @@ ok("fortune-varies-across-dates", () => {
   assert.ok(firstCards.size >= 6, "daily first card should rotate across dates");
 });
 
+ok("fortune-first-draw-rotates-full-cycle-without-repeat", () => {
+  const size = DRAW_CARDS.length;
+  const seen = [];
+  for (let i = 0; i < size; i++) seen.push(drawCardIdFor(shiftLocalDate("2027-01-01", i), 1));
+  assert.equal(new Set(seen).size, size, "first draw must hit every card once per cycle");
+  for (let i = 0; i < size; i++) {
+    const prev = drawCardIdFor(shiftLocalDate("2027-01-01", i), 1);
+    for (let back = 1; back <= 7; back++) {
+      const earlier = drawCardIdFor(shiftLocalDate("2027-01-01", i - back), 1);
+      assert.notEqual(prev, earlier, "first draw must not repeat within 7 days");
+    }
+  }
+});
+
 ok("fortune-cards-complete", () => {
-  assert.equal(DRAW_CARDS.length, 28);
-  assert.equal(new Set(DRAW_CARDS.map((c) => c.id)).size, 28);
-  assert.equal(new Set(DRAW_CARDS.map((c) => c.title.zh)).size, 28);
-  assert.equal(new Set(DRAW_CARDS.map((c) => c.title.en)).size, 28);
+  assert.equal(DRAW_CARDS.length, 36);
+  assert.equal(new Set(DRAW_CARDS.map((c) => c.id)).size, 36);
+  assert.equal(new Set(DRAW_CARDS.map((c) => c.title.zh)).size, 36);
+  assert.equal(new Set(DRAW_CARDS.map((c) => c.title.en)).size, 36);
+  const anchors = new Set(DRAW_CARDS.map((c) => c.anchor));
+  for (const a of ["moon", "sun", "mercury", "venus", "mars", "jupiter", "saturn", "phase", "aspect"]) {
+    assert.ok(anchors.has(a), "anchor " + a + " has no card");
+  }
   for (const c of DRAW_CARDS) {
     assert.ok(c.title.en && c.title.zh);
     assert.ok(c.line.en && c.line.zh);

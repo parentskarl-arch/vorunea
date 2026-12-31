@@ -106,6 +106,96 @@ export function homeStructuredData(locale: Locale) {
   };
 }
 
+/** Site-wide Organization + WebSite graph, rendered once from the layout. */
+export function siteStructuredData(locale: Locale) {
+  const lang = locale === "zh" ? "zh" : "en";
+  const base = siteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${base}/#organization`,
+        name: BRAND_NAME,
+        url: base,
+        logo: {
+          "@type": "ImageObject",
+          url: `${base}/brand/icon-512.png`,
+          width: 512,
+          height: 512,
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${base}/#website`,
+        name: BRAND_NAME,
+        url: base,
+        inLanguage: ["zh", "en"],
+        description:
+          lang === "zh"
+            ? "中英双语占星与自我探索工具：真实星历星盘、每日运势、合盘与星签。"
+            : "Bilingual astrology for self-discovery: real-ephemeris birth charts, daily horoscopes, compatibility and a daily draw.",
+        publisher: { "@id": `${base}/#organization` },
+      },
+    ],
+  };
+}
+
+/** Article JSON-LD for a Journal entry. */
+export function articleStructuredData({
+  locale,
+  slug,
+  title,
+  description,
+  datePublished,
+  section,
+}: {
+  locale: Locale;
+  slug: string;
+  title: string;
+  description: string;
+  datePublished: string;
+  section?: string;
+}) {
+  const lang = locale === "zh" ? "zh" : "en";
+  const base = siteUrl();
+  const pageUrl = `${base}/${lang}/journal/${slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${pageUrl}#article`,
+    headline: title,
+    description,
+    inLanguage: lang,
+    datePublished,
+    dateModified: datePublished,
+    mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+    image: [`${base}/og/og-${lang}.png`],
+    articleSection: section,
+    author: { "@id": `${base}/#organization` },
+    publisher: { "@id": `${base}/#organization` },
+  };
+}
+
+/** BreadcrumbList JSON-LD; home is prepended automatically. */
+export function breadcrumbStructuredData(
+  locale: Locale,
+  items: { name: string; path: string }[]
+) {
+  const lang = locale === "zh" ? "zh" : "en";
+  const base = siteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: `${base}/${lang}${item.path}`,
+    })),
+  };
+}
+
 /** Escapes `<` so the JSON-LD payload can never close its script tag. */
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");

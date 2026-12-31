@@ -1,5 +1,5 @@
 /**
- * Twenty-eight invitation cards for the Daily Draw.
+ * Thirty-six invitation cards for the Daily Draw.
  *
  * Each card is a reflection prompt anchored to a real astronomical element of
  * the day (see `anchor`). Cards carry no prediction of luck, money or romance:
@@ -502,6 +502,126 @@ export const DRAW_CARDS: DrawCardCopy[] = [
     action: {
       en: "Next time, try \"Thank you — that really made my day.\"",
       zh: "下次试着只说「谢谢，我听了真开心。」",
+    },
+    anchor: "venus",
+  },
+  {
+    id: "sleep",
+    glyph: "♆",
+    tier: "still",
+    title: { en: "Five More Minutes. It's 2 A.M.", zh: "再刷五分钟就两点了" },
+    line: {
+      en: "You're tired, and your thumb is still scrolling. The whole day was scheduled around other people, and this last stretch before bed feels like the only part that belongs to you.\n\nStaying up late is a small act of revenge: taking back a little time from sleep. But the person who has to wake up tomorrow is still you.\n\nGoing to bed a little earlier tonight isn't surrendering. It's leaving something for tomorrow, too.",
+      zh: "明明已经很困了，手指还在往下划。白天的时间被排得满满的，好像只有睡前这一小段，才归自己管。\n\n熬夜像是一种小小的报复：把被拿走的时间，从睡眠那里讨回来一点。但第二天醒来的那个人，还是你自己。\n\n今晚早一点关机，不是认输，是把明天也留一点给自己。",
+    },
+    action: {
+      en: "Put your phone on the far side of the room 20 minutes earlier than usual tonight. Lights off, hands off.",
+      zh: "今晚比平时早 20 分钟，把手机放到够不着的地方。灯一关，就不再拿起来。",
+    },
+    anchor: "moon",
+  },
+  {
+    id: "stretch",
+    glyph: "♁",
+    tier: "flow",
+    title: { en: "Your Back Is Working Overtime", zh: "腰在替你加班" },
+    line: {
+      en: "You've been sitting since you got to your desk. Neck tight, lower back aching, eyes starting to dry out — your body has been sending messages this whole time. You just haven't opened them.\n\n\"I'll move when I'm done\" sounds reasonable, but your body isn't something you tend to after the work is finished. It's what's been getting you through the work.\n\nTwo minutes of standing up won't put anything behind schedule.",
+      zh: "从坐下到现在，你大概还没站起来过。脖子发紧，腰有点酸，眼睛也开始发干——身体一直在发消息，只是你还没点开看。\n\n「忙完再去运动」听着很合理，但身体不是忙完才需要照顾的东西。它陪着你熬过每一场加班，也值得在中途被想起来一次。\n\n站起来两分钟，不会耽误什么。",
+    },
+    action: {
+      en: "Stand up right now. Stretch, get some water, walk one lap before you sit back down.",
+      zh: "现在站起来，伸个懒腰，接杯水，走一圈再回来坐下。",
+    },
+    anchor: "mars",
+  },
+  {
+    id: "receipt",
+    glyph: "▣",
+    tier: "flow",
+    title: { en: "The Money That Leaves on Its Own", zh: "那笔自己溜走的钱" },
+    line: {
+      en: "A few small charges leave every month without asking: the membership you opened for one show, the free trial that quietly turned into a subscription. None of them big enough to look into.\n\nThat's exactly why they stay so quiet. You don't have to cut every expense to the bone — you just need to know where the money went.\n\nThree minutes through your statement is enough to find one leak. Closing it is enough for today.",
+      zh: "每月都有一两笔小钱自己溜走：为了看一部剧开的会员、试用完忘了关的自动续费。单笔都不大，所以从来懒得查。\n\n正因为没人看，它们才一直扣得那么安静。钱的事不一定都要省到极致，但至少该知道它去了哪。\n\n花三分钟翻一遍账单，找到一处漏水，关掉它，今天就算赢。",
+    },
+    action: {
+      en: "Open your subscription list and cancel one auto-renewal you don't use anymore.",
+      zh: "打开订阅列表，取消掉一个你早就不用的自动续费。",
+    },
+    anchor: "mercury",
+  },
+  {
+    id: "price",
+    glyph: "◇",
+    tier: "still",
+    title: { en: "The Money You're Too Polite to Ask For", zh: "不好意思要的那笔钱" },
+    line: {
+      en: "Last time you split dinner, they said \"I'll send you my part later.\" Later never came. You did the math, decided it wasn't worth the awkwardness, and let it go.\n\nAsking isn't being petty. Settling what's owed is how a friendship stays even, instead of quietly running on one person's patience. The classy way to ask is to name the number calmly and leave them an easy way to pay.\n\nA simple \"could you send me the dinner money when you get a sec?\" won't end anything worth keeping.",
+      zh: "上次一起吃饭，对方说「回头转你」，然后就没有然后了。你算了算，钱不多，开口又显得自己计较，于是就这么算了。\n\n可这从来不是计较。该算清的账算清，关系才不用靠一方默默吃亏来维持。体面的要法，是平静地说出数字，把台阶也一起留好。\n\n一句「上次那顿方便转我一下」，不会赶走任何值得留的人。",
+    },
+    action: {
+      en: "Send one low-key message asking for the last payment that never came.",
+      zh: "把最近一笔没结清的钱，发一句不带情绪的话要回来。",
+    },
+    anchor: "saturn",
+  },
+  {
+    id: "play",
+    glyph: "♅",
+    tier: "spark",
+    title: { en: "Do One Useless Thing Today", zh: "没用的事，也值得排进今天" },
+    line: {
+      en: "The model kit has been sitting in the cupboard for six months. The game you bought is still at the tutorial. Every time you think about starting, a voice asks what the point is.\n\nBut play doesn't need a point. It's the thing you do when nobody is asking or keeping score. Laughing at it is its own payoff.\n\nThirty minutes of pointless today is allowed.",
+      zh: "想拼的模型在柜子里躺了半年，想打的游戏买完只开了个头。每次想去碰，脑子里先冒出来的是「这有什么用」。\n\n但玩不需要有用。它是没人要求、没人打分的时候，你还愿意去做的那件事。能从中笑出来，本身就已经值回票价。\n\n今天允许自己「没用」半个小时。",
+    },
+    action: {
+      en: "Spend thirty minutes on something fun and useless today. No posting, no tracking.",
+      zh: "今天就花半小时做一件完全没用、纯好玩的事，不打卡，不发动态。",
+    },
+    anchor: "jupiter",
+  },
+  {
+    id: "celebrate",
+    glyph: "♪",
+    tier: "spark",
+    title: { en: "You Did It. Don't Flip the Page Yet", zh: "做成了，先别急着翻页" },
+    line: {
+      en: "It's finally done — sent, submitted, passed. You let out one breath and opened the next to-do like nothing happened.\n\nBut something happened. You did it while tired, you redid the third draft, you kept it in your head even when nobody was checking.\n\nLet yourself be pleased for three minutes. Not to brag — just so the version of you who did the work doesn't get skipped without even a \"nice one.\"",
+      zh: "那件事终于弄完了——交掉了、回过去了、通过了。你只松了一口气，顺手点开下一件待办，像刚才什么都没发生。\n\n可它真的发生了。是你顶着困意做完的，是你改到第三版才交出去的，是你在没人催的时候还惦记着的。\n\n允许自己高兴三分钟。不是为了炫耀，只是别让那个努力的自己，连一句「干得好」都等不到。",
+    },
+    action: {
+      en: "Tell one friend about the small thing you finished today — or write \"nice one\" in your notes.",
+      zh: "把今天做成的那件小事，跟一个朋友说出来，或者给自己写一句「干得不错」。",
+    },
+    anchor: "aspect",
+  },
+  {
+    id: "home",
+    glyph: "❖",
+    tier: "flow",
+    title: { en: "No Occasion Needed to Go Home", zh: "回家吃饭不用有理由" },
+    line: {
+      en: "When you were a kid, going home only needed a school break. Now it needs a slot on the calendar — work, friends, the next thing, all of it louder than \"go home.\"\n\nThe people waiting there won't stay in the same place forever. The dish kept in the fridge for you gets a little smaller each year. And the \"how've you been,\" asked across the table, sounds more careful each time.\n\nTake a day this week. No occasion required, no holiday needed.",
+      zh: "小时候回趟家，要等放假；现在回趟家，要看安排：工作、朋友、下一件事，哪个都比「回家」显得更急。\n\n可家里那头不会一直在原地等。冰箱里给你留着的那盘菜，一年比一年少；饭桌上问你的那几句「最近怎么样」，听着越来越小心。\n\n这周抽一天回去，不需要理由，也不需要过节。",
+    },
+    action: {
+      en: "Call home, ask \"mind if I come by this weekend?\", and put it on the calendar.",
+      zh: "给家里打个电话，问一句「这周末我回去，好不好」，然后记进日历。",
+    },
+    anchor: "phase",
+  },
+  {
+    id: "voice",
+    glyph: "☏",
+    tier: "flow",
+    title: { en: "Those Three 60-Second Voice Notes", zh: "那三条 60 秒的语音" },
+    line: {
+      en: "The voice notes from home have been sitting in your chat for days. It's not that you don't want to hear them. There just hasn't been a quiet moment to listen properly and reply.\n\nFamily says \"I care about you\" in clumsy ways: a forwarded health article, a \"have you eaten\", a long rambling voice note that takes forever to reach the point. Listening and replying for a minute can be the best part of their day.\n\nDon't let \"when I have time\" turn into never.",
+      zh: "那几条来自家里的语音，在聊天列表里躺好几天了。不是不想听，只是每次都想找个安静的时候，认真听完再回。\n\n家人表达关心的方式常常很笨拙：转一篇养生文、问一句吃了没、发一段说了半天还没讲到重点的语音。点开听完，用一分钟回一句，对他们来说就是这一天里顶重要的事。\n\n别让「等我有空再听」，变成一直没听。",
+    },
+    action: {
+      en: "Open that top voice note right now, listen to it, and send one back.",
+      zh: "现在点开最上面那条语音，听完，回一条语音过去。",
     },
     anchor: "venus",
   },

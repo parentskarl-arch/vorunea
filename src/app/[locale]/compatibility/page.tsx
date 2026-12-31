@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { CompatibilityForm } from "@/components/astrology/CompatibilityForm";
 import { pageMetadata } from "@/lib/seo";
 
@@ -12,7 +13,9 @@ export default async function CompatibilityPage() {
   const t = await getTranslations("CompatibilityPage");
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-14">
+    <>
+      <BreadcrumbJsonLd path="/compatibility" />
+      <main className="mx-auto max-w-6xl px-5 py-14">
       <div className="mb-10 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea · LOVE COMPATIBILITY</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
@@ -22,5 +25,6 @@ export default async function CompatibilityPage() {
       </div>
       <CompatibilityForm />
     </main>
+    </>
   );
 }

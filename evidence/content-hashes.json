@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-31T06:52:01.494Z",
-  "gitHead": "fb16f9041dd1fa991093f7e4f9d4fca7c35c2436",
+  "generatedAt": "2026-12-31T07:30:56.403Z",
+  "gitHead": "0fc82994d3f54817258fafd14725d1b8920facff",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 26,
-  "aggregateSha256": "3b32746430d24b61f55cfd1a1e3d7ba7c16bd69a15fb84f17f47a987313ac2cb",
+  "aggregateSha256": "2b82a6bc2c8936772b1ca821536cbe3edb5846736f61e4199176328b362e7b8e",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -78,13 +78,13 @@
     },
     {
       "path": "src/features/daily-draw/fortune.ts",
-      "bytes": 4801,
-      "sha256": "8d36c8e48968886a7770c9839999bdb9267528d299df41a8b489dc5ab000679c"
+      "bytes": 4740,
+      "sha256": "3e1d45f27dc18d6e42d12cbb4e23033f5c1564f7e37585f6f3ec6d5c8cefc1fd"
     },
     {
       "path": "src/features/daily-draw/copy.ts",
-      "bytes": 31445,
-      "sha256": "50ece85c0ef00f4ab25ee5a33fe320bc2751a4fe76bb69e9f2b6f2b16bc03d63"
+      "bytes": 41504,
+      "sha256": "7ac59ddc978aa0d1ad0f4914cef0b3f43de467f75ace107bcde8a919cec147f6"
     },
     {
       "path": "src/features/daily-draw/ledger.ts",

@@ -20,7 +20,7 @@ const NEW = [
 ];
 
 check("four new cards use the exact report wording and native English", () => {
-  assert.equal(DRAW_CARDS.length, 28);
+  assert.equal(DRAW_CARDS.length, 36);
   for (const item of NEW) {
     const c = DRAW_CARDS.find((x) => x.id === item.id);
     assert.ok(c, item.id);

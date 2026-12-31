@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import {
@@ -65,7 +66,9 @@ export default async function MonthlyHoroscopePage({
   const planetNames = await getTranslations("ZodiacPage.planetNames");
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-14">
+    <>
+      <BreadcrumbJsonLd path="/horoscope/monthly" />
+      <main className="mx-auto max-w-6xl px-5 py-14">
       <PageVisitTracker event="horoscope_monthly_visit" />
       <div className="mb-8 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea · MONTHLY HOROSCOPE</p>
@@ -231,5 +234,6 @@ export default async function MonthlyHoroscopePage({
         <p className="mt-3 text-xs leading-6 text-[var(--muted)]">{t("disclaimer")}</p>
       </section>
     </main>
+    </>
   );
 }

@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-31T06:51:14.789Z",
-  "cardCount": 28,
+  "generatedAt": "2026-12-31T07:32:18.474Z",
+  "cardCount": 36,
   "byTier": {
-    "still": 11,
-    "spark": 7,
-    "flow": 10
+    "still": 13,
+    "spark": 9,
+    "flow": 14
   },
   "byAnchor": {
-    "moon": 4,
+    "moon": 5,
     "sun": 3,
-    "phase": 2,
-    "mercury": 4,
-    "venus": 5,
-    "mars": 3,
-    "jupiter": 3,
-    "saturn": 3,
-    "aspect": 1
+    "phase": 3,
+    "mercury": 5,
+    "venus": 6,
+    "mars": 4,
+    "jupiter": 4,
+    "saturn": 4,
+    "aspect": 2
   },
   "uniqueness": {
-    "zhTitles": 28,
-    "enTitles": 28
+    "zhTitles": 36,
+    "enTitles": 36
   },
   "cards": [
     {
@@ -888,6 +888,254 @@
         "paragraphs": 2,
         "lineWords": 55,
         "actionWords": 11
+      }
+    },
+    {
+      "order": 29,
+      "id": "sleep",
+      "glyph": "♆",
+      "tier": "still",
+      "tierLabel": {
+        "en": "Grounded",
+        "zh": "稳住"
+      },
+      "anchor": "moon",
+      "anchorLabel": {
+        "en": "Moon",
+        "zh": "月亮"
+      },
+      "zh": {
+        "title": "再刷五分钟就两点了",
+        "line": "明明已经很困了，手指还在往下划。白天的时间被排得满满的，好像只有睡前这一小段，才归自己管。\n\n熬夜像是一种小小的报复：把被拿走的时间，从睡眠那里讨回来一点。但第二天醒来的那个人，还是你自己。\n\n今晚早一点关机，不是认输，是把明天也留一点给自己。",
+        "action": "今晚比平时早 20 分钟，把手机放到够不着的地方。灯一关，就不再拿起来。",
+        "paragraphs": 3,
+        "lineChars": 118,
+        "actionChars": 36
+      },
+      "en": {
+        "title": "Five More Minutes. It's 2 A.M.",
+        "line": "You're tired, and your thumb is still scrolling. The whole day was scheduled around other people, and this last stretch before bed feels like the only part that belongs to you.\n\nStaying up late is a small act of revenge: taking back a little time from sleep. But the person who has to wake up tomorrow is still you.\n\nGoing to bed a little earlier tonight isn't surrendering. It's leaving something for tomorrow, too.",
+        "action": "Put your phone on the far side of the room 20 minutes earlier than usual tonight. Lights off, hands off.",
+        "paragraphs": 3,
+        "lineWords": 74,
+        "actionWords": 20
+      }
+    },
+    {
+      "order": 30,
+      "id": "stretch",
+      "glyph": "♁",
+      "tier": "flow",
+      "tierLabel": {
+        "en": "In flow",
+        "zh": "顺流"
+      },
+      "anchor": "mars",
+      "anchorLabel": {
+        "en": "Mars",
+        "zh": "火星"
+      },
+      "zh": {
+        "title": "腰在替你加班",
+        "line": "从坐下到现在，你大概还没站起来过。脖子发紧，腰有点酸，眼睛也开始发干——身体一直在发消息，只是你还没点开看。\n\n「忙完再去运动」听着很合理，但身体不是忙完才需要照顾的东西。它陪着你熬过每一场加班，也值得在中途被想起来一次。\n\n站起来两分钟，不会耽误什么。",
+        "action": "现在站起来，伸个懒腰，接杯水，走一圈再回来坐下。",
+        "paragraphs": 3,
+        "lineChars": 123,
+        "actionChars": 24
+      },
+      "en": {
+        "title": "Your Back Is Working Overtime",
+        "line": "You've been sitting since you got to your desk. Neck tight, lower back aching, eyes starting to dry out — your body has been sending messages this whole time. You just haven't opened them.\n\n\"I'll move when I'm done\" sounds reasonable, but your body isn't something you tend to after the work is finished. It's what's been getting you through the work.\n\nTwo minutes of standing up won't put anything behind schedule.",
+        "action": "Stand up right now. Stretch, get some water, walk one lap before you sit back down.",
+        "paragraphs": 3,
+        "lineWords": 72,
+        "actionWords": 16
+      }
+    },
+    {
+      "order": 31,
+      "id": "receipt",
+      "glyph": "▣",
+      "tier": "flow",
+      "tierLabel": {
+        "en": "In flow",
+        "zh": "顺流"
+      },
+      "anchor": "mercury",
+      "anchorLabel": {
+        "en": "Mercury",
+        "zh": "水星"
+      },
+      "zh": {
+        "title": "那笔自己溜走的钱",
+        "line": "每月都有一两笔小钱自己溜走：为了看一部剧开的会员、试用完忘了关的自动续费。单笔都不大，所以从来懒得查。\n\n正因为没人看，它们才一直扣得那么安静。钱的事不一定都要省到极致，但至少该知道它去了哪。\n\n花三分钟翻一遍账单，找到一处漏水，关掉它，今天就算赢。",
+        "action": "打开订阅列表，取消掉一个你早就不用的自动续费。",
+        "paragraphs": 3,
+        "lineChars": 121,
+        "actionChars": 23
+      },
+      "en": {
+        "title": "The Money That Leaves on Its Own",
+        "line": "A few small charges leave every month without asking: the membership you opened for one show, the free trial that quietly turned into a subscription. None of them big enough to look into.\n\nThat's exactly why they stay so quiet. You don't have to cut every expense to the bone — you just need to know where the money went.\n\nThree minutes through your statement is enough to find one leak. Closing it is enough for today.",
+        "action": "Open your subscription list and cancel one auto-renewal you don't use anymore.",
+        "paragraphs": 3,
+        "lineWords": 77,
+        "actionWords": 12
+      }
+    },
+    {
+      "order": 32,
+      "id": "price",
+      "glyph": "◇",
+      "tier": "still",
+      "tierLabel": {
+        "en": "Grounded",
+        "zh": "稳住"
+      },
+      "anchor": "saturn",
+      "anchorLabel": {
+        "en": "Saturn",
+        "zh": "土星"
+      },
+      "zh": {
+        "title": "不好意思要的那笔钱",
+        "line": "上次一起吃饭，对方说「回头转你」，然后就没有然后了。你算了算，钱不多，开口又显得自己计较，于是就这么算了。\n\n可这从来不是计较。该算清的账算清，关系才不用靠一方默默吃亏来维持。体面的要法，是平静地说出数字，把台阶也一起留好。\n\n一句「上次那顿方便转我一下」，不会赶走任何值得留的人。",
+        "action": "把最近一笔没结清的钱，发一句不带情绪的话要回来。",
+        "paragraphs": 3,
+        "lineChars": 137,
+        "actionChars": 24
+      },
+      "en": {
+        "title": "The Money You're Too Polite to Ask For",
+        "line": "Last time you split dinner, they said \"I'll send you my part later.\" Later never came. You did the math, decided it wasn't worth the awkwardness, and let it go.\n\nAsking isn't being petty. Settling what's owed is how a friendship stays even, instead of quietly running on one person's patience. The classy way to ask is to name the number calmly and leave them an easy way to pay.\n\nA simple \"could you send me the dinner money when you get a sec?\" won't end anything worth keeping.",
+        "action": "Send one low-key message asking for the last payment that never came.",
+        "paragraphs": 3,
+        "lineWords": 89,
+        "actionWords": 12
+      }
+    },
+    {
+      "order": 33,
+      "id": "play",
+      "glyph": "♅",
+      "tier": "spark",
+      "tierLabel": {
+        "en": "Main character",
+        "zh": "高光"
+      },
+      "anchor": "jupiter",
+      "anchorLabel": {
+        "en": "Jupiter",
+        "zh": "木星"
+      },
+      "zh": {
+        "title": "没用的事，也值得排进今天",
+        "line": "想拼的模型在柜子里躺了半年，想打的游戏买完只开了个头。每次想去碰，脑子里先冒出来的是「这有什么用」。\n\n但玩不需要有用。它是没人要求、没人打分的时候，你还愿意去做的那件事。能从中笑出来，本身就已经值回票价。\n\n今天允许自己「没用」半个小时。",
+        "action": "今天就花半小时做一件完全没用、纯好玩的事，不打卡，不发动态。",
+        "paragraphs": 3,
+        "lineChars": 116,
+        "actionChars": 30
+      },
+      "en": {
+        "title": "Do One Useless Thing Today",
+        "line": "The model kit has been sitting in the cupboard for six months. The game you bought is still at the tutorial. Every time you think about starting, a voice asks what the point is.\n\nBut play doesn't need a point. It's the thing you do when nobody is asking or keeping score. Laughing at it is its own payoff.\n\nThirty minutes of pointless today is allowed.",
+        "action": "Spend thirty minutes on something fun and useless today. No posting, no tracking.",
+        "paragraphs": 3,
+        "lineWords": 66,
+        "actionWords": 13
+      }
+    },
+    {
+      "order": 34,
+      "id": "celebrate",
+      "glyph": "♪",
+      "tier": "spark",
+      "tierLabel": {
+        "en": "Main character",
+        "zh": "高光"
+      },
+      "anchor": "aspect",
+      "anchorLabel": {
+        "en": "Major aspect",
+        "zh": "主要相位"
+      },
+      "zh": {
+        "title": "做成了，先别急着翻页",
+        "line": "那件事终于弄完了——交掉了、回过去了、通过了。你只松了一口气，顺手点开下一件待办，像刚才什么都没发生。\n\n可它真的发生了。是你顶着困意做完的，是你改到第三版才交出去的，是你在没人催的时候还惦记着的。\n\n允许自己高兴三分钟。不是为了炫耀，只是别让那个努力的自己，连一句「干得好」都等不到。",
+        "action": "把今天做成的那件小事，跟一个朋友说出来，或者给自己写一句「干得不错」。",
+        "paragraphs": 3,
+        "lineChars": 139,
+        "actionChars": 35
+      },
+      "en": {
+        "title": "You Did It. Don't Flip the Page Yet",
+        "line": "It's finally done — sent, submitted, passed. You let out one breath and opened the next to-do like nothing happened.\n\nBut something happened. You did it while tired, you redid the third draft, you kept it in your head even when nobody was checking.\n\nLet yourself be pleased for three minutes. Not to brag — just so the version of you who did the work doesn't get skipped without even a \"nice one.\"",
+        "action": "Tell one friend about the small thing you finished today — or write \"nice one\" in your notes.",
+        "paragraphs": 3,
+        "lineWords": 73,
+        "actionWords": 18
+      }
+    },
+    {
+      "order": 35,
+      "id": "home",
+      "glyph": "❖",
+      "tier": "flow",
+      "tierLabel": {
+        "en": "In flow",
+        "zh": "顺流"
+      },
+      "anchor": "phase",
+      "anchorLabel": {
+        "en": "Lunar phase",
+        "zh": "月相"
+      },
+      "zh": {
+        "title": "回家吃饭不用有理由",
+        "line": "小时候回趟家，要等放假；现在回趟家，要看安排：工作、朋友、下一件事，哪个都比「回家」显得更急。\n\n可家里那头不会一直在原地等。冰箱里给你留着的那盘菜，一年比一年少；饭桌上问你的那几句「最近怎么样」，听着越来越小心。\n\n这周抽一天回去，不需要理由，也不需要过节。",
+        "action": "给家里打个电话，问一句「这周末我回去，好不好」，然后记进日历。",
+        "paragraphs": 3,
+        "lineChars": 126,
+        "actionChars": 31
+      },
+      "en": {
+        "title": "No Occasion Needed to Go Home",
+        "line": "When you were a kid, going home only needed a school break. Now it needs a slot on the calendar — work, friends, the next thing, all of it louder than \"go home.\"\n\nThe people waiting there won't stay in the same place forever. The dish kept in the fridge for you gets a little smaller each year. And the \"how've you been,\" asked across the table, sounds more careful each time.\n\nTake a day this week. No occasion required, no holiday needed.",
+        "action": "Call home, ask \"mind if I come by this weekend?\", and put it on the calendar.",
+        "paragraphs": 3,
+        "lineWords": 83,
+        "actionWords": 16
+      }
+    },
+    {
+      "order": 36,
+      "id": "voice",
+      "glyph": "☏",
+      "tier": "flow",
+      "tierLabel": {
+        "en": "In flow",
+        "zh": "顺流"
+      },
+      "anchor": "venus",
+      "anchorLabel": {
+        "en": "Venus",
+        "zh": "金星"
+      },
+      "zh": {
+        "title": "那三条 60 秒的语音",
+        "line": "那几条来自家里的语音，在聊天列表里躺好几天了。不是不想听，只是每次都想找个安静的时候，认真听完再回。\n\n家人表达关心的方式常常很笨拙：转一篇养生文、问一句吃了没、发一段说了半天还没讲到重点的语音。点开听完，用一分钟回一句，对他们来说就是这一天里顶重要的事。\n\n别让「等我有空再听」，变成一直没听。",
+        "action": "现在点开最上面那条语音，听完，回一条语音过去。",
+        "paragraphs": 3,
+        "lineChars": 144,
+        "actionChars": 23
+      },
+      "en": {
+        "title": "Those Three 60-Second Voice Notes",
+        "line": "The voice notes from home have been sitting in your chat for days. It's not that you don't want to hear them. There just hasn't been a quiet moment to listen properly and reply.\n\nFamily says \"I care about you\" in clumsy ways: a forwarded health article, a \"have you eaten\", a long rambling voice note that takes forever to reach the point. Listening and replying for a minute can be the best part of their day.\n\nDon't let \"when I have time\" turn into never.",
+        "action": "Open that top voice note right now, listen to it, and send one back.",
+        "paragraphs": 3,
+        "lineWords": 86,
+        "actionWords": 14
       }
     }
   ]

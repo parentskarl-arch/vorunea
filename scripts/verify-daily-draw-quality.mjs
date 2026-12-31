@@ -8,7 +8,7 @@
  * - sky basis prints the real anchor placement (degree / illumination / orb),
  *   including retrograde status, and never falls back to a bare label;
  * - the share card contains title, body, sky fact, action, brand and URL;
- * - for ALL 28 cards in both locales, the 1080x1920 share card renders the
+ * - for ALL cards in both locales, the 1080x1920 share card renders the
  *   full title/body/sky/action without truncation, overlap or overflow;
  * - the six cards of the date are distinct.
  *
@@ -158,7 +158,7 @@ if (fail.length) {
   for (const f of fail) console.log("  ✗", f);
   process.exit(1);
 }
-console.log(`HARD PASS · ${DRAW_CARDS.length} cards · ${date} · six cards distinct · sky basis verified · 56 share cards complete (28 cards x zh/en)`);
+console.log(`HARD PASS · ${DRAW_CARDS.length} cards · ${date} · six cards distinct · sky basis verified · ${DRAW_CARDS.length * 2} share cards complete (${DRAW_CARDS.length} cards x zh/en)`);
 
 // Drop duplicate flags (one sentence can match several patterns).
 const seenReview = new Set();

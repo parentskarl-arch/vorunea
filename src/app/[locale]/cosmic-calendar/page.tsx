@@ -1,4 +1,5 @@
 import { Link } from "@/i18n/navigation";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { getCalendarEntries, parseCalendarSkyDates } from "@/features/journal/content";
 import { JOURNAL_COPY } from "@/features/journal/copy";
 import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
@@ -21,7 +22,9 @@ export default async function CosmicCalendarPage({ params }: { params: Promise<{
   const sky = current ? parseCalendarSkyDates(current) : [];
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-12">
+    <>
+      <BreadcrumbJsonLd path="/cosmic-calendar" />
+      <main className="mx-auto max-w-4xl px-5 py-12">
       <div className="text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">{c.eyebrow}</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{c.title}</h1>
@@ -86,5 +89,6 @@ export default async function CosmicCalendarPage({ params }: { params: Promise<{
 
       <p className="mt-8 text-xs leading-6 text-[var(--muted)]">{c.disclaimer}</p>
     </main>
+    </>
   );
 }

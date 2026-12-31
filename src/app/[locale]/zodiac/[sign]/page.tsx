@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { ZODIAC_ELEMENTS, ZODIAC_MODALITIES, ZODIAC_ORDER } from "@/features/birth-chart/calculator";
@@ -24,10 +25,11 @@ export async function generateMetadata({
   if (!(sign in ZODIAC_PROFILES)) return {};
   const names = await getTranslations("Zodiac.names");
   const name = names(sign as ZodiacSignId);
+  const lang = locale === "zh" ? "zh" : "en";
   return pageMetadata({
     locale,
     path: `/zodiac/${sign}`,
-    title: `${name} · Vorunea`,
+    title: lang === "zh" ? `${name} · 性格、日期与今日运势 · Vorunea` : `${name} — Traits, Dates & Daily Horoscope · Vorunea`,
     description: ZODIAC_PROFILES[sign as ZodiacSignId].overview[locale === "zh" ? "zh" : "en"],
   });
 }
@@ -50,7 +52,9 @@ export default async function ZodiacSignPage({
   const ui = ZODIAC_QUESTION_UI[lang];
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-12">
+    <>
+      <BreadcrumbJsonLd path={`/zodiac/${sign}`} />
+      <main className="mx-auto max-w-4xl px-5 py-12">
       <Link href="/zodiac" className="-my-3 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline">
         ← {ui.backToZodiac}
       </Link>
@@ -150,5 +154,6 @@ export default async function ZodiacSignPage({
         {t("disclaimer")}
       </p>
     </main>
+    </>
   );
 }

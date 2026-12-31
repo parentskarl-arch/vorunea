@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { Link } from "@/i18n/navigation";
 import { ZODIAC_ORDER, ZODIAC_ELEMENTS, ZODIAC_MODALITIES } from "@/features/birth-chart/calculator";
 import { ZODIAC_PROFILES } from "@/features/zodiac/data";
@@ -23,7 +24,9 @@ export default async function ZodiacPage({
   const names = await getTranslations("Zodiac.names");
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-14">
+    <>
+      <BreadcrumbJsonLd path="/zodiac" />
+      <main className="mx-auto max-w-6xl px-5 py-14">
       <div className="mb-10 text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">Vorunea · ZODIAC</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
@@ -71,5 +74,6 @@ export default async function ZodiacPage({
         {t("disclaimer")}
       </p>
     </main>
+    </>
   );
 }

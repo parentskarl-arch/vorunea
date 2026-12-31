@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Export the entire Daily Draw card library (all 28 cards, zh + en) for editorial
+ * Export the entire Daily Draw card library (all cards, zh + en) for editorial
  * review: id, glyph, tier, anchor, title, body (paragraphs preserved), action,
  * plus character/word counts used by the quality gate.
  *

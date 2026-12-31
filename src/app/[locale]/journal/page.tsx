@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { Link } from "@/i18n/navigation";
 import { getCalendarEntries, getJournalEntries } from "@/features/journal/content";
 import { JOURNAL_COPY } from "@/features/journal/copy";
@@ -21,7 +22,9 @@ export default async function JournalPage({ params }: { params: Promise<{ locale
   const calendars = getCalendarEntries(lang);
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-12">
+    <>
+      <BreadcrumbJsonLd path="/journal" />
+      <main className="mx-auto max-w-5xl px-5 py-12">
       <div className="text-center">
         <p className="text-xs tracking-[0.35em] text-[var(--accent)]">{c.journal.eyebrow}</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{c.journal.title}</h1>
@@ -87,5 +90,6 @@ export default async function JournalPage({ params }: { params: Promise<{ locale
 
       <p className="mt-10 text-xs leading-6 text-[var(--muted)]">{c.journal.disclaimer}</p>
     </main>
+    </>
   );
 }

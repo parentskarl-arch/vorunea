@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import {
@@ -111,7 +112,9 @@ export default async function HoroscopePage({
   });
 
   return (
-    <main className="mx-auto max-w-6xl px-5 pb-14 pt-8">
+    <>
+      <BreadcrumbJsonLd path="/horoscope" />
+      <main className="mx-auto max-w-6xl px-5 pb-14 pt-8">
       <Suspense fallback={null}>
         <LocalDateSync renderedDate={date} />
       </Suspense>
@@ -209,5 +212,6 @@ export default async function HoroscopePage({
         <p className="mt-3 text-xs leading-6 text-[var(--muted)]">{t("disclaimer")}</p>
       </section>
     </main>
+    </>
   );
 }

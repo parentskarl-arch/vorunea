@@ -7,6 +7,8 @@ import { getAllSlugs, getEntryBySlug, getRelatedEntries } from "@/features/journ
 import { JOURNAL_COPY } from "@/features/journal/copy";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
+import { articleStructuredData, serializeJsonLd } from "@/lib/structured-data";
 
 export function generateStaticParams() {
   return getAllSlugs().flatMap((slug) => [
@@ -46,6 +48,22 @@ export default async function JournalEntryPage({
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
+      <BreadcrumbJsonLd path={`/journal/${slug}`} leaf={entry.title} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            articleStructuredData({
+              locale: lang,
+              slug: entry.slug,
+              title: entry.title,
+              description: entry.excerpt,
+              datePublished: entry.date,
+              section: entry.cluster,
+            })
+          ),
+        }}
+      />
       <PageVisitTracker event="article_view" />
       <Link href="/journal" className="-my-3 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline">
         ← {c.back}

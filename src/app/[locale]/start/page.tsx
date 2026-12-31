@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { Link } from "@/i18n/navigation";
 import { StartSourceTracker } from "@/components/astrology/StartSourceTracker";
 import { pageMetadata } from "@/lib/seo";
@@ -15,7 +16,9 @@ export default async function StartPage() {
   const t = await getTranslations("StartPage");
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-16">
+    <>
+      <BreadcrumbJsonLd path="/start" />
+      <main className="mx-auto max-w-4xl px-5 py-16">
       <div className="text-center">
         <p className="text-xs tracking-[0.3em] text-[var(--accent)]">{t("eyebrow")}</p>
         <h1 className="mt-4 text-3xl font-semibold sm:text-5xl">{t("title")}</h1>
@@ -62,5 +65,6 @@ export default async function StartPage() {
         <p className="mt-8 text-center text-xs leading-6 text-[var(--muted)]">{t("note")}</p>
       </div>
     </main>
+    </>
   );
 }

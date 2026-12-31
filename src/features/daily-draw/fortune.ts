@@ -1,12 +1,11 @@
 import type { Locale } from "@/types";
-import { ASPECT_GLYPHS, ZODIAC_ORDER } from "@/features/birth-chart/calculator";
+import { ASPECT_GLYPHS } from "@/features/birth-chart/calculator";
 import { SIGN_NAMES } from "@/features/birth-chart/share-card";
 import {
   computeDailySky,
   dateOrdinal,
   isValidDateStr,
   type DailySky,
-  type MoonPhaseId,
 } from "@/features/horoscope/calculator";
 import {
   ANCHOR_LABELS,
@@ -20,22 +19,19 @@ import {
 /**
  * Deterministic Daily Draw.
  *
- * The card sequence is seeded from the real sky of the requested date (day
- * ordinal, Moon sign and lunar phase). There is no randomness and no prediction:
- * the card is a reflection prompt whose anchor prints an observable sky fact.
- * Language never changes which card is drawn.
+ * The card sequence is a deterministic rotation over the library: the date
+ * ordinal picks that day's starting card, so every card is the first draw
+ * exactly once per full cycle (36 days) and no card repeats as the first draw
+ * within a cycle. Draws 1-6 on the same day are distinct because the step (5)
+ * is coprime with the library size. The same date always returns the same
+ * sequence for every reader, and language never changes which card is drawn.
+ *
+ * The sky object is still accepted so callers can pass a precomputed sky, and
+ * the card's anchor prints an observable sky fact. There is no randomness and
+ * no prediction: the card is a reflection prompt, not a forecast.
  */
 
-const MOON_PHASE_ORDER: MoonPhaseId[] = [
-  "new",
-  "waxingCrescent",
-  "firstQuarter",
-  "waxingGibbous",
-  "full",
-  "waningGibbous",
-  "lastQuarter",
-  "waningCrescent",
-];
+const STEP = 5; // Coprime with 36: within a day all draws differ.
 
 const PLANET_NAMES: Record<string, { en: string; zh: string }> = {
   Sun: { en: "Sun", zh: "太阳" },
@@ -46,8 +42,6 @@ const PLANET_NAMES: Record<string, { en: string; zh: string }> = {
   Jupiter: { en: "Jupiter", zh: "木星" },
   Saturn: { en: "Saturn", zh: "土星" },
 };
-
-const STEP = 5; // Coprime with 28: the first 28 draws never repeat a card.
 
 export interface DailyDrawCard {
   date: string;
@@ -76,19 +70,13 @@ export interface DailySkySummary {
 export function drawCardIdFor(
   dateStr: string,
   drawIndex: number,
-  sky: DailySky = computeDailySky(dateStr)
+  _sky: DailySky = computeDailySky(dateStr)
 ): string {
   if (!isValidDateStr(dateStr)) throw new Error(`Invalid date: ${dateStr}`);
   if (!Number.isInteger(drawIndex) || drawIndex < 1) throw new Error("drawIndex must be >= 1");
-  const moonIndex = ZODIAC_ORDER.indexOf(sky.moonSign) + 1;
-  const phaseIndex = MOON_PHASE_ORDER.indexOf(sky.moonPhase) + 1;
-  const seed = (
-    Math.imul(dateOrdinal(dateStr), 2654435761) ^
-    Math.imul(moonIndex, 40503) ^
-    Math.imul(phaseIndex, 2246822519)
-  ) >>> 0;
-  const start = seed % DRAW_CARDS.length;
-  return DRAW_CARDS[(start + ((drawIndex - 1) * STEP) % DRAW_CARDS.length) % DRAW_CARDS.length].id;
+  const size = DRAW_CARDS.length;
+  const start = ((dateOrdinal(dateStr) % size) + size) % size;
+  return DRAW_CARDS[(start + ((drawIndex - 1) * STEP) % size) % size].id;
 }
 
 function bodyLabel(bodyId: string, locale: Locale): string {
