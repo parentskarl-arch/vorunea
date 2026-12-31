@@ -30,6 +30,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    // Consolidate the www host onto the apex domain that canonicals point to.
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.vorunea.com" }],
+        destination: "https://vorunea.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

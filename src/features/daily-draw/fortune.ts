@@ -15,6 +15,7 @@ import {
   type DrawAnchor,
   type DrawTier,
 } from "./copy";
+import { DRAW_QUESTIONS } from "./questions";
 
 /**
  * Deterministic Daily Draw.
@@ -56,6 +57,7 @@ export interface DailyDrawCard {
   anchor: DrawAnchor;
   anchorLabel: string;
   skyFact: string;
+  question: string;
   isFree: boolean;
 }
 
@@ -133,6 +135,7 @@ export function buildDailyDraw(
     anchor: card.anchor,
     anchorLabel: ANCHOR_LABELS[card.anchor][locale],
     skyFact: anchorSkyFact(sky, card.anchor, locale),
+    question: DRAW_QUESTIONS[card.id]?.[locale] ?? "",
     isFree: drawIndex === 1,
   };
 }

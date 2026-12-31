@@ -2,6 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { getCalendarEntries, parseCalendarSkyDates } from "@/features/journal/content";
 import { JOURNAL_COPY } from "@/features/journal/copy";
+import { YEAR_SKY_COPY, yearSky, type YearSkyItem } from "@/features/journal/year-sky";
 import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
@@ -20,6 +21,17 @@ export default async function CosmicCalendarPage({ params }: { params: Promise<{
   const issues = getCalendarEntries(lang);
   const current = issues[0];
   const sky = current ? parseCalendarSkyDates(current) : [];
+  const Y = YEAR_SKY_COPY[lang];
+  const yearNum = Number((current?.date ?? "2027-01-01").slice(0, 4)) || 2027;
+  const yearItems = yearSky(yearNum);
+  const labelOf = (item: YearSkyItem) =>
+    item.kind === "fullMoon"
+      ? Y.fullMoon
+      : item.kind === "mercuryRetro"
+        ? Y.mercuryRetro
+        : item.kind === "lunarEclipse"
+          ? Y.lunarEclipse
+          : Y.solarEclipse;
 
   return (
     <>
@@ -85,6 +97,38 @@ export default async function CosmicCalendarPage({ params }: { params: Promise<{
             {c.monthlyHoroscopeButton}
           </TrackedToolLink>
         </div>
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
+        <h2 className="text-base font-semibold">{Y.title}</h2>
+        <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{Y.subtitle}</p>
+        <div className="mt-4 overflow-hidden rounded-xl border border-[var(--border-subtle)]">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[var(--surface-raised)] text-[var(--muted)]">
+              <tr>
+                <th className="px-3 py-2 font-medium">{lang === "zh" ? "日期" : "Date"}</th>
+                <th className="px-3 py-2 font-medium">{lang === "zh" ? "天象" : "Event"}</th>
+                <th className="px-3 py-2 font-medium">{lang === "zh" ? "星座 / 时间" : "Sign / Time"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {yearItems.map((item, i) => (
+                <tr key={`${item.kind}-${item.date}-${i}`} className="border-t border-[var(--border-subtle)]">
+                  <td className="whitespace-nowrap px-3 py-2 text-[var(--foreground)]">
+                    {item.kind === "mercuryRetro" && item.endDate
+                      ? Y.retroRange(item.date, item.endDate)
+                      : item.date}
+                  </td>
+                  <td className="px-3 py-2 text-[var(--accent-soft)]">{labelOf(item)}</td>
+                  <td className="px-3 py-2 text-[var(--muted)]">
+                    {[item.sign ? Y.inSign(item.sign[lang]) : "", item.time ?? ""].filter(Boolean).join(" · ")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-[11px] leading-5 text-[var(--muted)]">{Y.note}</p>
       </section>
 
       <p className="mt-8 text-xs leading-6 text-[var(--muted)]">{c.disclaimer}</p>

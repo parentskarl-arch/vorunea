@@ -17,6 +17,7 @@ import {
 } from "@/features/daily-draw/ledger";
 import { buildDailyDraw, buildSkySummary, type DailyDrawCard } from "@/features/daily-draw/fortune";
 import { SKY_BASIS_NOTE } from "@/features/daily-draw/copy";
+import { DRAW_UI } from "@/features/daily-draw/ui";
 import {
   buildPersonalReading,
   readNatalContext,
@@ -25,6 +26,7 @@ import {
 import type { DailySky } from "@/features/horoscope/calculator";
 import { trackEvent } from "@/lib/analytics";
 import { readDrawHistory, writeDrawHistory } from "@/lib/daily-draw-store";
+import { daysBetween, readNightNote, rememberCardEcho, writeNightNote } from "@/lib/daily-draw-memory";
 import { readPointsLedger, writePointsLedger } from "@/lib/points-store";
 import { buildDailyDrawCardSvg } from "@/features/daily-draw/share-card";
 import {
@@ -77,7 +79,12 @@ export function DailyDrawPanel() {
   const checkInRef = useRef(false);
   const drawingRef = useRef(false);
   const [natal, setNatal] = useState<NatalContext | null>(null);
+  const [confirmRedraw, setConfirmRedraw] = useState(false);
+  const [echo, setEcho] = useState<{ cardId: string; days: number } | null>(null);
+  const [nightText, setNightText] = useState("");
+  const [nightSaved, setNightSaved] = useState(false);
   const audience = useShareAudience(locale);
+  const ui = DRAW_UI[locale];
   const tShare = useTranslations("Share");
 
   useEffect(() => {
@@ -87,6 +94,7 @@ export function DailyDrawPanel() {
       setLedger(readPointsLedger(date));
       setIndexes(readDrawHistory(date));
       setNatal(readNatalContext());
+      setNightText(readNightNote(date));
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -145,6 +153,17 @@ export function DailyDrawPanel() {
 
   function handleDraw() {
     if (!sky || !canDraw || drawing || drawingRef.current) return;
+    // Extra draws spend Starlight: ask once, inline, instead of acting on the first tap.
+    if (nextIndex > 1 && !confirmRedraw) {
+      setConfirmRedraw(true);
+      return;
+    }
+    setConfirmRedraw(false);
+    performDraw();
+  }
+
+  function performDraw() {
+    if (!sky || !canDraw || drawing || drawingRef.current) return;
     drawingRef.current = true;
     const freshLedger = readPointsLedger(currentDate);
     const freshIndexes = readDrawHistory(currentDate);
@@ -167,8 +186,14 @@ export function DailyDrawPanel() {
     window.setTimeout(() => {
       const nextIndexes = [...freshIndexes, next];
       writeDrawHistory(currentDate, nextIndexes);
+      const revealed = buildDailyDraw(currentDate, next, locale, sky);
+      const prevDate = rememberCardEcho(revealed.cardId, currentDate);
+      const daysAgo = prevDate ? daysBetween(prevDate, currentDate) : NaN;
+      setEcho(prevDate && Number.isFinite(daysAgo) && daysAgo >= 1 ? { cardId: revealed.cardId, days: daysAgo } : null);
       setIndexes(nextIndexes);
       commit(result.ledger);
+      setNightText(readNightNote(currentDate));
+      setNightSaved(false);
       trackEvent("daily_card_complete");
       setDrawing(false);
       drawingRef.current = false;
@@ -296,7 +321,7 @@ export function DailyDrawPanel() {
         <button
           type="button"
           onClick={handleDraw}
-          disabled={!canDraw || !canAfford || drawing}
+          disabled={!canDraw || !canAfford || drawing || confirmRedraw}
           className="min-h-12 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {drawing ? t("drawing") : drawButtonText}
@@ -308,6 +333,28 @@ export function DailyDrawPanel() {
           <span className="text-xs text-[var(--muted)]">{t("drawLimit")}</span>
         )}
       </div>
+      <p className="mt-2 max-w-2xl text-[11px] leading-5 text-[var(--muted)]">
+        {ui.preDraw(EXTRA_DRAW_COST, MAX_DRAWS_PER_DAY)}
+      </p>
+      {confirmRedraw && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--accent)]/40 bg-[var(--surface-raised)] px-4 py-3 text-xs">
+          <span className="text-[var(--foreground)]">{ui.confirmAsk(EXTRA_DRAW_COST, summary.balance)}</span>
+          <button
+            type="button"
+            onClick={performDraw}
+            className="min-h-11 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-[#0b0f1e]"
+          >
+            {ui.confirmYes}
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmRedraw(false)}
+            className="min-h-11 rounded-full border border-[var(--border-subtle)] px-4 text-xs text-[var(--muted)] hover:text-[var(--foreground)]"
+          >
+            {ui.confirmNo}
+          </button>
+        </div>
+      )}
 
       {notice && (
         <p
@@ -343,6 +390,12 @@ export function DailyDrawPanel() {
               </div>
             </div>
             <p className="mt-6 whitespace-pre-line text-sm leading-7 text-[var(--foreground)]">{latest.line}</p>
+            {echo && echo.cardId === latest.cardId && (
+              <div className="mt-4 rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4">
+                <p className="text-xs font-medium text-[var(--accent-soft)]">{ui.echoTitle(echo.days)}</p>
+                <p className="mt-1 text-sm leading-7 text-[var(--foreground)]">{ui.echoBody}</p>
+              </div>
+            )}
             <div className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
               <p className="text-xs text-[var(--muted)]">{t("skyBasis")} · {latest.anchorLabel}</p>
               <p className="mt-1 text-sm text-[var(--accent-soft)]">{latest.skyFact}</p>
@@ -369,7 +422,42 @@ export function DailyDrawPanel() {
               <p className="text-xs text-[var(--muted)]">{t("actionTitle")}</p>
               <p className="mt-1 text-sm text-[var(--foreground)]">{latest.action}</p>
             </div>
+            {latest.question && (
+              <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
+                <p className="text-xs text-[var(--muted)]">{ui.questionTitle}</p>
+                <p className="mt-1 text-sm leading-7 text-[var(--foreground)]">{latest.question}</p>
+              </div>
+            )}
             <DailyDrawKeepNote key={latest.cardId + latest.drawIndex} locale={locale} />
+            <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4">
+              <p className="text-xs font-medium text-[var(--accent-soft)]">{ui.nightTitle}</p>
+              <textarea
+                value={nightText}
+                onChange={(e) => {
+                  setNightText(e.target.value);
+                  setNightSaved(false);
+                }}
+                maxLength={200}
+                rows={2}
+                placeholder={ui.nightPlaceholder}
+                aria-label={ui.nightTitle}
+                className="mt-2 w-full resize-none rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-3 text-sm leading-6 text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+              />
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (writeNightNote(currentDate, nightText)) setNightSaved(true);
+                  }}
+                  className="min-h-11 rounded-full border border-[var(--accent)]/60 px-4 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
+                >
+                  {ui.nightSave}
+                </button>
+                <span className="text-[11px] leading-5 text-[var(--muted)]">
+                  {nightSaved ? ui.nightSaved : ui.nightHint}
+                </span>
+              </div>
+            </div>
             <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-4">
               <button
                 type="button"
