@@ -58,6 +58,11 @@ if (!traffic.hasEntryData) {
 } else {
   push(`入口会话合计：**${traffic.entries}** 次（其中未带任何 UTM / 外链来源的「直接访问」占 ${formatRate(traffic.untaggedShare)}）。`);
   push("");
+  const qaRow = traffic.sources.find((row) => row.source === "qa");
+  if (qaRow) {
+    push(`> 标记为「内部验证 / 自动化」（\`utm_source=qa\`）的进入 ${qaRow.entries} 次、关键完成事件 ${qaRow.conversions} 次。这一行是我们自己的检查流量，不要计入渠道判断；下面的漏斗是**全部事件**口径，复盘时请先用下面的数字减去这一行。`);
+    push("");
+  }
   push("| 来源 | 进入次数 | 占比 | 页面浏览 | 关键完成事件 |");
   push("|---|---|---|---|---|");
   for (const row of traffic.sources) {

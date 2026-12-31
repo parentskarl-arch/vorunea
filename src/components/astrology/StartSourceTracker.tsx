@@ -19,6 +19,7 @@ const SOURCE_LABELS: Record<string, string> = {
   email: "Email",
   referral_other: "Referral",
   qr: "QR code",
+  qa: "Internal QA",
   direct: "Direct",
 };
 

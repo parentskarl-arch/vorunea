@@ -61,6 +61,9 @@ export const ALLOWED_SOURCES = [
   "reddit",
   "email",
   "referral_other",
+  // Internal / automated verification visits only: append ?utm_source=qa so
+  // they never land in "direct" and can be excluded from growth judgements.
+  "qa",
   "qr",
   "direct",
 ] as const;
@@ -175,6 +178,8 @@ export function normalizeSource(
   }
   // Offline/QR entries: the chart share card carries ?utm_source=qr.
   if (s === "qr" || s === "qrcode" || s === "qr_code") return "qr";
+  // Our own checks / automated visits (never real acquisition).
+  if (s === "qa" || s === "internal" || s === "test" || s === "staging") return "qa";
   if (s === "x" || s === "x.com" || s.includes("twitter")) return "x";
   if (s.includes("reddit")) return "reddit";
   if (s.includes("email") || s.includes("newsletter") || s.includes("mail")) return "email";

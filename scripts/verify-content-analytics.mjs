@@ -137,6 +137,7 @@ await check("social, search, email and referral sources are accepted as anonymou
     "email",
     "referral_other",
     "qr",
+    "qa",
     "direct",
   ]) {
     assert.ok(sources.includes(s), `missing source ${s}`);

@@ -46,3 +46,6 @@ next-env.d.ts
 
 # durable anonymous event counters (local/self-hosted fallback)
 /.data/
+
+# screenshot archives kept locally for visual comparison, not shipped
+/reports/*.zip
