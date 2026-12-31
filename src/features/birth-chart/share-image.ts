@@ -198,8 +198,17 @@ export async function sharePng(
   if (!support.canShareText) return "unsupported";
   try {
     if (support.canShareFiles) {
-      await navigator.share({ files: [new File([blob], fileName, { type: "image/png" })], title, text });
-      return "files";
+      const file = new File([blob], fileName, { type: "image/png" });
+      try {
+        await navigator.share({ files: [file], title, text });
+        return "files";
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return "cancelled";
+        // Some iOS builds reject a payload that mixes files with text/title;
+        // retry with the file alone before giving up.
+        await navigator.share({ files: [file] });
+        return "files";
+      }
     }
     await navigator.share({ title, text, url });
     return "text";

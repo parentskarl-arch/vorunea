@@ -188,6 +188,16 @@ check("Mobile save flow uses preview/share sheet instead of an album-less downlo
   assert.ok(chartButtons.includes("setPreviewUrl(next.previewDataUrl)"), "preview modal must use the compact JPEG");
   assert.ok(chartButtons.includes("triggerDataUrlDownload(asset.previewDataUrl, albumFileName)"), "album button must download via data: URL");
   assert.ok(!chartButtons.includes("triggerPngDownload(pngBlob"), "album save must not rely on blob: download on phones");
+  // The preview modal must stay inside the *visible* viewport on mobile Safari
+  // (100vh includes toolbars): capped image + scrollable overlay so the
+  // "Save to album" button is never hidden under the bottom toolbar.
+  assert.ok(chartButtons.includes("share-preview-img"), "preview image must use the dvh-aware size cap");
+  assert.ok(chartButtons.includes("overflow-y-auto overscroll-contain"), "preview overlay must be scrollable");
+  assert.ok(chartButtons.includes("min-h-full items-center justify-center p-4"), "preview needs a min-h-full centering wrapper");
+  const css = read("src/app/globals.css");
+  assert.ok(css.includes(".share-preview-img") && css.includes("44dvh"), "globals.css missing dvh preview cap");
+  assert.ok(/if \(isIOSDevice\(\)\) \{/.test(chartButtons), "iOS save must branch explicitly");
+  assert.ok(chartButtons.includes("setNotice(mobileCopy.longPressOnly);\n        return;"), "iOS must fall back to the long-press hint");
   const compatButtons = read("src/components/astrology/ShareCompatibilityButtons.tsx");
   for (const needle of ["isTouchDevice", "data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "svgToPngAsset"]) {
     assert.ok(compatButtons.includes(needle), `compatibility share missing ${needle}`);

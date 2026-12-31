@@ -109,17 +109,23 @@ export function ShareChartButtons({
         setNotice(mobileCopy.longPressOnly);
         return;
       }
-      // iOS share sheet has a built-in “Save Image” action that lands in Photos.
-      if (isIOSDevice() && detectShareSupport(fileName).canShareFiles) {
-        const result = await sharePng(asset.blob, fileName, t("title"), shareText, window.location.href);
-        if (result === "files") {
-          setNotice(mobileCopy.shared);
-          return;
+      if (isIOSDevice()) {
+        // iOS share sheet has a built-in “Save Image” action that lands in Photos.
+        if (detectShareSupport(fileName).canShareFiles) {
+          const result = await sharePng(asset.blob, fileName, t("title"), shareText, window.location.href);
+          if (result === "files") {
+            setNotice(mobileCopy.shared);
+            return;
+          }
+          if (result === "cancelled") {
+            setNotice(t("cancelled"));
+            return;
+          }
         }
-        if (result === "cancelled") {
-          setNotice(t("cancelled"));
-          return;
-        }
+        // data:/blob: downloads never reach the iOS photo library; the preview
+        // (JPEG data: URL) is long-press savable in Safari, so point there.
+        setNotice(mobileCopy.longPressOnly);
+        return;
       }
       // Android / HarmonyOS browsers: blob: URL downloads are silently dropped
       // by Huawei Browser on HarmonyOS (ArkWeb), so download the compact JPEG
@@ -182,7 +188,7 @@ export function ShareChartButtons({
 
       {previewUrl && asset && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80"
           role="dialog"
           aria-modal="true"
           aria-label={t("title")}
@@ -190,86 +196,93 @@ export function ShareChartButtons({
             if (e.target === e.currentTarget) setPreviewUrl(null);
           }}
         >
-          <div className="w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] bg-[#0B1023] p-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-[var(--accent-soft)]">{t("title")}</p>
-              <button
-                type="button"
-                onClick={() => setPreviewUrl(null)}
-                className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs text-[var(--muted)] hover:text-[var(--foreground)]"
-              >
-                {t("close")}
-              </button>
-            </div>
-            <div className="mt-3 flex justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewUrl}
-                alt={t("title")}
-                className="max-h-[62vh] w-auto rounded-2xl border border-[var(--border-subtle)]"
+          <div
+            className="flex min-h-full items-center justify-center p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPreviewUrl(null);
+            }}
+          >
+            <div className="w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] bg-[#0B1023] p-4 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-[var(--accent-soft)]">{t("title")}</p>
+                <button
+                  type="button"
+                  onClick={() => setPreviewUrl(null)}
+                  className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs text-[var(--muted)] hover:text-[var(--foreground)]"
+                >
+                  {t("close")}
+                </button>
+              </div>
+              <div className="mt-3 flex justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewUrl}
+                  alt={t("title")}
+                  className="share-preview-img w-auto rounded-2xl border border-[var(--border-subtle)]"
+                />
+              </div>
+              {touch ? (
+                <p
+                  data-mobile-save-hint
+                  className="mt-3 rounded-2xl bg-[var(--accent)]/10 px-3 py-2 text-center text-xs font-medium leading-5 text-[var(--accent)]"
+                >
+                  {mobileCopy.hint}
+                </p>
+              ) : (
+                <p className="mt-3 text-center text-[11px] leading-5 text-[var(--muted)]">
+                  {t("previewHint")}
+                </p>
+              )}
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {touch ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleSaveToAlbum}
+                      disabled={busy !== null}
+                      className="rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e] disabled:opacity-60"
+                    >
+                      {mobileCopy.album}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => triggerDataUrlDownload(asset.previewDataUrl, albumFileName)}
+                      className="rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
+                    >
+                      {t("download")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => triggerPngDownload(asset.blob, fileName)}
+                      className="rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
+                    >
+                      {t("download")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      disabled={busy !== null}
+                      className="rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e] disabled:opacity-60"
+                    >
+                      {t("shareNative")}
+                    </button>
+                  </>
+                )}
+              </div>
+              <SharePlatformRow
+                detail="chart"
+                audience={audience}
+                shareText={shareText}
+                url={typeof window !== "undefined" ? window.location.href : "https://vorunea.com"}
+                onSaveImage={() => {
+                  if (touch) void handleSaveToAlbum();
+                  else triggerPngDownload(asset.blob, fileName);
+                }}
               />
             </div>
-            {touch ? (
-              <p
-                data-mobile-save-hint
-                className="mt-3 rounded-2xl bg-[var(--accent)]/10 px-3 py-2 text-center text-xs font-medium leading-5 text-[var(--accent)]"
-              >
-                {mobileCopy.hint}
-              </p>
-            ) : (
-              <p className="mt-3 text-center text-[11px] leading-5 text-[var(--muted)]">
-                {t("previewHint")}
-              </p>
-            )}
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              {touch ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleSaveToAlbum}
-                    disabled={busy !== null}
-                    className="rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e] disabled:opacity-60"
-                  >
-                    {mobileCopy.album}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => triggerDataUrlDownload(asset.previewDataUrl, albumFileName)}
-                    className="rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
-                  >
-                    {t("download")}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => triggerPngDownload(asset.blob, fileName)}
-                    className="rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
-                  >
-                    {t("download")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    disabled={busy !== null}
-                    className="rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e] disabled:opacity-60"
-                  >
-                    {t("shareNative")}
-                  </button>
-                </>
-              )}
-            </div>
-            <SharePlatformRow
-              detail="chart"
-              audience={audience}
-              shareText={shareText}
-              url={typeof window !== "undefined" ? window.location.href : "https://vorunea.com"}
-              onSaveImage={() => {
-                if (touch) void handleSaveToAlbum();
-                else triggerPngDownload(asset.blob, fileName);
-              }}
-            />
           </div>
         </div>
       )}

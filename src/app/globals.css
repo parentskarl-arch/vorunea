@@ -128,3 +128,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .draw-shimmer, .draw-reveal { animation: none; }
 }
+
+/* Share preview modal: cap the image against the *visible* viewport.
+   Mobile Safari's 100vh includes the toolbars, so a vh-based cap pushes the
+   action buttons under the bottom bar where they cannot be tapped.
+   dvh wins where supported; the vh line is the fallback for older engines. */
+.share-preview-img {
+  max-height: 56vh;
+  max-height: 44dvh;
+}
