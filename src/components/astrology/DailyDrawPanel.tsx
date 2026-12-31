@@ -31,10 +31,12 @@ import { readPointsLedger, writePointsLedger } from "@/lib/points-store";
 import { buildDailyDrawCardSvg } from "@/features/daily-draw/share-card";
 import {
   dailyDrawFileName,
+  isTouchDevice,
   svgToPngBlob,
   triggerPngDownload,
   sharePng,
 } from "@/features/birth-chart/share-image";
+import { MOBILE_SAVE_COPY } from "@/features/share/mobile-save";
 import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
 import { DailyDrawKeepNote } from "./DailyDrawKeepNote";
 import { NextStepCard } from "./NextStepCard";
@@ -76,6 +78,7 @@ export function DailyDrawPanel() {
   const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
   const [shareBusy, setShareBusy] = useState(false);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
+  const [touch, setTouch] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const checkInRef = useRef(false);
@@ -86,8 +89,13 @@ export function DailyDrawPanel() {
   const [nightText, setNightText] = useState("");
   const [nightSaved, setNightSaved] = useState(false);
   const audience = useShareAudience(locale);
+  const mobileCopy = MOBILE_SAVE_COPY[locale];
   const ui = DRAW_UI[locale];
   const tShare = useTranslations("Share");
+
+  useEffect(() => {
+    setTouch(isTouchDevice());
+  }, []);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -582,25 +590,58 @@ export function DailyDrawPanel() {
                 className="max-h-[52vh] w-auto rounded-2xl border border-[var(--border-subtle)]"
               />
             </div>
-            <p className="mt-3 text-center text-[11px] leading-5 text-[var(--muted)]">{t("shareHint")}</p>
+            {touch ? (
+              <p
+                data-mobile-save-hint
+                className="mt-3 rounded-2xl bg-[var(--accent)]/10 px-3 py-2 text-center text-xs font-medium leading-5 text-[var(--accent)]"
+              >
+                {mobileCopy.hint}
+              </p>
+            ) : (
+              <p className="mt-3 text-center text-[11px] leading-5 text-[var(--muted)]">{t("shareHint")}</p>
+            )}
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerPngDownload(shareBlob, dailyDrawFileName(locale));
-                  setShareNotice(t("shareSaved"));
-                }}
-                className="min-h-11 rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
-              >
-                {t("shareSaveImage")}
-              </button>
-              <button
-                type="button"
-                onClick={handleNativeShare}
-                className="min-h-11 rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e]"
-              >
-                {tShare("share")}
-              </button>
+              {touch ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleNativeShare}
+                    className="min-h-11 rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e]"
+                  >
+                    {mobileCopy.album}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerPngDownload(shareBlob, dailyDrawFileName(locale));
+                      setShareNotice(t("shareSaved"));
+                    }}
+                    className="min-h-11 rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
+                  >
+                    {t("shareSaveImage")}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerPngDownload(shareBlob, dailyDrawFileName(locale));
+                      setShareNotice(t("shareSaved"));
+                    }}
+                    className="min-h-11 rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
+                  >
+                    {t("shareSaveImage")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNativeShare}
+                    className="min-h-11 rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e]"
+                  >
+                    {tShare("share")}
+                  </button>
+                </>
+              )}
             </div>
             {shareNotice && (
               <p className="mt-2 text-center text-[11px] text-[var(--accent-soft)]" role="status">
@@ -612,7 +653,10 @@ export function DailyDrawPanel() {
               shareText={shareText}
               url={shareUrl}
               detail="daily_card"
-              onSaveImage={() => triggerPngDownload(shareBlob, dailyDrawFileName(locale))}
+              onSaveImage={() => {
+                if (touch) void handleNativeShare();
+                else triggerPngDownload(shareBlob, dailyDrawFileName(locale));
+              }}
               guideWeChatKey="guideDrawWeChat"
               guideRedbookKey="guideDrawRedbook"
             />

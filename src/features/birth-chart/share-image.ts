@@ -56,6 +56,19 @@ export function triggerPngDownload(blob: Blob, fileName: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+/**
+ * Phones and tablets (including iPadOS, which reports a Macintosh UA) cannot
+ * put a downloaded file into the photo library: it lands in Files/Downloads.
+ * They need the long-press preview or the native share sheet instead.
+ */
+export function isTouchDevice(): boolean {
+  if (typeof window === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
+  if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1) return true;
+  return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+}
+
 export interface ShareSupport {
   canShareFiles: boolean;
   canShareText: boolean;

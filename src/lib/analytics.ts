@@ -61,6 +61,7 @@ export const ALLOWED_SOURCES = [
   "reddit",
   "email",
   "referral_other",
+  "qr",
   "direct",
 ] as const;
 export type EventSource = (typeof ALLOWED_SOURCES)[number];
@@ -172,6 +173,8 @@ export function normalizeSource(
   ) {
     return "search_other";
   }
+  // Offline/QR entries: the chart share card carries ?utm_source=qr.
+  if (s === "qr" || s === "qrcode" || s === "qr_code") return "qr";
   if (s === "x" || s === "x.com" || s.includes("twitter")) return "x";
   if (s.includes("reddit")) return "reddit";
   if (s.includes("email") || s.includes("newsletter") || s.includes("mail")) return "email";

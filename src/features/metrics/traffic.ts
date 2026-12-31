@@ -33,6 +33,7 @@ export const SOURCE_LABELS: Record<string, Bilingual> = {
   reddit: { zh: "Reddit", en: "Reddit" },
   email: { zh: "邮件 / Newsletter", en: "Email / Newsletter" },
   referral_other: { zh: "其他网站推荐", en: "Other referrals" },
+  qr: { zh: "二维码扫码", en: "QR code scan" },
   direct: { zh: "直接访问 / 未标记", en: "Direct / untagged" },
 };
 

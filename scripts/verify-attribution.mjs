@@ -72,6 +72,7 @@ await check("sources cover social, search, email, referrals and direct", () => {
     "reddit",
     "email",
     "referral_other",
+    "qr",
     "direct",
   ];
   for (const s of expected) assert.ok(ALLOWED_SOURCES.includes(s), `missing ${s}`);
@@ -96,6 +97,8 @@ await check("normalizeSource handles utm_medium=shorts and the new search/referr
   assert.equal(normalizeSource("newsletter"), "email");
   assert.equal(normalizeSource("referral"), "referral_other");
   assert.equal(normalizeSource("partner_site"), "referral_other");
+  assert.equal(normalizeSource("qr"), "qr");
+  assert.equal(normalizeSource("qrcode"), "qr");
   assert.equal(normalizeSource(""), "direct");
   assert.equal(normalizeSource("evil<script>"), "direct");
 });

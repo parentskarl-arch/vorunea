@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { SIGN_NAMES, buildShareCardSvg, wrapShareText } from "../src/features/birth-chart/share-card.ts";
+import { SIGN_NAMES, buildShareCardSvg, shareCardQrUrl, wrapShareText } from "../src/features/birth-chart/share-card.ts";
 
 const BASE = process.env.ASTRA_BASE_URL ?? "http://127.0.0.1:3000";
 
@@ -93,6 +93,23 @@ check("Wheel matches computed positions (10 planets, correct scale, ASC/MC)", ()
   assert.equal((zhSvg.match(/stroke-width="0\.65"/g) ?? []).length, 12);
 });
 
+check("QR code is embedded and points at the localised birth-chart page with qr attribution", () => {
+  assert.ok(zhSvg.includes('data-qr="chart"'), "Chinese card is missing the QR path");
+  assert.ok(enSvg.includes('data-qr="chart"'), "English card is missing the QR path");
+  assert.ok(unknownSvg.includes('data-qr="chart"'));
+  assert.ok(zhSvg.includes("扫码生成你的星盘"));
+  assert.ok(enSvg.includes("Scan to make your own chart"));
+  assert.equal(shareCardQrUrl("zh", "https://vorunea.com"), "https://vorunea.com/zh/birth-chart?utm_source=qr");
+  assert.equal(shareCardQrUrl("en", "https://vorunea.com"), "https://vorunea.com/en/birth-chart?utm_source=qr");
+  // Loopback/local origins must never leak into the printed QR.
+  assert.equal(shareCardQrUrl("zh", "http://127.0.0.1:3000"), "https://vorunea.com/zh/birth-chart?utm_source=qr");
+  assert.equal(shareCardQrUrl("en", "http://localhost:3000"), "https://vorunea.com/en/birth-chart?utm_source=qr");
+  // White tile (quiet zone) sits under the modules; dark modules use one crisp path.
+  assert.ok(zhSvg.includes('<rect x="749" y="1632" width="259" height="259" rx="18" fill="#FFFFFF"/>'));
+  const qrPath = zhSvg.match(/data-qr="chart" d="([^"]+)"/);
+  assert.ok(qrPath && qrPath[1].length > 2000, "QR path looks empty");
+});
+
 check("Unknown birth time card marks estimates and omits ASC/MC/houses", () => {
   assert.ok(unknownSvg.includes("≈ 按当地中午 12:00 估算 · 虚线相位为估算"));
   assert.ok(unknownSvg.includes('stroke-dasharray="4 3"'));
@@ -122,6 +139,26 @@ check("Generated SVGs are well-formed XML", () => {
     writeFileSync(path, svg, "utf8");
     execFileSync("python3", ["-c", "import sys,xml.etree.ElementTree as ET; ET.parse(sys.argv[1])", path]);
   }
+});
+
+check("Mobile save flow uses preview/share sheet instead of an album-less download", () => {
+  const root = new URL("../", import.meta.url);
+  const read = (rel) => readFileSync(new URL(rel, root), "utf8");
+  const shareImage = read("src/features/birth-chart/share-image.ts");
+  assert.ok(shareImage.includes("export function isTouchDevice"), "missing touch detection");
+  const chartButtons = read("src/components/astrology/ShareChartButtons.tsx");
+  for (const needle of ["isTouchDevice", "MOBILE_SAVE_COPY", "data-mobile-save-hint", "handleSaveToAlbum"]) {
+    assert.ok(chartButtons.includes(needle), `chart share missing ${needle}`);
+  }
+  assert.ok(chartButtons.includes("if (touch) void handleSaveToAlbum()"));
+  const compatButtons = read("src/components/astrology/ShareCompatibilityButtons.tsx");
+  for (const needle of ["isTouchDevice", "data-mobile-save-hint", "handleSaveToAlbum"]) {
+    assert.ok(compatButtons.includes(needle), `compatibility share missing ${needle}`);
+  }
+  const drawPanel = read("src/components/astrology/DailyDrawPanel.tsx");
+  assert.ok(drawPanel.includes("data-mobile-save-hint"), "daily draw missing mobile hint");
+  const copy = read("src/features/share/mobile-save.ts");
+  assert.ok(copy.includes("存储图像") && copy.includes("Save Image"));
 });
 
 check("Downloaded PNG filename carries no birth date, time or place", () => {

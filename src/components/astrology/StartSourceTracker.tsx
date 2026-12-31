@@ -18,6 +18,7 @@ const SOURCE_LABELS: Record<string, string> = {
   reddit: "Reddit",
   email: "Email",
   referral_other: "Referral",
+  qr: "QR code",
   direct: "Direct",
 };
 

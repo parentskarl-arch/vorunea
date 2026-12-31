@@ -1,3 +1,4 @@
+import qrcode from "qrcode-generator";
 import type { ComputedChart } from "./calculator";
 import type { ChartInterpretation } from "./interpretation";
 import type { Locale, ZodiacSignId } from "../../types";
@@ -65,6 +66,7 @@ const COPY = {
     elements: { fire: "火", earth: "土", air: "风", water: "水" },
     elementColors: { fire: "#E9A178", earth: "#A8C38A", air: "#9BC7E9", water: "#B7A6E8" },
     footer: "真实星历计算 · 仅供娱乐与自我探索",
+    scanHint: "扫码生成你的星盘",
   },
   en: {
     eyebrow: "Vorunea · MY BIRTH CHART",
@@ -80,6 +82,7 @@ const COPY = {
     elements: { fire: "Fire", earth: "Earth", air: "Air", water: "Water" },
     elementColors: { fire: "#E9A178", earth: "#A8C38A", air: "#9BC7E9", water: "#B7A6E8" },
     footer: "Calculated ephemeris · for entertainment & self-exploration only",
+    scanHint: "Scan to make your own chart",
   },
 } as const;
 
@@ -275,6 +278,61 @@ function cardField(x: number, label: string, value: string, glyph: string): stri
   ].join("");
 }
 
+/**
+ * Public host shown on the card: loopback/local origins are dropped so a card
+ * rendered during local testing still points at the real site. Returns "" for
+ * local origins (the caller falls back to "vorunea.com" / the eyebrow label).
+ */
+function publicHost(siteOrigin?: string): string {
+  if (!siteOrigin || /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(siteOrigin)) return "";
+  return siteOrigin.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+}
+
+/**
+ * Where the QR on the card points: the birth-chart page in the card's locale,
+ * tagged so scans are attributed to `qr` in /api/events.
+ */
+export function shareCardQrUrl(locale: Locale, siteOrigin?: string): string {
+  return `https://${publicHost(siteOrigin) || "vorunea.com"}/${locale}/birth-chart?utm_source=qr`;
+}
+
+export const QR_CARD_SIZE = 259; // 29 modules * 7px + 28px quiet zone on each side
+export const QR_CARD_PADDING = 28;
+
+/**
+ * Render a scannable QR into the SVG: white rounded tile (acts as the quiet
+ * zone) + one path of horizontal runs in dark ink. Integer module sizes keep
+ * edges crisp when the SVG is rasterised to PNG.
+ */
+export function buildQrSvg(url: string, x: number, y: number, size = QR_CARD_SIZE, padding = QR_CARD_PADDING): string {
+  const qr = qrcode(0, "L");
+  qr.addData(url);
+  qr.make();
+  const count = qr.getModuleCount();
+  const cell = Math.max(1, Math.floor((size - padding * 2) / count));
+  const draw = cell * count;
+  const ox = x + Math.floor((size - draw) / 2);
+  const oy = y + Math.floor((size - draw) / 2);
+  const parts: string[] = [];
+  for (let r = 0; r < count; r += 1) {
+    let c = 0;
+    while (c < count) {
+      if (!qr.isDark(r, c)) {
+        c += 1;
+        continue;
+      }
+      let run = 1;
+      while (c + run < count && qr.isDark(r, c + run)) run += 1;
+      parts.push(`M${ox + c * cell} ${oy + r * cell}h${run * cell}v${cell}h-${run * cell}z`);
+      c += run;
+    }
+  }
+  return [
+    `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="18" fill="#FFFFFF"/>`,
+    `<path data-qr="chart" d="${parts.join("")}" fill="#0A0E1E"/>`,
+  ].join("");
+}
+
 export interface ShareCardInput {
   chart: ComputedChart;
   reading: ChartInterpretation;
@@ -292,9 +350,11 @@ export function buildShareCardSvg({ chart, reading, locale, siteOrigin }: ShareC
     cardField(704, c.rising, chart.risingSign ? signName(chart.risingSign) : c.unknown, chart.risingSign ? SIGN_GLYPHS[chart.risingSign] : "—"),
   ].join("");
 
-  const summaryLines = wrapShareText(reading.summary, locale === "zh" ? 32 : 56, 5);
+  // Units are em widths (1 CJK char ≈ 1em, 1 Latin char ≈ 0.55em):
+  // 32em at 28px ≈ 896px, just inside the 936px text column for both locales.
+  const summaryLines = wrapShareText(reading.summary, 32, 5);
   const summarySvg = summaryLines.map((line, i) =>
-    `<text x="72" y="${1308 + i * 46}" font-family="${FONT}" font-size="28" fill="#E9CC92">${escapeXml(line)}</text>`
+    `<text x="72" y="${1300 + i * 43}" font-family="${FONT}" font-size="28" fill="#E9CC92">${escapeXml(line)}</text>`
   ).join("");
 
   const elements: Array<keyof typeof c.elements> = ["fire", "earth", "air", "water"];
@@ -303,20 +363,21 @@ export function buildShareCardSvg({ chart, reading, locale, siteOrigin }: ShareC
     const count = reading.elementBalance[element];
     const barWidth = 206;
     return [
-      `<text x="${x}" y="1584" font-family="${FONT}" font-size="22" fill="#9AA6C4">${escapeXml(c.elements[element])} <tspan fill="#E9CC92">${count}/10</tspan></text>`,
-      `<rect x="${x}" y="1604" width="${barWidth}" height="10" rx="5" fill="#1D2545"/>`,
-      `<rect x="${x}" y="1604" width="${(barWidth * count / 10).toFixed(1)}" height="10" rx="5" fill="${c.elementColors[element]}"/>`,
+      `<text x="${x}" y="1556" font-family="${FONT}" font-size="22" fill="#9AA6C4">${escapeXml(c.elements[element])} <tspan fill="#E9CC92">${count}/10</tspan></text>`,
+      `<rect x="${x}" y="1576" width="${barWidth}" height="10" rx="5" fill="#1D2545"/>`,
+      `<rect x="${x}" y="1576" width="${(barWidth * count / 10).toFixed(1)}" height="10" rx="5" fill="${c.elementColors[element]}"/>`,
     ].join("");
   }).join("");
 
-  const disclaimerLines = wrapShareText(reading.disclaimer, locale === "zh" ? 46 : 82, 2);
+  // Left column next to the QR tile is 648px wide at 17px -> ~36em; 34em keeps a safe margin.
+  const disclaimerLines = wrapShareText(reading.disclaimer, 34, 4);
   const disclaimerSvg = disclaimerLines.map((line, i) =>
-    `<text x="72" y="${1712 + i * 30}" font-family="${FONT}" font-size="19" fill="#8E9AB8">${escapeXml(line)}</text>`
+    `<text x="72" y="${1666 + i * 24}" font-family="${FONT}" font-size="17" fill="#8E9AB8">${escapeXml(line)}</text>`
   ).join("");
 
-  const publicOrigin = siteOrigin && !/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(siteOrigin)
-    ? siteOrigin.replace(/^https?:\/\//, "").replace(/\/.*$/, "")
-    : "";
+  const publicOrigin = publicHost(siteOrigin);
+  const qrUrl = shareCardQrUrl(locale, siteOrigin);
+  const qrSvg = buildQrSvg(qrUrl, 1008 - QR_CARD_SIZE, 1632);
 
   const watermarkY = 1000;
   const wheelScale = 1.62;
@@ -345,14 +406,16 @@ export function buildShareCardSvg({ chart, reading, locale, siteOrigin }: ShareC
     `<line x1="72" y1="1214" x2="1008" y2="1214" stroke="#C9A96A" stroke-opacity="0.28"/>`,
     `<text x="72" y="1266" font-family="${FONT}" font-size="24" letter-spacing="2" fill="#C9A96A">${escapeXml(c.readingTitle)}</text>`,
     summarySvg,
-    `<line x1="72" y1="1500" x2="1008" y2="1500" stroke="#C9A96A" stroke-opacity="0.28"/>`,
-    `<text x="72" y="1548" font-family="${FONT}" font-size="24" letter-spacing="2" fill="#C9A96A">${escapeXml(c.elementsTitle)}</text>`,
+    `<line x1="72" y1="1480" x2="1008" y2="1480" stroke="#C9A96A" stroke-opacity="0.28"/>`,
+    `<text x="72" y="1522" font-family="${FONT}" font-size="24" letter-spacing="2" fill="#C9A96A">${escapeXml(c.elementsTitle)}</text>`,
     elementSvg,
-    `<line x1="72" y1="1660" x2="1008" y2="1660" stroke="#C9A96A" stroke-opacity="0.28"/>`,
+    `<line x1="72" y1="1612" x2="1008" y2="1612" stroke="#C9A96A" stroke-opacity="0.28"/>`,
     disclaimerSvg,
-    `<text x="72" y="1814" font-family="${FONT}" font-size="22" letter-spacing="4" fill="#F3D08A">✦ Vorunea</text>`,
-    `<text x="1008" y="1814" text-anchor="end" font-family="${FONT}" font-size="20" fill="#9AA6C4">${escapeXml(c.footer)}</text>`,
-    `<text x="1008" y="1856" text-anchor="end" font-family="${FONT}" font-size="19" fill="${publicOrigin ? "#C9A96A" : "#8E9AB8"}">${escapeXml(publicOrigin || c.eyebrow)}</text>`,
+    `<text x="72" y="1786" font-family="${FONT}" font-size="26" letter-spacing="4" fill="#F3D08A">✦ Vorunea</text>`,
+    `<text x="72" y="1824" font-family="${FONT}" font-size="21" letter-spacing="1" fill="#C9A96A">${escapeXml(c.scanHint)}</text>`,
+    `<text x="72" y="1856" font-family="${FONT}" font-size="16" fill="#8E9AB8">${escapeXml(c.footer)}</text>`,
+    `<text x="72" y="1884" font-family="${FONT}" font-size="17" fill="${publicOrigin ? "#C9A96A" : "#8E9AB8"}">${escapeXml(publicOrigin || "vorunea.com")}</text>`,
+    qrSvg,
     `</svg>`,
   ].join("");
 }

@@ -136,11 +136,12 @@ await check("social, search, email and referral sources are accepted as anonymou
     "reddit",
     "email",
     "referral_other",
+    "qr",
     "direct",
   ]) {
     assert.ok(sources.includes(s), `missing source ${s}`);
   }
-  for (const needle of ['s.includes("instagram")', 's.includes("tiktok")', 's.includes("pinterest")', 's.includes("google")']) {
+  for (const needle of ['s.includes("instagram")', 's.includes("tiktok")', 's.includes("pinterest")', 's.includes("google")', 's === "qr"']) {
     assert.ok(analytics.includes(needle), `missing normalizeSource rule ${needle}`);
   }
   assert.ok(analytics.includes("export function sourceFromReferrer"), "missing referrer fallback");
