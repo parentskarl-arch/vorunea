@@ -48,7 +48,7 @@
     },
     "drawBannerEyebrow": "FREE EVERY DAY",
     "drawBannerTitle": "Daily Star Card",
-    "drawBannerBody": "One free card drawn from today's real sky. Check in for Starlight and draw another angle whenever you like.",
+    "drawBannerBody": "One free card drawn from today's actual planetary sky. Check in for Starlight and draw another angle whenever you like.",
     "drawBannerCta": "Draw today's card",
     "zodiacTitle": "The twelve signs",
     "zodiacSubtitle": "Every sign has a story. Pick yours to begin.",
@@ -534,7 +534,7 @@
   "DailyDraw": {
     "eyebrow": "DAILY DRAW · STARLIGHT",
     "title": "Daily Star Card",
-    "subtitle": "Your first card is free every day, drawn from the real sky above you — no tricks, just what the heavens are actually doing today. Want another angle? Spend stardust.",
+    "subtitle": "Your first card is free every day, drawn from today's actual planetary sky — no tricks, just where the planets really are today. Want another angle? Spend stardust.",
     "balanceLabel": "Starlight",
     "streakLabel": "Day streak",
     "checkinButton": "Check in · +10 ✦",
@@ -580,7 +580,7 @@
     "freeNote": "Your first draw each day is always free; new visitors start with 20 ✦.",
     "nextMilestone": "{days} days → +{reward} ✦",
     "privacyNote": "Starlight and drawn cards stay on this device. No birth details are uploaded, and no location or notification permission is requested. Switching devices or browsers, or clearing browser data, resets the Starlight ledger. When accounts and payments launch together, any eligible local balance will migrate 1:1.",
-    "disclaimer": "An inspiration card grounded in today's real sky positions. It is not a prediction and does not change your birth chart or horoscope. Daily Draw follows your device-local date; horoscopes use one shared 12:00 UTC sky reference, so the two dates can differ.",
+    "disclaimer": "An inspiration card grounded in today's actual planetary positions. It is not a prediction and does not change your birth chart or horoscope. Daily Draw follows your device-local date; horoscopes use one shared 12:00 UTC sky reference, so the two dates can differ.",
     "rewardToast": "✦ +{amount} Starlight earned",
     "spentToast": "✦ −10 Starlight spent",
     "dateLabel": "Sky date (device local)",
@@ -607,7 +607,7 @@
       },
       "aiBoundary": {
         "title": "4. AI-generated content boundary",
-        "body": "Vorunea defaults to a transparent, fixed-rule engine that generates bilingual readings from calculated astronomical facts. Only when an AI provider is configured on the server may wording be refined, and only calculated chart facts and the target language are sent — never your name, exact birth timestamp, coordinates or timezone. The platform claims no exclusive copyright over AI-generated wording and does not guarantee that such wording alone can be registered; human-written copy, editorial structure and arrangement of astronomical data are protected under section 2."
+        "body": "Vorunea defaults to a transparent, rule-based engine that generates bilingual readings from calculated astronomical facts. Only when an AI provider is configured on the server may wording be refined, and only calculated chart facts and the target language are sent — never your name, exact birth timestamp, coordinates or timezone. The platform claims no exclusive copyright over AI-generated wording and does not guarantee that such wording alone can be registered; human-written copy, editorial structure and arrangement of astronomical data are protected under section 2."
       },
       "thirdParty": {
         "title": "5. Third-party data and open-source licences",

@@ -54,7 +54,8 @@ check("privacy overview states calculation requests plainly in both locales", ()
 check("English terms grammar is fixed", () => {
   const body = en.Terms.sections.aiBoundary.body;
   assert.ok(!body.includes("a transparent, fixed rules"));
-  assert.ok(body.includes("a transparent, fixed-rule engine that generates bilingual readings"));
+  assert.ok(body.includes("a transparent, rule-based engine that generates bilingual readings"));
+  assert.ok(!body.includes("fixed rules that writes"));
 });
 
 check("Starlight rules explain earning, spending, expiry and device limits natively", () => {
@@ -92,10 +93,22 @@ check("all three horoscope views show the numeric focus alongside the stars", ()
     const src = read(p);
     assert.ok(src.includes("{forecast.focus}/5"), `${p} missing numeric focus`);
     assert.ok(src.includes('aria-label={`${forecast.focus}/5`}'), `${p} missing aria-label`);
+    assert.ok(src.includes('"✦"') && src.includes('"✧"'), `${p} must use filled and hollow star glyphs`);
+    assert.ok(!src.includes("opacity-25"), `${p} still dims five filled stars`);
   }
   const daily = read("src/components/astrology/DailySignSection.tsx");
   assert.ok(daily.includes("{card.focus}/5"), "daily sign board missing numeric focus");
   assert.ok(daily.includes('aria-label={`${card.focus}/5`}'), "daily sign board missing aria-label");
+  assert.ok(daily.includes('"✦"') && daily.includes('"✧"'), "daily sign board must use filled and hollow star glyphs");
+  assert.ok(!daily.includes("opacity-25"), "daily sign board still dims five filled stars");
+});
+
+check("daily draw copy bases the card on today's calculated planetary sky, not the sky overhead", () => {
+  assert.ok(zh.DailyDraw.subtitle.includes("当天真实天象"));
+  assert.ok(!zh.DailyDraw.subtitle.includes("头顶"));
+  assert.ok(en.DailyDraw.subtitle.includes("today's actual planetary sky"));
+  assert.ok(!en.DailyDraw.subtitle.includes("sky above you"));
+  assert.ok(en.HomePage.drawBannerBody.includes("today's actual planetary sky"));
 });
 
 check("daily draw UI guards against rapid double taps and re-reads storage before writing", () => {

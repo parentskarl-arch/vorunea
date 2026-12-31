@@ -110,8 +110,12 @@ export function DailySignSection({
                   <p className="text-[10px] tracking-wider text-[var(--muted)]">{t("focusLabel")}</p>
                   <p className="mt-1 text-sm text-[var(--accent)]" aria-label={`${card.focus}/5`}>
                     {FOCUS_STEPS.map((step) => (
-                      <span key={step} className={step <= card.focus ? "" : "opacity-25"}>
-                        ✦
+                      <span
+                        key={step}
+                        aria-hidden="true"
+                        className={step <= card.focus ? "" : "text-[var(--muted)]/70"}
+                      >
+                        {step <= card.focus ? "✦" : "✧"}
                       </span>
                     ))}
                     <span className="ml-1.5 text-xs text-[var(--muted)]">{card.focus}/5</span>

@@ -271,10 +271,11 @@ check("weekly focus equals clamp of ruler harmonious/tense aspects in notableAsp
 check("weekly anchor prose differs between zh and en", () => {
   assert.ok(!focusOut.includes("BILINGUAL"), focusOut);
 });
-check("weekly page renders aria-label focus and dimmed-star class", () => {
+check("weekly page renders aria-label focus with filled and hollow stars", () => {
   const src = readFileSync(join(ROOT, "src/app/[locale]/horoscope/weekly/page.tsx"), "utf8");
   assert.ok(src.includes('aria-label={`${forecast.focus}/5`}'), "aria-label focus missing");
-  assert.ok(src.includes('step <= forecast.focus ? "" : "opacity-25"'), "dimmed-star opacity missing");
+  assert.ok(src.includes('{step <= forecast.focus ? "✦" : "✧"}'), "filled/hollow star glyph missing");
+  assert.ok(!src.includes("opacity-25"), "dimmed-star opacity should be gone");
   assert.ok(src.includes("FOCUS_STEPS = [1, 2, 3, 4, 5]"), "focus steps missing");
 });
 
