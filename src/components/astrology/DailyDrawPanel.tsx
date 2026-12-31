@@ -31,8 +31,11 @@ import { readPointsLedger, writePointsLedger } from "@/lib/points-store";
 import { buildDailyDrawCardSvg } from "@/features/daily-draw/share-card";
 import {
   dailyDrawFileName,
+  detectShareSupport,
+  isInAppBrowser,
+  isIOSDevice,
   isTouchDevice,
-  svgToPngBlob,
+  svgToPngAsset,
   triggerPngDownload,
   sharePng,
 } from "@/features/birth-chart/share-image";
@@ -229,24 +232,16 @@ export function DailyDrawPanel() {
       : `Vorunea Daily Draw · ${latest.date}\n${latest.glyph} ${latest.title}\n${latest.line}\nToday's small step: ${latest.action}\nToday's sky connection: ${latest.skyFact}\nDraw yours: ${shareUrl}`
     : "";
 
-  useEffect(() => {
-    return () => {
-      if (sharePreviewUrl) URL.revokeObjectURL(sharePreviewUrl);
-    };
-  }, [sharePreviewUrl]);
-
   /** Open the same platform-aware share dialog used by the birth chart pages. */
   async function handleShare() {
     if (!latest || !today || shareBusy) return;
     setShareBusy(true);
     setShareNotice(null);
     try {
-      const blob = await svgToPngBlob(buildDailyDrawCardSvg(latest, locale));
-      setShareBlob(blob);
-      setSharePreviewUrl((old) => {
-        if (old) URL.revokeObjectURL(old);
-        return URL.createObjectURL(blob);
-      });
+      const asset = await svgToPngAsset(buildDailyDrawCardSvg(latest, locale));
+      setShareBlob(asset.blob);
+      // data: URL preview so phones can long-press to save the image.
+      setSharePreviewUrl(asset.dataUrl);
       setShareOpen(true);
     } catch {
       setNotice({ kind: "error", text: t("shareFailed") });
@@ -266,6 +261,32 @@ export function DailyDrawPanel() {
     } else {
       setShareNotice(t("shareHint"));
     }
+  }
+
+  async function handleSaveToAlbum() {
+    if (!shareBlob) return;
+    if (isInAppBrowser()) {
+      // WeChat-style webviews block blob downloads and have no usable share
+      // sheet; the preview is a data: URL, so long-press is the working path.
+      setShareNotice(mobileCopy.longPressOnly);
+      return;
+    }
+    // iOS share sheet has a built-in “Save Image” action that lands in Photos.
+    if (isIOSDevice() && detectShareSupport(dailyDrawFileName(locale)).canShareFiles) {
+      const result = await sharePng(shareBlob, dailyDrawFileName(locale), "Vorunea", shareText, shareUrl);
+      if (result === "files") {
+        trackEvent("share_created", null, null, "daily_card");
+        closeShare();
+        return;
+      }
+      if (result === "cancelled") {
+        setShareNotice(tShare("cancelled"));
+        return;
+      }
+    }
+    // Android browsers (and iOS fallbacks) save downloads into a gallery-visible folder.
+    triggerPngDownload(shareBlob, dailyDrawFileName(locale));
+    setShareNotice(mobileCopy.downloadStarted);
   }
 
   function closeShare() {
@@ -605,7 +626,7 @@ export function DailyDrawPanel() {
                 <>
                   <button
                     type="button"
-                    onClick={handleNativeShare}
+                    onClick={() => void handleSaveToAlbum()}
                     className="min-h-11 rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e]"
                   >
                     {mobileCopy.album}
@@ -654,7 +675,7 @@ export function DailyDrawPanel() {
               url={shareUrl}
               detail="daily_card"
               onSaveImage={() => {
-                if (touch) void handleNativeShare();
+                if (touch) void handleSaveToAlbum();
                 else triggerPngDownload(shareBlob, dailyDrawFileName(locale));
               }}
               guideWeChatKey="guideDrawWeChat"

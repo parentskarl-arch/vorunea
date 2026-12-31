@@ -6,11 +6,15 @@ import type { ComputedChart } from "@/features/birth-chart/calculator";
 import type { ChartInterpretation } from "@/features/birth-chart/interpretation";
 import { buildShareCardSvg } from "@/features/birth-chart/share-card";
 import {
+  detectShareSupport,
+  isInAppBrowser,
+  isIOSDevice,
   isTouchDevice,
   shareFileName,
   sharePng,
-  svgToPngBlob,
+  svgToPngAsset,
   triggerPngDownload,
+  type PngAsset,
 } from "@/features/birth-chart/share-image";
 import { MOBILE_SAVE_COPY } from "@/features/share/mobile-save";
 import type { Locale } from "@/types";
@@ -30,6 +34,7 @@ export function ShareChartButtons({
   const tZodiac = useTranslations("Zodiac.names");
   const audience = useShareAudience(locale);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
+  const [pngDataUrl, setPngDataUrl] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState<"save" | "share" | null>(null);
   const [touch, setTouch] = useState(false);
@@ -45,33 +50,21 @@ export function ShareChartButtons({
     : `My Vorunea birth chart: Sun in ${sunText} · Moon in ${moonText}${chart.risingSign ? ` · Ascendant in ${tZodiac(chart.risingSign)}` : ""}. ${reading.summary}`;
 
   useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
-  useEffect(() => {
     setTouch(isTouchDevice());
   }, []);
 
-  function openPreview(blob: Blob) {
-    setPreviewUrl((old) => {
-      if (old) URL.revokeObjectURL(old);
-      return URL.createObjectURL(blob);
-    });
-  }
-
-  async function ensurePng(): Promise<Blob> {
-    if (pngBlob) return pngBlob;
+  async function ensurePng(): Promise<PngAsset> {
+    if (pngBlob && pngDataUrl) return { blob: pngBlob, dataUrl: pngDataUrl };
     const svg = buildShareCardSvg({
       chart,
       reading,
       locale,
       siteOrigin: typeof window !== "undefined" ? window.location.origin : undefined,
     });
-    const blob = await svgToPngBlob(svg);
-    setPngBlob(blob);
-    return blob;
+    const asset = await svgToPngAsset(svg);
+    setPngBlob(asset.blob);
+    setPngDataUrl(asset.dataUrl);
+    return asset;
   }
 
   async function handleSave() {
@@ -79,14 +72,16 @@ export function ShareChartButtons({
     setError(null);
     setNotice(null);
     try {
-      const blob = await ensurePng();
-      openPreview(blob);
+      const asset = await ensurePng();
+      // The preview is a data: URL so phones can long-press to save it
+      // (blob: URLs are not long-press savable in several webviews).
+      setPreviewUrl(asset.dataUrl);
       if (touch) {
         // A download link on a phone goes to Files/Downloads, not Photos:
         // keep the preview up and explain long-press / share sheet instead.
         setNotice(mobileCopy.longPressOnly);
       } else {
-        triggerPngDownload(blob, fileName);
+        triggerPngDownload(asset.blob, fileName);
         setNotice(t("done"));
       }
       trackEvent("share_created", null, null, "chart");
@@ -103,10 +98,27 @@ export function ShareChartButtons({
     setError(null);
     setNotice(null);
     try {
-      const result = await sharePng(pngBlob, fileName, t("title"), shareText, window.location.href);
-      if (result === "files") setNotice(mobileCopy.shared);
-      else if (result === "cancelled") setNotice(t("cancelled"));
-      else setNotice(mobileCopy.longPressOnly);
+      if (isInAppBrowser()) {
+        // WeChat-style webviews block blob downloads and have no usable share
+        // sheet; the preview is a data: URL, so long-press is the working path.
+        setNotice(mobileCopy.longPressOnly);
+        return;
+      }
+      // iOS share sheet has a built-in “Save Image” action that lands in Photos.
+      if (isIOSDevice() && detectShareSupport(fileName).canShareFiles) {
+        const result = await sharePng(pngBlob, fileName, t("title"), shareText, window.location.href);
+        if (result === "files") {
+          setNotice(mobileCopy.shared);
+          return;
+        }
+        if (result === "cancelled") {
+          setNotice(t("cancelled"));
+          return;
+        }
+      }
+      // Android browsers (and iOS fallbacks) save downloads into a gallery-visible folder.
+      triggerPngDownload(pngBlob, fileName);
+      setNotice(mobileCopy.downloadStarted);
     } catch {
       setError(t("error"));
     } finally {
@@ -119,10 +131,10 @@ export function ShareChartButtons({
     setError(null);
     setNotice(null);
     try {
-      const blob = await ensurePng();
-      const result = await sharePng(blob, fileName, t("title"), shareText, window.location.href);
+      const asset = await ensurePng();
+      const result = await sharePng(asset.blob, fileName, t("title"), shareText, window.location.href);
       if (result === "unsupported") {
-        openPreview(blob);
+        setPreviewUrl(asset.dataUrl);
         setNotice(t("fallback"));
       } else if (result === "cancelled") {
         setNotice(t("cancelled"));

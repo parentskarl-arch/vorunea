@@ -1,7 +1,14 @@
 import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from "./share-card";
 
-/** Rasterize a self-contained SVG string to a 1080x1920 PNG Blob in the browser. */
-export async function svgToPngBlob(svg: string): Promise<Blob> {
+export interface PngAsset {
+  blob: Blob;
+  /** Base64 PNG. Used as the on-screen preview so phones can long-press to save it
+   *  (blob: URLs are not long-press savable in several in-app browsers). */
+  dataUrl: string;
+}
+
+/** Rasterize a self-contained SVG string to a 1080x1920 PNG (blob + data URL). */
+export async function svgToPngAsset(svg: string): Promise<PngAsset> {
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
   try {
     const img = new Image();
@@ -21,10 +28,18 @@ export async function svgToPngBlob(svg: string): Promise<Blob> {
       canvas.toBlob(resolve, "image/png")
     );
     if (!blob) throw new Error("PNG encoding failed");
-    return blob;
+    const dataUrl = canvas.toDataURL("image/png");
+    if (!dataUrl.startsWith("data:image/png")) throw new Error("PNG data URL unavailable");
+    return { blob, dataUrl };
   } finally {
     URL.revokeObjectURL(svgUrl);
   }
+}
+
+/** Rasterize a self-contained SVG string to a 1080x1920 PNG Blob in the browser. */
+export async function svgToPngBlob(svg: string): Promise<Blob> {
+  const { blob } = await svgToPngAsset(svg);
+  return blob;
 }
 
 /** Privacy-safe filename: never includes birth date, time or place. */
@@ -67,6 +82,25 @@ export function isTouchDevice(): boolean {
   if (/iPhone|iPad|iPod|Android/i.test(ua)) return true;
   if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1) return true;
   return typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+}
+
+/** iPhone / iPad (iPadOS reports a Macintosh UA with touch points). */
+export function isIOSDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) return true;
+  return /Macintosh/i.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+}
+
+/**
+ * In-app webviews (WeChat, QQ, Weibo…) often expose a fake or no-op share
+ * sheet and block blob downloads, so the only reliable way to reach the album
+ * is a long-press on the image itself.
+ */
+export function isInAppBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /MicroMessenger|QQ\/|Weibo|AlipayClient|DingTalk|FBAN|FBAV|Instagram/i.test(ua);
 }
 
 export interface ShareSupport {

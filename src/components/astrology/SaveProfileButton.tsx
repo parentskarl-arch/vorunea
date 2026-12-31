@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { grantConsent, saveProfile, type SavedProfile } from "@/lib/profile-store";
+import { findSavedProfile, grantConsent, hasConsent, saveProfile, type SavedProfile } from "@/lib/profile-store";
 import { trackEvent } from "@/lib/analytics";
 
 type ProfileDraft = Omit<SavedProfile, "id" | "createdAt">;
@@ -13,11 +13,20 @@ type ProfileDraft = Omit<SavedProfile, "id" | "createdAt">;
  * Pressing the button IS the explicit consent: the label states the profile
  * stays in this browser's local storage only, with the privacy policy one
  * tap away. Nothing is uploaded.
+ *
+ * If these birth details are already saved on this device (consent given earlier),
+ * the banner starts in the saved state instead of asking again.
  */
 export function SaveProfileButton({ profile }: { profile: ProfileDraft }) {
   const t = useTranslations("Privacy");
   const [saved, setSaved] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (hasConsent() && findSavedProfile(profile)) setSaved(true);
+    // Mount-only: the banner should not flip while the visitor edits the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleSave() {
     grantConsent();

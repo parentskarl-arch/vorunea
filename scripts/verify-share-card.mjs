@@ -146,19 +146,38 @@ check("Mobile save flow uses preview/share sheet instead of an album-less downlo
   const read = (rel) => readFileSync(new URL(rel, root), "utf8");
   const shareImage = read("src/features/birth-chart/share-image.ts");
   assert.ok(shareImage.includes("export function isTouchDevice"), "missing touch detection");
+  assert.ok(shareImage.includes("export function isIOSDevice"), "missing iOS detection");
+  assert.ok(shareImage.includes("export function isInAppBrowser"), "missing in-app browser detection");
+  assert.ok(shareImage.includes("export async function svgToPngAsset"), "missing PNG data URL asset");
   const chartButtons = read("src/components/astrology/ShareChartButtons.tsx");
-  for (const needle of ["isTouchDevice", "MOBILE_SAVE_COPY", "data-mobile-save-hint", "handleSaveToAlbum"]) {
+  for (const needle of ["isTouchDevice", "MOBILE_SAVE_COPY", "data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "detectShareSupport", "svgToPngAsset"]) {
     assert.ok(chartButtons.includes(needle), `chart share missing ${needle}`);
   }
   assert.ok(chartButtons.includes("if (touch) void handleSaveToAlbum()"));
   const compatButtons = read("src/components/astrology/ShareCompatibilityButtons.tsx");
-  for (const needle of ["isTouchDevice", "data-mobile-save-hint", "handleSaveToAlbum"]) {
+  for (const needle of ["isTouchDevice", "data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "svgToPngAsset"]) {
     assert.ok(compatButtons.includes(needle), `compatibility share missing ${needle}`);
   }
   const drawPanel = read("src/components/astrology/DailyDrawPanel.tsx");
-  assert.ok(drawPanel.includes("data-mobile-save-hint"), "daily draw missing mobile hint");
+  for (const needle of ["data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "svgToPngAsset"]) {
+    assert.ok(drawPanel.includes(needle), `daily draw missing ${needle}`);
+  }
   const copy = read("src/features/share/mobile-save.ts");
   assert.ok(copy.includes("存储图像") && copy.includes("Save Image"));
+  assert.ok(copy.includes("downloadStarted"), "mobile copy missing download notice");
+});
+
+check("Saved profile: no repeat prompt and the chart reopens without re-typing", () => {
+  const root = new URL("../", import.meta.url);
+  const read = (rel) => readFileSync(new URL(rel, root), "utf8");
+  const store = read("src/lib/profile-store.ts");
+  assert.ok(store.includes("export function profileFingerprint"), "missing profile fingerprint");
+  assert.ok(store.includes("export function findSavedProfile"), "missing saved-profile lookup");
+  const saveBtn = read("src/components/astrology/SaveProfileButton.tsx");
+  assert.ok(saveBtn.includes("findSavedProfile(profile)"), "save banner must detect an existing save");
+  const form = read("src/components/astrology/BirthChartForm.tsx");
+  assert.ok(form.includes("savedProfileToState(stored, locale)"), "chart must restore the saved profile");
+  assert.ok(form.includes("restoreSaved("), "chart must auto-generate the restored profile");
 });
 
 check("Downloaded PNG filename carries no birth date, time or place", () => {

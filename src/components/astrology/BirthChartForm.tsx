@@ -23,8 +23,14 @@ import { ChartWheel } from "./ChartWheel";
 import { ShareChartButtons } from "./ShareChartButtons";
 import { SaveProfileButton } from "./SaveProfileButton";
 import { ProfileReuseBar } from "./ProfileReuseBar";
-import type { BirthProfileState } from "./BirthProfileFields";
-import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
+import { buildBirthPayload, type BirthProfileState } from "./BirthProfileFields";
+import {
+  clearSessionProfile,
+  readSessionProfile,
+  savedProfileToState,
+  writeSessionProfile,
+} from "@/lib/session-profile";
+import { findSavedProfile, hasConsent, listProfiles } from "@/lib/profile-store";
 import { trackEvent, trackStartOnce } from "@/lib/analytics";
 import { markJourneyStep } from "@/lib/journey-store";
 import { isKnownSign, writeStoredSign } from "@/lib/sign-preference";
@@ -144,14 +150,46 @@ export function BirthChartForm() {
     };
   }, [cityOpen, cityQuery, locale]);
 
+  function profileIdentityOf(state: BirthProfileState) {
+    return {
+      birthDate: state.birthDate,
+      birthTime: state.timeUnknown || !state.birthTime ? null : state.birthTime,
+      cityId: state.selectedCity?.id,
+      lat: state.customMode ? Number(state.lat) : undefined,
+      lon: state.customMode ? Number(state.lon) : undefined,
+    };
+  }
+
+  /** Reopen a chart whose birth details were saved on this device (with consent). */
+  function restoreSaved(state: BirthProfileState) {
+    applyProfile(state);
+    writeSessionProfile(state);
+    const { payload } = buildBirthPayload(state, locale);
+    if (payload) void submit(payload, undefined, { silent: true });
+  }
+
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      const saved = readSessionProfile();
-      if (!saved) return;
-      applyProfile(saved);
-      setInherited(true);
+      const session = readSessionProfile();
+      if (session) {
+        applyProfile(session);
+        setInherited(true);
+        // Coming back to a saved profile shows the chart directly, no re-typing.
+        if (hasConsent() && findSavedProfile(profileIdentityOf(session))) {
+          restoreSaved(session);
+        }
+        return;
+      }
+      // First visit in this tab (or a new browser session): reuse the latest
+      // saved profile so the visitor lands on their chart instead of a blank form.
+      if (!hasConsent()) return;
+      const stored = listProfiles()[0];
+      if (!stored) return;
+      restoreSaved(savedProfileToState(stored, locale));
     });
     return () => window.cancelAnimationFrame(frame);
+    // Mount-only restore: reads this browser's own archive once on entry.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function applyProfile(state: BirthProfileState) {
@@ -184,7 +222,11 @@ export function BirthChartForm() {
     };
   }
 
-  async function submit(payload: Record<string, unknown>, dstChoice?: "first" | "second") {
+  async function submit(
+    payload: Record<string, unknown>,
+    dstChoice?: "first" | "second",
+    options?: { silent?: boolean }
+  ) {
     setBusy(true);
     setLoadingStep("resolving");
     setError(null);
@@ -212,7 +254,7 @@ export function BirthChartForm() {
       writeSessionProfile(currentProfile(dstChoice));
       // Hand the Sun sign to the horoscope so the daily page opens on "their" card.
       if (isKnownSign(chartResult.chart.sunSign)) writeStoredSign(chartResult.chart.sunSign);
-      trackEvent("chart_generated");
+      if (!options?.silent) trackEvent("chart_generated");
       markJourneyStep("birth_chart");
     } catch (err) {
       console.error("[birth-chart] request failed", err);

@@ -44,6 +44,40 @@ export interface LocalEventSummary {
 const MAX_PROFILES = 10;
 const MAX_EVENTS = 40;
 
+/** The birth details that identify a profile, independent of label/localisation. */
+export interface ProfileIdentity {
+  birthDate: string;
+  birthTime: string | null;
+  cityId?: string;
+  placeLabel?: string;
+  lat?: number;
+  lon?: number;
+}
+
+/**
+ * Two entries with the same fingerprint are the same birth details. City id
+ * wins over lat/lon so switching UI language (which changes placeLabel) does
+ * not turn a saved profile into a “new” one.
+ */
+export function profileFingerprint(profile: ProfileIdentity): string {
+  const birthTime = profile.birthTime ?? null;
+  if (profile.cityId) {
+    return JSON.stringify({ birthDate: profile.birthDate, birthTime, cityId: profile.cityId });
+  }
+  return JSON.stringify({
+    birthDate: profile.birthDate,
+    birthTime,
+    lat: profile.lat ?? null,
+    lon: profile.lon ?? null,
+  });
+}
+
+/** Returns the already-saved profile matching these birth details, if any. */
+export function findSavedProfile(profile: ProfileIdentity): SavedProfile | undefined {
+  const fingerprint = profileFingerprint(profile);
+  return listProfiles().find((item) => profileFingerprint(item) === fingerprint);
+}
+
 function storage(): Storage | null {
   if (typeof window === "undefined") return null;
   try {
@@ -103,24 +137,8 @@ export function saveProfile(profile: Omit<SavedProfile, "id" | "createdAt">): {
   const store = storage();
   if (!store || !hasConsent()) return { ok: false, profiles: listProfiles() };
   const existing = listProfiles();
-  const fingerprint = JSON.stringify({
-    birthDate: profile.birthDate,
-    birthTime: profile.birthTime,
-    cityId: profile.cityId,
-    placeLabel: profile.placeLabel,
-    lat: profile.lat,
-    lon: profile.lon,
-  });
-  const deduped = existing.filter((item) =>
-    JSON.stringify({
-      birthDate: item.birthDate,
-      birthTime: item.birthTime,
-      cityId: item.cityId,
-      placeLabel: item.placeLabel,
-      lat: item.lat,
-      lon: item.lon,
-    }) !== fingerprint
-  );
+  const fingerprint = profileFingerprint(profile);
+  const deduped = existing.filter((item) => profileFingerprint(item) !== fingerprint);
   const record: SavedProfile = {
     ...profile,
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,

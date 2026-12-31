@@ -7,10 +7,14 @@ import type { CompatibilityReading } from "@/features/compatibility/interpretati
 import { buildCompatibilityShareCardSvg } from "@/features/compatibility/share-card";
 import {
   compatibilityFileName,
+  detectShareSupport,
+  isInAppBrowser,
+  isIOSDevice,
   isTouchDevice,
   sharePng,
-  svgToPngBlob,
+  svgToPngAsset,
   triggerPngDownload,
+  type PngAsset,
 } from "@/features/birth-chart/share-image";
 import { MOBILE_SAVE_COPY } from "@/features/share/mobile-save";
 import type { Locale } from "@/types";
@@ -30,6 +34,7 @@ export function ShareCompatibilityButtons({
   const t = useTranslations("Share");
   const audience = useShareAudience(locale);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
+  const [pngDataUrl, setPngDataUrl] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState<"save" | "share" | null>(null);
   const [touch, setTouch] = useState(false);
@@ -42,22 +47,15 @@ export function ShareCompatibilityButtons({
     ? `我的 Vorunea 爱情合盘：${reading.headline}，共振指数 ${metrics.score}/100（规则指标，不预测关系结果）。${metrics.estimated ? "含当地中午 12:00 估算。" : ""}`
     : `My Vorunea synastry: ${reading.headline}, resonance index ${metrics.score}/100 (rule index, not a relationship forecast).${metrics.estimated ? " Includes local noon (12:00) estimates." : ""}`;
 
-  useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
   useEffect(() => { setTouch(isTouchDevice()); }, []);
 
-  async function ensurePng(): Promise<Blob> {
-    if (pngBlob) return pngBlob;
+  async function ensurePng(): Promise<PngAsset> {
+    if (pngBlob && pngDataUrl) return { blob: pngBlob, dataUrl: pngDataUrl };
     const svg = buildCompatibilityShareCardSvg({ metrics, reading, locale });
-    const blob = await svgToPngBlob(svg);
-    setPngBlob(blob);
-    return blob;
-  }
-
-  function openPreview(blob: Blob) {
-    setPreviewUrl((old) => {
-      if (old) URL.revokeObjectURL(old);
-      return URL.createObjectURL(blob);
-    });
+    const asset = await svgToPngAsset(svg);
+    setPngBlob(asset.blob);
+    setPngDataUrl(asset.dataUrl);
+    return asset;
   }
 
   async function handleSave() {
@@ -65,13 +63,14 @@ export function ShareCompatibilityButtons({
     setError(null);
     setNotice(null);
     try {
-      const blob = await ensurePng();
-      openPreview(blob);
+      const asset = await ensurePng();
+      // data: URL preview so phones can long-press to save the image.
+      setPreviewUrl(asset.dataUrl);
       if (touch) {
         // Phones save downloads to Files/Downloads, not Photos.
         setNotice(mobileCopy.longPressOnly);
       } else {
-        triggerPngDownload(blob, fileName);
+        triggerPngDownload(asset.blob, fileName);
         setNotice(t("done"));
       }
       trackEvent("share_created", null, null, "compatibility");
@@ -88,10 +87,23 @@ export function ShareCompatibilityButtons({
     setError(null);
     setNotice(null);
     try {
-      const result = await sharePng(pngBlob, fileName, t("title"), shareText, window.location.href);
-      if (result === "files") setNotice(mobileCopy.shared);
-      else if (result === "cancelled") setNotice(t("cancelled"));
-      else setNotice(mobileCopy.longPressOnly);
+      if (isInAppBrowser()) {
+        setNotice(mobileCopy.longPressOnly);
+        return;
+      }
+      if (isIOSDevice() && detectShareSupport(fileName).canShareFiles) {
+        const result = await sharePng(pngBlob, fileName, t("title"), shareText, window.location.href);
+        if (result === "files") {
+          setNotice(mobileCopy.shared);
+          return;
+        }
+        if (result === "cancelled") {
+          setNotice(t("cancelled"));
+          return;
+        }
+      }
+      triggerPngDownload(pngBlob, fileName);
+      setNotice(mobileCopy.downloadStarted);
     } catch {
       setError(t("error"));
     } finally {
@@ -104,9 +116,9 @@ export function ShareCompatibilityButtons({
     setError(null);
     setNotice(null);
     try {
-      const blob = await ensurePng();
+      const asset = await ensurePng();
       const result = await sharePng(
-        blob,
+        asset.blob,
         fileName,
         t("title"),
         shareText,

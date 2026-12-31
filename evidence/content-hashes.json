@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-31T08:32:22.560Z",
-  "gitHead": "249f4b224d61149eb10016ba2ec19d36546ea31f",
+  "generatedAt": "2026-12-31T16:11:16.707Z",
+  "gitHead": "e6539d1e35b3b7251db4c26c4ee7355d26676411",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 26,
-  "aggregateSha256": "57b5f8c604b7f4c8b0f4a44b3bbd5ac0fd56943b2804f58c4ea16e0f4f0b6659",
+  "aggregateSha256": "0b87092cbc38b4ca840dffe71afb8e474b6744d581c17ab2e0a3c11ef4e2ef2b",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -93,8 +93,8 @@
     },
     {
       "path": "src/features/birth-chart/share-card.ts",
-      "bytes": 18366,
-      "sha256": "e6816f91debaaca762dd25202f938e73a555067b40713801e8e8830f9cfe046c"
+      "bytes": 20890,
+      "sha256": "45d07780a801e91a94e8320fd488fa6e784d2a8515717e07db681e455cf10e69"
     },
     {
       "path": "src/features/compatibility/share-card.ts",
