@@ -38,9 +38,9 @@ const entries = JSON.parse(
 );
 
 await check("synced entries are bilingual pairs with no editorial notes", () => {
-  assert.equal(entries.length, 4);
+  assert.equal(entries.length, 6);
   const slugs = [...new Set(entries.map((e) => e.slug))];
-  assert.equal(slugs.length, 2);
+  assert.equal(slugs.length, 3);
   for (const s of slugs) {
     assert.deepEqual(entries.filter((e) => e.slug === s).map((e) => e.locale).sort(), ["en", "zh"]);
   }

@@ -1,5 +1,5 @@
 /**
- * Content-to-tool analytics acceptance checks (13 whitelisted events).
+ * Content-to-tool analytics acceptance checks (15 whitelisted events, 5 social UTM sources).
  * Run against a live server: node scripts/verify-content-analytics.mjs
  * Set ASTRA_BASE_URL=https://vorunea.com for online checks (POST is local-only).
  */
@@ -31,9 +31,11 @@ const EXPECTED_EVENTS = [
   "compatibility_start",
   "article_view",
   "article_to_tool_click",
+  "daily_card_view",
+  "daily_card_complete",
 ];
 
-await check("analytics whitelist contains 13 unique events", () => {
+await check("analytics whitelist contains 15 unique events", () => {
   const analytics = read("src/lib/analytics.ts");
   const block = analytics.match(/export const EVENT_NAMES = \[([\s\S]*?)\] as const;/);
   assert.ok(block, "EVENT_NAMES not found");
@@ -93,7 +95,27 @@ await check("payload stays strictly anonymous (no PII or article slug)", () => {
   assert.ok(!/birth|date|time|lat|lon|slug|email|ip|ua/i.test(payload));
 });
 
-await check("event store validates against the same 13-name whitelist", () => {
+await check("daily_card_view is mounted on daily draw page and daily_card_complete on draw", () => {
+  const page = read("src/app/[locale]/daily-draw/page.tsx");
+  const panel = read("src/components/astrology/DailyDrawPanel.tsx");
+  assert.ok(page.includes('<PageVisitTracker event="daily_card_view" />'));
+  assert.ok(panel.includes('trackEvent("daily_card_complete")'));
+});
+
+await check("all five social platforms are accepted as anonymous UTM sources", () => {
+  const analytics = read("src/lib/analytics.ts");
+  const block = analytics.match(/export const ALLOWED_SOURCES = \[([\s\S]*?)\] as const;/);
+  assert.ok(block, "ALLOWED_SOURCES not found");
+  const sources = [...block[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
+  for (const s of ["youtube", "yt_shorts", "instagram", "tiktok", "facebook", "pinterest", "direct"]) {
+    assert.ok(sources.includes(s), `missing source ${s}`);
+  }
+  for (const needle of ['s.includes("instagram")', 's.includes("tiktok")', 's.includes("pinterest")']) {
+    assert.ok(analytics.includes(needle), `missing normalizeSource rule ${needle}`);
+  }
+});
+
+await check("event store validates against the same 15-name whitelist", () => {
   const store = read("src/lib/event-store.ts");
   assert.ok(store.includes("EVENT_NAMES"));
   assert.ok(store.includes("partsInvalid"));

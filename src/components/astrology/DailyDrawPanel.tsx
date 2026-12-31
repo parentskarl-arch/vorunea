@@ -168,6 +168,7 @@ export function DailyDrawPanel() {
       writeDrawHistory(currentDate, nextIndexes);
       setIndexes(nextIndexes);
       commit(result.ledger);
+      trackEvent("daily_card_complete");
       setDrawing(false);
       drawingRef.current = false;
       if (first) {

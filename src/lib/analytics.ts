@@ -23,11 +23,21 @@ export const EVENT_NAMES = [
   "compatibility_start",
   "article_view",
   "article_to_tool_click",
+  "daily_card_view",
+  "daily_card_complete",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];
 
-export const ALLOWED_SOURCES = ["youtube", "yt_shorts", "facebook", "direct"] as const;
+export const ALLOWED_SOURCES = [
+  "youtube",
+  "yt_shorts",
+  "instagram",
+  "tiktok",
+  "facebook",
+  "pinterest",
+  "direct",
+] as const;
 export type EventSource = (typeof ALLOWED_SOURCES)[number];
 
 /** Only lowercase ASCII slugs are accepted as campaign labels, preventing PII in URLs. */
@@ -42,14 +52,17 @@ export interface UtmSession {
 }
 
 /**
- * Three known campaign origins (youtube, yt_shorts, facebook) plus direct.
+ * Five social origins (YouTube Shorts split out) plus direct.
  * Everything else — search engines, referrals, malformed values — is "direct".
  */
 export function normalizeSource(raw: string | null | undefined): EventSource {
   const s = (raw ?? "").toLowerCase();
   if (s.includes("shorts") || s.includes("ytshort")) return "yt_shorts";
   if (s.includes("youtube") || s === "yt") return "youtube";
+  if (s.includes("instagram") || s === "ig") return "instagram";
+  if (s.includes("tiktok")) return "tiktok";
   if (s.includes("facebook") || s === "fb" || s.includes("meta")) return "facebook";
+  if (s.includes("pinterest") || s === "pin") return "pinterest";
   return "direct";
 }
 

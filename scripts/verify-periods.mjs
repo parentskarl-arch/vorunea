@@ -199,7 +199,8 @@ export async function resolve(specifier, context, nextResolve) {
 const script = `
   const m = await import(${JSON.stringify("file://" + ROOT + "/src/lib/analytics.ts")});
   const cases = [
-    ["youtube", "youtube"], ["yt_shorts", "yt_shorts"], ["ytshort", "yt_shorts"], ["facebook", "facebook"],
+    ["youtube", "youtube"], ["yt_shorts", "yt_shorts"], ["ytshort", "yt_shorts"], ["instagram", "instagram"],
+    ["tiktok", "tiktok"], ["facebook", "facebook"], ["pinterest", "pinterest"],
     ["fb", "facebook"], ["meta", "facebook"], ["google", "direct"], ["referral", "direct"], ["", "direct"],
   ];
   for (const [input, expected] of cases) {
