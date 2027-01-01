@@ -18,7 +18,7 @@ export default async function CosmicCalendarPage({ params }: { params: Promise<{
   const { locale } = await params;
   const lang: Locale = locale === "zh" ? "zh" : "en";
   const c = JOURNAL_COPY[lang].calendar;
-  const issues = getCalendarEntries(lang);
+  const issues = await getCalendarEntries(lang);
   const current = issues[0];
   const sky = current ? parseCalendarSkyDates(current) : [];
   const Y = YEAR_SKY_COPY[lang];

@@ -18,8 +18,8 @@ export default async function JournalPage({ params }: { params: Promise<{ locale
   const lang: Locale = locale === "zh" ? "zh" : "en";
   const c = JOURNAL_COPY[lang];
   const t = await getTranslations({ locale, namespace: "Nav" });
-  const articles = getJournalEntries(lang);
-  const calendars = getCalendarEntries(lang);
+  const articles = await getJournalEntries(lang);
+  const calendars = await getCalendarEntries(lang);
 
   return (
     <>

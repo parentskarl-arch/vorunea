@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { cacheLife } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { ZODIAC_ORDER } from "@/features/birth-chart/calculator";
 import { getAllSlugs, getCalendarEntries, getEntryBySlug, getJournalEntries } from "@/features/journal/content";
@@ -28,16 +29,31 @@ function mondayOf(date: string): string {
   return d.toISOString().slice(0, 10);
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+/**
+ * Cached with a short revalidation window: the sitemap must only list pages
+ * that are actually live right now. Scheduled articles (filtered by the
+ * journal content layer until their publish date) join it within minutes of
+ * their publish day, without waiting for a redeploy.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache";
+  cacheLife("minutes");
   const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
   const today = utcToday();
   const weekStart = mondayOf(today);
   const monthStart = `${today.slice(0, 7)}-01`;
 
-  function latestDate(lang: Locale, kind: "article" | "calendar"): string {
-    const entries = kind === "article" ? getJournalEntries(lang) : getCalendarEntries(lang);
+  async function latestDate(lang: Locale, kind: "article" | "calendar"): Promise<string> {
+    const entries = kind === "article" ? await getJournalEntries(lang) : await getCalendarEntries(lang);
     return entries[0]?.date ?? today;
   }
+
+  // Listing pages follow their newest visible entry (scheduled articles are
+  // filtered by the journal content layer until their publish day).
+  const latest: Record<Locale, { article: string; calendar: string }> = {
+    zh: { article: await latestDate("zh", "article"), calendar: await latestDate("zh", "calendar") },
+    en: { article: await latestDate("en", "article"), calendar: await latestDate("en", "calendar") },
+  };
 
   const paths: Array<{
     path: string;
@@ -92,8 +108,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       // Home / horoscope / daily-draw change every day; journal and calendar
       // indexes follow the newest entry; everything else keeps its revision date.
       let lastModified = entry.lastModified;
-      if (entry.path === "/journal") lastModified = latestDate(lang, "article");
-      if (entry.path === "/cosmic-calendar") lastModified = latestDate(lang, "calendar");
+      if (entry.path === "/journal") lastModified = latest[lang].article;
+      if (entry.path === "/cosmic-calendar") lastModified = latest[lang].calendar;
       return {
         url: `${base}/${locale}${entry.path}`,
         lastModified: utcMidnightStamp(lastModified),
@@ -109,27 +125,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
 
   // Journal articles and monthly sky notes: one entry per locale with that
-  // locale's own publish date.
-  const journalEntries: MetadataRoute.Sitemap = routing.locales.flatMap((locale) => {
+  // locale's own publish date. Scheduled entries stay out until their day.
+  const journalEntries: MetadataRoute.Sitemap = [];
+  for (const locale of routing.locales) {
     const lang: Locale = locale === "zh" ? "zh" : "en";
-    return getAllSlugs().flatMap((slug) => {
-      const entry = getEntryBySlug(slug, lang);
-      if (!entry) return [];
-      return [
-        {
-          url: `${base}/${locale}/journal/${slug}`,
-          lastModified: utcMidnightStamp(entry.date),
-          changeFrequency: "monthly" as const,
-          priority: 0.6,
-          alternates: {
-            languages: Object.fromEntries(
-              routing.locales.map((l) => [l, `${base}/${l}/journal/${slug}`])
-            ),
-          },
+    for (const slug of getAllSlugs()) {
+      const entry = await getEntryBySlug(slug, lang);
+      if (!entry) continue;
+      journalEntries.push({
+        url: `${base}/${locale}/journal/${slug}`,
+        lastModified: utcMidnightStamp(entry.date),
+        changeFrequency: "monthly",
+        priority: 0.6,
+        alternates: {
+          languages: Object.fromEntries(
+            routing.locales.map((l) => [l, `${base}/${l}/journal/${slug}`])
+          ),
         },
-      ];
-    });
-  });
+      });
+    }
+  }
 
   return [...staticEntries, ...journalEntries];
 }

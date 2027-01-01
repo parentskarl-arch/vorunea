@@ -4,13 +4,19 @@ import { JournalBody } from "@/components/astrology/JournalBody";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
 import { NextStepCard } from "@/components/astrology/NextStepCard";
-import { getAllSlugs, getEntryBySlug, getRelatedEntries } from "@/features/journal/content";
+import { journalEntryExists, getAllSlugs, getEntryBySlug, getRelatedEntries } from "@/features/journal/content";
 import { JOURNAL_COPY } from "@/features/journal/copy";
 import type { Locale } from "@/types";
 import { pageMetadata, ogImagePath } from "@/lib/seo";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { articleStructuredData, serializeJsonLd } from "@/lib/structured-data";
 
+/**
+ * All known slugs prerender at build: scheduled articles prerender as 404 and
+ * turn themselves on exactly on their publish day — the short-cached journal
+ * data layer (cacheLife "minutes") re-runs past the date, revalidating the
+ * route, without waiting for a redeploy.
+ */
 export function generateStaticParams() {
   return getAllSlugs().flatMap((slug) => [
     { locale: "zh", slug },
@@ -25,7 +31,9 @@ export async function generateMetadata({
 }) {
   const { locale, slug } = await params;
   const lang: Locale = locale === "zh" ? "zh" : "en";
-  const entry = getEntryBySlug(slug, lang);
+  // Hard 404 for unknown slugs before anything suspends (keeps the status).
+  if (!journalEntryExists(slug, lang)) notFound();
+  const entry = await getEntryBySlug(slug, lang);
   if (!entry) return {};
   return pageMetadata({
     locale,
@@ -43,10 +51,12 @@ export default async function JournalEntryPage({
 }) {
   const { locale, slug } = await params;
   const lang: Locale = locale === "zh" ? "zh" : "en";
-  const entry = getEntryBySlug(slug, lang);
+  // Hard 404 for unknown slugs before anything suspends (keeps the status).
+  if (!journalEntryExists(slug, lang)) notFound();
+  const entry = await getEntryBySlug(slug, lang);
   if (!entry) notFound();
   const c = JOURNAL_COPY[lang].entry;
-  const related = getRelatedEntries(entry);
+  const related = await getRelatedEntries(entry);
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">

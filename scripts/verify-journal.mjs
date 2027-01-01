@@ -51,10 +51,16 @@ await check("synced entries are bilingual pairs with no editorial notes", () => 
   }
 });
 
+const today = new Date().toISOString().slice(0, 10);
+const publishedEntries = entries.filter((e) => e.date <= today);
+const scheduledEntries = entries.filter((e) => e.date > today);
+const publishedSlugs = [...new Set(publishedEntries.map((e) => e.slug))];
+const scheduledSlugs = [...new Set(scheduledEntries.map((e) => e.slug))];
+
 const paths = [
   "/zh/journal", "/en/journal",
   "/zh/cosmic-calendar", "/en/cosmic-calendar",
-  ...entries.map((e) => `/${e.locale}/journal/${e.slug}`),
+  ...publishedEntries.map((e) => `/${e.locale}/journal/${e.slug}`),
 ];
 
 for (const p of paths) {
@@ -104,14 +110,33 @@ await check("cosmic calendar carries computed 2027 full moons, Mercury retrograd
   }
 });
 
-await check("sitemap includes new routes with hreflang alternates", async () => {
+await check("scheduled articles are invisible until their publish date", async () => {
+  if (scheduledSlugs.length === 0) return;
+  for (const slug of scheduledSlugs) {
+    for (const loc of ["zh", "en"]) {
+      const { status } = await getText(`/${loc}/journal/${slug}`);
+      assert.equal(status, 404, `scheduled ${loc}/journal/${slug} must 404 before publish day`);
+    }
+  }
+  for (const loc of ["zh", "en"]) {
+    const { text } = await getText(`/${loc}/journal`);
+    for (const slug of scheduledSlugs) {
+      assert.ok(!text.includes(slug), `${loc} journal index leaks scheduled slug ${slug}`);
+    }
+  }
+});
+
+await check("sitemap includes only published pages with hreflang alternates", async () => {
   const { status, text } = await getText("/sitemap.xml");
   assert.equal(status, 200);
   for (const loc of ["zh", "en"]) {
     assert.ok(text.includes(`<loc>${BASE}/${loc}/journal</loc>`), `missing ${loc}/journal`);
     assert.ok(text.includes(`<loc>${BASE}/${loc}/cosmic-calendar</loc>`), `missing ${loc}/cosmic-calendar`);
-    for (const slug of [...new Set(entries.map((e) => e.slug))]) {
+    for (const slug of publishedSlugs) {
       assert.ok(text.includes(`<loc>${BASE}/${loc}/journal/${slug}</loc>`), `missing ${loc}/journal/${slug}`);
+    }
+    for (const slug of scheduledSlugs) {
+      assert.ok(!text.includes(`/journal/${slug}</loc>`), `sitemap leaks scheduled ${loc}/journal/${slug}`);
     }
   }
   assert.ok(text.includes("xhtml:link"));

@@ -138,7 +138,7 @@ await check("Every page class gets its own Open Graph image, and the file exists
     ["/en/horoscope/aries", "/og/horoscope-aries-en.jpg"],
     ["/zh/horoscope/weekly/leo", "/og/horoscope-weekly-leo-zh.jpg"],
     ["/en/horoscope/monthly/pisces", "/og/horoscope-monthly-pisces-en.jpg"],
-    ["/zh/journal/2027-01-02-what-are-sun-moon-and-rising-signs", "/og/journal-2027-01-02-what-are-sun-moon-and-rising-signs-zh.jpg"],
+    ["/zh/journal/2027-01-01-what-kind-of-person-do-you-want-to-be-in-2027", "/og/journal-2027-01-01-what-kind-of-person-do-you-want-to-be-in-2027-zh.jpg"],
   ];
   for (const [route, image] of cases) {
     const { html } = await get(route);
@@ -177,8 +177,8 @@ await check("Sitemap lists the 72 new URLs with content-based lastmod", async ()
       assert.ok((lastmod[monthlyUrl] ?? "").startsWith(monthStart), `monthly lastmod ${lastmod[monthlyUrl]} != ${monthStart}`);
     }
   }
-  const journal = urls.find((u) => u.endsWith("/zh/journal/2027-01-02-what-are-sun-moon-and-rising-signs"));
-  assert.ok(journal && lastmod[journal].startsWith("2027-01-02"), `journal lastmod should be its publish date, got ${lastmod[journal]}`);
+  const journal = urls.find((u) => u.endsWith("/zh/journal/2027-01-01-what-kind-of-person-do-you-want-to-be-in-2027"));
+  assert.ok(journal && lastmod[journal].startsWith("2027-01-01"), `journal lastmod should be its publish date, got ${lastmod[journal]}`);
   const birth = urls.find((u) => u.endsWith("/zh/birth-chart"));
   assert.ok(birth && !lastmod[birth].startsWith(new Date().toISOString().slice(11, 19)), "lastmod must not be a timestamp");
   // Every lastmod is a UTC-midnight timestamp of its content day, not a bare date
