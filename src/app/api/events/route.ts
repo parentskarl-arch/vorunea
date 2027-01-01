@@ -30,8 +30,8 @@ const MAX_PAYLOAD_BYTES = 4096;
 
 /**
  * Browser clients ship events in batches. One coalesced write per short window
- * keeps the aggregate store to a few advanced operations per visit instead of
- * one per event (Vercel Blob Hobby includes 2,000 advanced operations/month).
+ * keeps the aggregate store to a few pipeline writes per visit instead of one
+ * per event (critical on Vercel Blob Hobby's 2,000 advanced operations/month).
  */
 const COALESCE_MS = 6000;
 

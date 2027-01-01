@@ -2,11 +2,13 @@
  * Durable anonymous aggregate event counters.
  *
  * Storage tier (selected automatically at runtime):
- *   1. Vercel Blob (private) when BLOB_READ_WRITE_TOKEN or OIDC store credentials
+ *   1. Upstash Redis (REST) when UPSTASH_REDIS_REST_URL / KV_REST_API_URL and the
+ *      matching token are configured — atomic counters, no per-write Blob ops.
+ *   2. Vercel Blob (private) when BLOB_READ_WRITE_TOKEN or OIDC store credentials
  *      are configured — survives redeploys and serverless cold starts.
- *   2. Local JSON file (.data/events.json, atomic rename) when the filesystem is
+ *   3. Local JSON file (.data/events.json, atomic rename) when the filesystem is
  *      writable — survives process restarts on self-hosted / local Node.
- *   3. In-memory Map as a last-resort fallback so analytics never break a visit.
+ *   4. In-memory Map as a last-resort fallback so analytics never break a visit.
  *
  * Only whitelisted event names, coarse sources, campaign slugs, UTC day and
  * integer counts are ever stored. No birth details, names, emails, user agents,
@@ -27,7 +29,7 @@ import {
   type EventSource,
 } from "./analytics";
 
-export type StorageMode = "blob" | "file" | "memory";
+export type StorageMode = "upstash" | "blob" | "file" | "memory";
 
 export interface EventBreakdownRow {
   day: string;
@@ -62,6 +64,8 @@ export interface EventSnapshot {
 }
 
 const BLOB_PATHNAME = "vorunea/events.json";
+const REDIS_KEY = "vorunea:events";
+const REDIS_TTL_SECONDS = 90 * 86_400;
 const RETENTION_DAYS = 90;
 const MAX_DAYS_QUERY = 90;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -113,6 +117,104 @@ function blobConfigured(): boolean {
     process.env.BLOB_READ_WRITE_TOKEN ||
       (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN)
   );
+}
+
+interface RedisConfig {
+  url: string;
+  token: string;
+}
+
+function redisConfig(): RedisConfig | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  return url && token ? { url: url.replace(/\/+$/, ""), token } : null;
+}
+
+type RedisReply = { result?: unknown; error?: string };
+
+/** One HTTP round-trip for a whole pipeline; Upstash free tier allows 500k commands/month. */
+async function redisPipeline(cfg: RedisConfig, commands: unknown[][]): Promise<RedisReply[]> {
+  const res = await fetch(`${cfg.url}/pipeline`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(commands),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Upstash REST ${res.status}`);
+  const replies = (await res.json()) as RedisReply[];
+  if (!Array.isArray(replies)) throw new Error("Upstash REST invalid pipeline reply");
+  const failed = replies.find((r) => typeof r?.error === "string");
+  if (failed) throw new Error(failed.error);
+  return replies;
+}
+
+async function readRedisRaw(cfg: RedisConfig): Promise<Counts> {
+  const [reply] = await redisPipeline(cfg, [["HGETALL", REDIS_KEY]]);
+  const raw = reply?.result;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return new Map();
+  const out: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const n = typeof value === "number" ? value : Number(value);
+    if (Number.isSafeInteger(n) && n >= 1) out[key] = n;
+  }
+  return sanitizeCounts(out);
+}
+
+/** Migrate existing Blob counters once when Redis is first connected. */
+async function migrateBlobToRedis(cfg: RedisConfig, st: StoreState): Promise<void> {
+  if (!blobConfigured()) return;
+  let counts: Counts;
+  try {
+    counts = (await readBlobRaw(st)).counts;
+  } catch {
+    return;
+  }
+  if (counts.size === 0) return;
+  const entries = [...counts.entries()].filter(([key, n]) => !partsInvalid(...splitKey(key)) && n >= 1);
+  for (let i = 0; i < entries.length; i += 80) {
+    const chunk = entries.slice(i, i + 80);
+    await redisPipeline(cfg, [
+      ["HSET", REDIS_KEY, ...chunk.flatMap(([key, n]) => [key, String(n)])],
+      ["EXPIRE", REDIS_KEY, REDIS_TTL_SECONDS],
+    ]);
+  }
+}
+
+function splitKey(key: string): [string, string, string, string, string] {
+  const [day, event, source, campaign, rawDetail] = key.split("|");
+  return [day, event, source, campaign, rawDetail ?? NO_DETAIL];
+}
+
+async function writeRedisSafely(
+  st: StoreState,
+  cfg: RedisConfig,
+  delta: Counts
+): Promise<{ persisted: boolean; error?: string }> {
+  const commands: unknown[][] = [];
+  for (const [key, n] of delta) {
+    const [day, event, source, campaign, detail] = splitKey(key);
+    if (partsInvalid(day, event, source, campaign, detail)) continue;
+    if (day < utcDay(-RETENTION_DAYS) || day > utcDay(1)) continue;
+    commands.push(["HINCRBY", REDIS_KEY, key, n]);
+  }
+  if (commands.length === 0) return { persisted: true };
+  commands.push(["EXPIRE", REDIS_KEY, REDIS_TTL_SECONDS]);
+  try {
+    await redisPipeline(cfg, commands);
+    // Keep a warm copy so a transient Redis outage never blanks the snapshot.
+    for (const [key, n] of delta) {
+      const [day, event, source, campaign, detail] = splitKey(key);
+      if (partsInvalid(day, event, source, campaign, detail)) continue;
+      st.counts.set(key, (st.counts.get(key) ?? 0) + n);
+    }
+    return { persisted: true };
+  } catch (error) {
+    // Leave the increments pending so the next flush retries them.
+    return { persisted: false, error: errorCode(error) };
+  }
 }
 
 function dataFile(): string {
@@ -317,6 +419,21 @@ function runLocked<T>(st: StoreState, fn: () => Promise<T>): Promise<T> {
 /** Ensure the active storage backend is known and its existing counts are loaded. */
 async function ensureLoaded(st: StoreState): Promise<void> {
   if (st.mode !== "memory") return;
+  const cfg = redisConfig();
+  if (cfg) {
+    try {
+      let counts = await readRedisRaw(cfg);
+      if (counts.size === 0) {
+        await migrateBlobToRedis(cfg, st);
+        counts = await readRedisRaw(cfg);
+      }
+      st.counts = counts;
+      st.mode = "upstash";
+      return;
+    } catch {
+      // Redis unreachable: fall through to Blob / file / memory.
+    }
+  }
   if (blobConfigured()) {
     try {
       const { counts } = await readBlobRaw(st);
@@ -353,6 +470,17 @@ export async function flushEvents(): Promise<FlushOutcome> {
     const delta = new Map(st.pending);
     st.pending.clear();
     await ensureLoaded(st);
+    if (st.mode === "upstash") {
+      const cfg = redisConfig();
+      if (cfg) {
+        const outcome = await writeRedisSafely(st, cfg, delta);
+        if (!outcome.persisted) {
+          // Re-queue so the next request retries instead of losing the counts.
+          for (const [key, n] of delta) st.pending.set(key, (st.pending.get(key) ?? 0) + n);
+        }
+        return { ...outcome, mode: "upstash" };
+      }
+    }
     if (st.mode === "blob") {
       const outcome = await writeBlobSafely(st, delta);
       return { ...outcome, mode: "blob" };
@@ -430,14 +558,17 @@ export async function readEventSnapshot(params: URLSearchParams): Promise<EventS
   }
   await flushEvents();
   let counts: Counts;
-  let blobReadFailed = false;
-  if (st.mode === "blob") {
+  let storeReadFailed = false;
+  const cfg = redisConfig();
+  if ((st.mode === "upstash" && cfg) || st.mode === "blob") {
     try {
-      counts = (await readBlobRaw(st)).counts;
+      counts = st.mode === "upstash" && cfg
+        ? await readRedisRaw(cfg)
+        : (await readBlobRaw(st)).counts;
     } catch {
       // A blocked or unreachable store must not turn the snapshot into a 500.
       counts = st.counts;
-      blobReadFailed = true;
+      storeReadFailed = true;
     }
   } else {
     counts = st.counts;
@@ -469,13 +600,15 @@ export async function readEventSnapshot(params: URLSearchParams): Promise<EventS
     rows.push({ day, event, source, campaign, detail, count });
     total += count;
   }
-  const note = blobReadFailed
+  const note = storeReadFailed
     ? "Durable event store unreachable right now; showing this warm instance's in-memory counters only."
-    : st.mode === "blob"
-      ? "Durable anonymous aggregate counters in a private Vercel Blob file; retained for 90 days."
-      : st.mode === "file"
-        ? "Durable anonymous aggregate counters in a local JSON file; retained for 90 days."
-        : "In-memory anonymous aggregate counters; reset on server restart (no durable store configured).";
+    : st.mode === "upstash"
+      ? "Durable anonymous aggregate counters in Upstash Redis; retained for 90 days."
+      : st.mode === "blob"
+        ? "Durable anonymous aggregate counters in a private Vercel Blob file; retained for 90 days."
+        : st.mode === "file"
+          ? "Durable anonymous aggregate counters in a local JSON file; retained for 90 days."
+          : "In-memory anonymous aggregate counters; reset on server restart (no durable store configured).";
   return {
     day: utcDay(),
     from,

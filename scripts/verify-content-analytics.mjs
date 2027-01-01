@@ -104,7 +104,7 @@ await check("payload stays strictly anonymous (no PII or article slug)", () => {
   const analytics = read("src/lib/analytics.ts");
   const route = read("src/app/api/events/route.ts");
   assert.ok(route.includes(".strict()"));
-  const start = analytics.indexOf("body: JSON.stringify");
+  const start = analytics.indexOf("const payload = JSON.stringify");
   assert.ok(start > 0);
   const payload = analytics.slice(start, start + 200);
   assert.ok(!/birth|date|time|lat|lon|slug|email|ip|ua/i.test(payload));
@@ -215,7 +215,7 @@ await check("GET /api/events returns a valid snapshot", async () => {
   const data = await res.json();
   assert.equal(typeof data.total, "number");
   assert.ok(data.byEvent && typeof data.byEvent === "object");
-  assert.ok(data.storage === "blob" || data.storage === "file" || data.storage === "memory");
+  assert.ok(["upstash", "blob", "file", "memory"].includes(data.storage));
 });
 
 console.log(`\nContent analytics acceptance: ${passed}/${passed} passed`);

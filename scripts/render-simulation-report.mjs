@@ -208,7 +208,7 @@ footer{margin-top:26px;color:var(--muted);font-size:11.5px;text-align:center}
 
 <section>
   <h2>匿名事件统计与补充说明</h2>
-  <p>当日事件聚合：总计 <strong>${esc(ev.total ?? 0)}</strong> 次（${esc(JSON.stringify(ev.byEvent ?? {}))}）；来源分布 ${esc(JSON.stringify(ev.bySource ?? {}))}。匿名计数由服务端持久化存储（Vercel 私有 Blob / 本地 JSON / 内存兜底，见 storage 字段），保留最近 90 天，不含任何出生资料。</p>
+  <p>当日事件聚合：总计 <strong>${esc(ev.total ?? 0)}</strong> 次（${esc(JSON.stringify(ev.byEvent ?? {}))}）；来源分布 ${esc(JSON.stringify(ev.bySource ?? {}))}。匿名计数由服务端持久化存储（Upstash Redis / Vercel 私有 Blob / 本地 JSON / 内存兜底，见 storage 字段），保留最近 90 天，不含任何出生资料。</p>
   <ul>
     <li>测试仅使用虚拟出生资料，未写入浏览器本地档案或服务器个人数据；每个虚拟用户使用独立测试 IP，避免触发限流。</li>
     <li>本轮仅执行真实接口与页面验证，未修改任何业务代码；上述 3 类问题按要求单列，供下一轮定向修复。</li>

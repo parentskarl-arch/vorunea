@@ -51,7 +51,15 @@ async function waitReady(base) {
 function startServer() {
   const child = spawn("npm", ["run", "start", "--", "-p", String(PORT)], {
     cwd: process.cwd(),
-    env: { ...process.env, ASTRA_EVENTS_FILE: eventsFile, BLOB_READ_WRITE_TOKEN: "" },
+    env: {
+      ...process.env,
+      ASTRA_EVENTS_FILE: eventsFile,
+      BLOB_READ_WRITE_TOKEN: "",
+      UPSTASH_REDIS_REST_URL: "",
+      UPSTASH_REDIS_REST_TOKEN: "",
+      KV_REST_API_URL: "",
+      KV_REST_API_TOKEN: "",
+    },
     stdio: "ignore",
   });
   return child;
@@ -70,7 +78,7 @@ await check("GET /api/events reports storage, day range and byDay", async () => 
   const res = await get("/api/events");
   assert.equal(res.status, 200);
   const data = await res.json();
-  assert.ok(["blob", "file", "memory"].includes(data.storage), `unexpected storage: ${data.storage}`);
+  assert.ok(["upstash", "blob", "file", "memory"].includes(data.storage), `unexpected storage: ${data.storage}`);
   assert.match(data.day, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(data.from, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(data.to, /^\d{4}-\d{2}-\d{2}$/);
