@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { ZodiacStrip } from "@/components/astrology/ZodiacStrip";
 import { JourneyResume } from "@/components/astrology/JourneyResume";
 import { CareerLensLink } from "@/components/astrology/CareerLensLink";
+import { CompatibilityLensLink } from "@/components/astrology/CompatibilityLensLink";
 import { pageMetadata } from "@/lib/seo";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { homeStructuredData, serializeJsonLd } from "@/lib/structured-data";
@@ -95,7 +96,10 @@ export default async function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pt-14">
-        <CareerLensLink locale={lang} campaign="career_home" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <CareerLensLink locale={lang} campaign="career_home" />
+          <CompatibilityLensLink locale={lang} campaign="compatibility_home" />
+        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16">

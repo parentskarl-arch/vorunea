@@ -5,12 +5,32 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { DeepReading } from "@/features/ai-reading/interpreter";
 import { TOPIC_IDS, TOPIC_LABELS, type TopicId } from "@/features/ai-reading/questions";
+import {
+  astrologerCardQrUrl,
+  buildAstrologerCardQrGeometry,
+  buildAstrologerShareCardSvg,
+} from "@/features/ai-reading/reading-share-card";
+import { READING_SHARE_UI } from "@/features/ai-reading/reading-share-ui";
+import {
+  detectShareSupport,
+  isInAppBrowser,
+  isIOSDevice,
+  isTouchDevice,
+  jpegFileName,
+  sharePng,
+  svgToPngAsset,
+  triggerDataUrlDownload,
+  triggerPngDownload,
+  type PngAsset,
+} from "@/features/birth-chart/share-image";
+import { MOBILE_SAVE_COPY } from "@/features/share/mobile-save";
 import type { Locale } from "@/types";
 import { trackEvent } from "@/lib/analytics";
 import { markJourneyStep } from "@/lib/journey-store";
 import { NextStepCard } from "./NextStepCard";
 import { CareerLensLink } from "./CareerLensLink";
 import { AccuracyFeedback } from "./AccuracyFeedback";
+import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
 import { takePendingQuestion } from "@/lib/pending-question";
 import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
 import { ProfileReuseBar } from "./ProfileReuseBar";
@@ -53,6 +73,111 @@ export function AstrologerPanel() {
   const autoAsked = useRef(false);
   const startedRef = useRef(false);
   const resultRef = useRef<HTMLDivElement | null>(null);
+
+  // Reading share card state — mirrors the career card pipeline (PngAsset +
+  // JPEG preview + data: download on Android/HarmonyOS, system share on iOS).
+  const tShare = useTranslations("Share");
+  const shareAudience = useShareAudience(locale);
+  const shareUi = READING_SHARE_UI[locale];
+  const mobileSaveCopy = MOBILE_SAVE_COPY[locale];
+  const [cardAsset, setCardAsset] = useState<PngAsset | null>(null);
+  const [cardPreview, setCardPreview] = useState<string | null>(null);
+  const [cardBusy, setCardBusy] = useState(false);
+  const [cardNotice, setCardNotice] = useState<string | null>(null);
+  const [cardError, setCardError] = useState<string | null>(null);
+  const [touchDevice, setTouchDevice] = useState(false);
+
+  useEffect(() => {
+    // Hydration-safe: touch capability is only known on the client.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTouchDevice(isTouchDevice());
+  }, []);
+
+  function resetCardState() {
+    setCardAsset(null);
+    setCardPreview(null);
+    setCardNotice(null);
+    setCardError(null);
+  }
+
+  async function ensureCardPng(current: DeepReading): Promise<PngAsset> {
+    const svg = buildAstrologerShareCardSvg({
+      reading: current,
+      locale,
+      siteOrigin: window.location.origin,
+    });
+    const next = await svgToPngAsset(svg, buildAstrologerCardQrGeometry(locale, window.location.origin));
+    setCardAsset(next);
+    return next;
+  }
+
+  async function handleGenerateCard() {
+    if (!reading) return;
+    setCardBusy(true);
+    setCardError(null);
+    setCardNotice(null);
+    try {
+      const next = await ensureCardPng(reading);
+      setCardPreview(next.previewDataUrl);
+      trackEvent("share_created", null, null, "astrologer");
+    } catch {
+      setCardError(tShare("error"));
+    } finally {
+      setCardBusy(false);
+    }
+  }
+
+  async function handleCardSaveToAlbum() {
+    if (!cardAsset) return;
+    try {
+      if (isInAppBrowser()) {
+        setCardNotice(mobileSaveCopy.longPressOnly);
+        return;
+      }
+      if (isIOSDevice()) {
+        if (detectShareSupport(shareUi.fileName).canShareFiles) {
+          const result = await sharePng(
+            cardAsset.blob,
+            shareUi.fileName,
+            shareUi.cardModalTitle,
+            shareUi.shareCaption,
+            window.location.href
+          );
+          if (result === "files") {
+            setCardNotice(mobileSaveCopy.shared);
+            return;
+          }
+          if (result === "cancelled") {
+            setCardNotice(tShare("cancelled"));
+            return;
+          }
+        }
+        setCardNotice(mobileSaveCopy.longPressOnly);
+        return;
+      }
+      triggerDataUrlDownload(cardAsset.previewDataUrl, jpegFileName(shareUi.fileName));
+      setCardNotice(mobileSaveCopy.downloadStarted);
+    } catch {
+      setCardError(tShare("error"));
+    }
+  }
+
+  async function handleCardShare() {
+    if (!cardAsset) return;
+    try {
+      const result = await sharePng(
+        cardAsset.blob,
+        shareUi.fileName,
+        shareUi.cardModalTitle,
+        shareUi.shareCaption,
+        window.location.href
+      );
+      if (result === "unsupported") setCardNotice(tShare("fallback"));
+      else if (result === "cancelled") setCardNotice(tShare("cancelled"));
+    } catch {
+      setCardError(tShare("error"));
+    }
+  }
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -129,6 +254,7 @@ export function AstrologerPanel() {
         setReading(data.reading as DeepReading);
         setFacts(Array.isArray(data.facts) ? data.facts : []);
         setAnswers([]);
+        resetCardState();
         window.requestAnimationFrame(() => {
           resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
         });
@@ -254,6 +380,21 @@ export function AstrologerPanel() {
                 {firstSentence(reading.sections[0]?.body ?? "")}
               </p>
 
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  data-astrologer-share-card
+                  disabled={cardBusy}
+                  onClick={() => void handleGenerateCard()}
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/50 px-4 py-2 text-xs font-semibold text-[var(--accent)] transition-colors hover:border-[var(--accent)] disabled:opacity-60"
+                >
+                  <span aria-hidden="true">↗</span>
+                  {cardBusy ? t("loading") : shareUi.cardButton}
+                </button>
+                {cardNotice && <span className="text-xs text-[var(--accent-soft)]" role="status">{cardNotice}</span>}
+                {cardError && <span className="text-xs text-rose-300" role="alert">{cardError}</span>}
+              </div>
+
               <div className="mt-5 border-t border-[var(--border-subtle)] pt-5">
                 <h3 className={titleClass}>{t("growthTitle")}</h3>
                 <p className="mt-2 text-sm leading-7 text-[var(--accent-soft)]">{reading.growth}</p>
@@ -310,6 +451,77 @@ export function AstrologerPanel() {
 
               <p className="mt-6 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
             </article>
+          )}
+
+          {reading && cardPreview && cardAsset && (
+            <div
+              className="fixed inset-0 z-50 h-[100dvh] overflow-y-auto overscroll-contain bg-black/80"
+              role="dialog"
+              aria-modal="true"
+              aria-label={shareUi.cardModalTitle}
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setCardPreview(null);
+              }}
+            >
+              <div className="flex min-h-full items-center justify-center p-4">
+                <div className="w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] bg-[#0B1023] p-4 shadow-2xl">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-semibold text-[var(--accent-soft)]">{shareUi.cardModalTitle}</p>
+                    <button
+                      type="button"
+                      onClick={() => setCardPreview(null)}
+                      className="rounded-full border border-[var(--border-subtle)] px-3 py-1 text-xs text-[var(--muted)] hover:text-[var(--foreground)]"
+                    >
+                      {tShare("close")}
+                    </button>
+                  </div>
+                  <div className="mt-3 flex justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={cardPreview}
+                      alt={shareUi.cardModalTitle}
+                      className="share-preview-img w-auto rounded-2xl border border-[var(--border-subtle)]"
+                    />
+                  </div>
+                  {touchDevice ? (
+                    <p className="mt-3 rounded-2xl bg-[var(--accent)]/10 px-3 py-2 text-center text-xs font-medium leading-5 text-[var(--accent)]">
+                      {mobileSaveCopy.hint}
+                    </p>
+                  ) : (
+                    <div className="mt-3 flex flex-wrap justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => triggerPngDownload(cardAsset.blob, shareUi.fileName)}
+                        className="rounded-full border border-[var(--accent)]/60 px-4 py-2 text-xs text-[var(--accent)]"
+                      >
+                        {shareUi.saveLabel}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleCardShare()}
+                        className="rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[#0b0f1e]"
+                      >
+                        {shareUi.shareLabel}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleCardSaveToAlbum()}
+                        className="rounded-full border border-[var(--border-subtle)] px-4 py-2 text-xs text-[var(--foreground)]"
+                      >
+                        {shareUi.downloadLabel}
+                      </button>
+                    </div>
+                  )}
+                  <SharePlatformRow
+                    audience={shareAudience}
+                    shareText={shareUi.shareCaption}
+                    url={astrologerCardQrUrl(locale, typeof window !== "undefined" ? window.location.origin : undefined)}
+                    onSaveImage={() => void handleCardSaveToAlbum()}
+                    detail="astrologer"
+                  />
+                </div>
+              </div>
+            </div>
           )}
 
           {reading && (
