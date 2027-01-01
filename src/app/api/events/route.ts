@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import {
   ALLOWED_DETAILS,
@@ -8,7 +8,7 @@ import {
   NO_CAMPAIGN,
   NO_DETAIL,
 } from "@/lib/analytics";
-import { incrementEvent, readEventSnapshot } from "@/lib/event-store";
+import { flushEvents, incrementEvent, queueEvents, readEventSnapshot } from "@/lib/event-store";
 import { checkRateLimit } from "@/lib/rate-limit";
 
 const eventSchema = z
@@ -20,6 +20,33 @@ const eventSchema = z
   })
   .strict();
 
+const batchSchema = z
+  .object({
+    events: z.array(eventSchema).min(1).max(24),
+  })
+  .strict();
+
+const MAX_PAYLOAD_BYTES = 4096;
+
+/**
+ * Browser clients ship events in batches. One coalesced write per short window
+ * keeps the aggregate store to a few advanced operations per visit instead of
+ * one per event (Vercel Blob Hobby includes 2,000 advanced operations/month).
+ */
+const COALESCE_MS = 6000;
+
+function scheduleCoalescedFlush(): void {
+  try {
+    after(async () => {
+      await new Promise((resolve) => setTimeout(resolve, COALESCE_MS));
+      await flushEvents();
+    });
+  } catch {
+    // Outside a request scope (should not happen in a route handler): persist now.
+    void flushEvents().catch(() => undefined);
+  }
+}
+
 /**
  * Anonymous aggregate conversion counters. Never accepts or stores birth data,
  * names, emails, user agents or IP-derived identifiers.
@@ -29,21 +56,39 @@ export async function POST(request: Request) {
   if (limit.blocked) return limit.blocked;
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > 1024) {
+  if (contentLength > MAX_PAYLOAD_BYTES) {
     return NextResponse.json({ error: "Payload too large" }, { status: 413 });
   }
   let body: unknown;
   try {
     const raw = await request.text();
-    if (raw.length > 1024) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+    if (raw.length > MAX_PAYLOAD_BYTES) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
     body = JSON.parse(raw) as unknown;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
+  const headers = { ...limit.headers, "Cache-Control": "no-store" };
+
+  if (body && typeof body === "object" && "events" in body) {
+    const parsedBatch = batchSchema.safeParse(body);
+    if (!parsedBatch.success) {
+      return NextResponse.json({ error: "Invalid event" }, { status: 400, headers });
+    }
+    const items = parsedBatch.data.events.map((item) => ({
+      name: item.event,
+      source: item.source ?? ("direct" as const),
+      campaign: item.campaign ?? NO_CAMPAIGN,
+      detail: item.detail ?? NO_DETAIL,
+    }));
+    queueEvents(items);
+    scheduleCoalescedFlush();
+    return NextResponse.json({ ok: true, count: items.length, queued: true }, { headers });
+  }
+
   const parsed = eventSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid event" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid event" }, { status: 400, headers });
   }
 
   const source = parsed.data.source ?? "direct";
@@ -61,7 +106,7 @@ export async function POST(request: Request) {
       persisted: outcome.persisted,
       ...(outcome.persisted ? {} : { storage: outcome.mode, ...(outcome.error ? { writeError: outcome.error } : {}) }),
     },
-    { headers: { ...limit.headers, "Cache-Control": "no-store" } }
+    { headers }
   );
 }
 

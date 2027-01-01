@@ -313,6 +313,68 @@ export function trackStartOnce(name: EventName): void {
   trackEvent(name);
 }
 
+interface QueuedEvent {
+  event: EventName;
+  source: string | undefined;
+  campaign: string;
+  detail: string;
+}
+
+/**
+ * Events wait a few seconds so a visit's burst ships as one batched request
+ * (and, server-side, one coalesced store write) instead of one per event.
+ */
+const BATCH_DELAY_MS = 6000;
+const BATCH_MAX_EVENTS = 16;
+const batchQueue: QueuedEvent[] = [];
+let batchTimer: ReturnType<typeof setTimeout> | null = null;
+let batchHooksBound = false;
+
+function sendBatch(events: QueuedEvent[], viaBeacon: boolean): void {
+  if (events.length === 0) return;
+  const payload = JSON.stringify({ events });
+  try {
+    if (viaBeacon && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      const blob = new Blob([payload], { type: "application/json" });
+      if (navigator.sendBeacon("/api/events", blob)) return;
+    }
+    void fetch("/api/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // Analytics must never break a chart calculation.
+  }
+}
+
+function flushBatch(viaBeacon = false): void {
+  if (batchTimer !== null) {
+    clearTimeout(batchTimer);
+    batchTimer = null;
+  }
+  if (batchQueue.length === 0) return;
+  const batch = batchQueue.splice(0, BATCH_MAX_EVENTS);
+  sendBatch(batch, viaBeacon);
+  if (batchQueue.length >= BATCH_MAX_EVENTS) flushBatch(viaBeacon);
+  else if (batchQueue.length > 0) scheduleBatchFlush();
+}
+
+function scheduleBatchFlush(): void {
+  if (batchTimer !== null) return;
+  batchTimer = setTimeout(() => flushBatch(false), BATCH_DELAY_MS);
+}
+
+function bindBatchHooks(): void {
+  if (batchHooksBound || typeof window === "undefined") return;
+  batchHooksBound = true;
+  window.addEventListener("pagehide", () => flushBatch(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushBatch(true);
+  });
+}
+
 export function trackEvent(
   name: EventName,
   source?: string | null,
@@ -326,17 +388,15 @@ export function trackEvent(
     campaign !== undefined ? normalizeCampaign(campaign) : (session?.campaign ?? NO_CAMPAIGN);
   const normalizedDetail = normalizeDetail(detail);
   try {
-    void fetch("/api/events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        event: name,
-        source: normalizedSource,
-        campaign: normalizedCampaign,
-        detail: normalizedDetail,
-      }),
-      keepalive: true,
-    }).catch(() => undefined);
+    batchQueue.push({
+      event: name,
+      source: normalizedSource,
+      campaign: normalizedCampaign,
+      detail: normalizedDetail,
+    });
+    bindBatchHooks();
+    if (batchQueue.length >= BATCH_MAX_EVENTS) flushBatch(false);
+    else scheduleBatchFlush();
   } catch {
     // Analytics must never break a chart calculation.
   }

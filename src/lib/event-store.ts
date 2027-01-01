@@ -372,6 +372,29 @@ export async function flushEvents(): Promise<FlushOutcome> {
   });
 }
 
+export interface EventIncrement {
+  name: EventName;
+  source: EventSource;
+  campaign: string;
+  detail?: string;
+}
+
+function enqueuePending(st: StoreState, item: EventIncrement): void {
+  const key = keyFor(utcDay(), item.name, item.source, item.campaign, item.detail ?? NO_DETAIL);
+  st.pending.set(key, (st.pending.get(key) ?? 0) + 1);
+}
+
+/**
+ * Buffers increments without writing yet. The caller chooses when to flush:
+ * browser batches are coalesced into a single Blob write per short window, so
+ * one visit costs a handful of advanced operations instead of one per event.
+ */
+export function queueEvents(items: EventIncrement[]): number {
+  const st = state();
+  for (const item of items) enqueuePending(st, item);
+  return items.length;
+}
+
 export async function incrementEvent(
   name: EventName,
   source: EventSource,
@@ -406,7 +429,19 @@ export async function readEventSnapshot(params: URLSearchParams): Promise<EventS
     await runLocked(st, () => ensureLoaded(st));
   }
   await flushEvents();
-  const counts = st.mode === "blob" ? (await readBlobRaw(st)).counts : st.counts;
+  let counts: Counts;
+  let blobReadFailed = false;
+  if (st.mode === "blob") {
+    try {
+      counts = (await readBlobRaw(st)).counts;
+    } catch {
+      // A blocked or unreachable store must not turn the snapshot into a 500.
+      counts = st.counts;
+      blobReadFailed = true;
+    }
+  } else {
+    counts = st.counts;
+  }
   const { from, to } = dayRange(params);
   const byEvent: Record<string, number> = {};
   const bySource: Record<string, number> = {};
@@ -434,8 +469,9 @@ export async function readEventSnapshot(params: URLSearchParams): Promise<EventS
     rows.push({ day, event, source, campaign, detail, count });
     total += count;
   }
-  const note =
-    st.mode === "blob"
+  const note = blobReadFailed
+    ? "Durable event store unreachable right now; showing this warm instance's in-memory counters only."
+    : st.mode === "blob"
       ? "Durable anonymous aggregate counters in a private Vercel Blob file; retained for 90 days."
       : st.mode === "file"
         ? "Durable anonymous aggregate counters in a local JSON file; retained for 90 days."

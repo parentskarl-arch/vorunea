@@ -147,6 +147,28 @@ await check("/api/events aggregates campaign labels and rejects unsafe labels", 
   assert.equal(unsafe.status, 400);
 });
 
+await check("/api/events accepts a batch of events in one request and rejects bad batches", async () => {
+  const before = await (await get("/api/events")).json();
+  const batch = await post("/api/events", {
+    events: [
+      { event: "share_created", source: "direct" },
+      { event: "share_created", source: "direct" },
+      { event: "chart_generated", source: "direct" },
+    ],
+  });
+  assert.equal(batch.status, 200);
+  const body = await batch.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.count, 3);
+  const after = await (await get("/api/events")).json();
+  assert.equal(after.byEvent.share_created, (before.byEvent.share_created ?? 0) + 2);
+  assert.equal(after.byEvent.chart_generated, (before.byEvent.chart_generated ?? 0) + 1);
+  const bad = await post("/api/events", { events: [{ event: "not_a_real_event" }] });
+  assert.equal(bad.status, 400);
+  const pii = await post("/api/events", { events: [{ event: "share_created", birthDate: "1990-01-01" }] });
+  assert.equal(pii.status, 400);
+});
+
 // 8. Event API rejects unknown event names, PII fields and oversized payloads
 await check("/api/events rejects unknown events, PII and oversized payloads", async () => {
   const badEvent = await post("/api/events", { event: "birth_date_leak" });
@@ -156,7 +178,7 @@ await check("/api/events rejects unknown events, PII and oversized payloads", as
   const huge = await fetch(`${BASE}/api/events`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ event: "chart_generated", pad: "x".repeat(2000) }),
+    body: JSON.stringify({ event: "chart_generated", pad: "x".repeat(5000) }),
   });
   assert.equal(huge.status, 413);
 });
