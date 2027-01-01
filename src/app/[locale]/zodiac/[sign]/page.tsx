@@ -8,7 +8,8 @@ import { ZODIAC_QUESTION_UI } from "@/features/zodiac/questions";
 import { ZodiacQuestionCard } from "@/components/astrology/ZodiacQuestionCard";
 import { routing } from "@/i18n/routing";
 import type { Locale, ZodiacSignId } from "@/types";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, ogImagePath } from "@/lib/seo";
+import { SIGN_HOROSCOPE_COPY, fillSignCopy } from "@/features/horoscope/sign-pages-copy";
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
@@ -31,6 +32,7 @@ export async function generateMetadata({
     path: `/zodiac/${sign}`,
     title: lang === "zh" ? `${name} · 性格、日期与今日运势 · Vorunea` : `${name} — Traits, Dates & Daily Horoscope · Vorunea`,
     description: ZODIAC_PROFILES[sign as ZodiacSignId].overview[locale === "zh" ? "zh" : "en"],
+    image: ogImagePath(`zodiac-${sign}`, lang),
   });
 }
 
@@ -48,6 +50,7 @@ export default async function ZodiacSignPage({
   const profile = ZODIAC_PROFILES[id];
   const lang: Locale = locale === "zh" ? "zh" : "en";
   const t = await getTranslations("ZodiacPage");
+  const signCopy = SIGN_HOROSCOPE_COPY[lang];
   const names = await getTranslations("Zodiac.names");
   const ui = ZODIAC_QUESTION_UI[lang];
 
@@ -137,10 +140,22 @@ export default async function ZodiacSignPage({
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
-          href={`/horoscope#${id}`}
+          href={`/horoscope/${id}`}
           className="rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)]"
         >
           {ui.dailyLink}
+        </Link>
+        <Link
+          href={`/horoscope/weekly/${id}`}
+          className="rounded-full border border-[var(--border-subtle)] px-6 py-3 text-sm text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+        >
+          {fillSignCopy(signCopy.switchToWeekly, { sign: names(id) })}
+        </Link>
+        <Link
+          href={`/horoscope/monthly/${id}`}
+          className="rounded-full border border-[var(--border-subtle)] px-6 py-3 text-sm text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+        >
+          {fillSignCopy(signCopy.switchToMonthly, { sign: names(id) })}
         </Link>
         <Link
           href="/birth-chart"

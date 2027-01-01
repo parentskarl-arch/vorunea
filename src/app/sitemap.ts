@@ -1,40 +1,124 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { ZODIAC_ORDER } from "@/features/birth-chart/calculator";
-import { getAllSlugs } from "@/features/journal/content";
+import { getAllSlugs, getCalendarEntries, getEntryBySlug, getJournalEntries } from "@/features/journal/content";
+import type { Locale } from "@/types";
+
+/** Bump when copy or layout of the evergreen landing pages changes. */
+const EVERGREEN_REVISED = "2027-01-01";
+/** Stable revision date for the legal pages. */
+const LEGAL_REVISED = "2026-12-29";
+
+/** Monday of the ISO week containing `date` (YYYY-MM-DD). */
+function mondayOf(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  const weekday = (d.getUTCDay() + 6) % 7; // Monday = 0
+  d.setUTCDate(d.getUTCDate() - weekday);
+  return d.toISOString().slice(0, 10);
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
-  const paths = [
-    "",
-    "/horoscope",
-    "/horoscope/weekly",
-    "/horoscope/monthly",
-    "/daily-draw",
-    "/birth-chart",
-    "/ai-astrologer",
-    "/compatibility",
-    "/zodiac",
-    "/journal",
-    "/cosmic-calendar",
-    ...getAllSlugs().map((slug) => `/journal/${slug}`),
-    "/start",
-    "/privacy",
-    "/terms",
-    ...ZODIAC_ORDER.map((sign) => `/zodiac/${sign}`),
+  const today = new Date().toISOString().slice(0, 10);
+  const weekStart = mondayOf(today);
+  const monthStart = `${today.slice(0, 7)}-01`;
+
+  function latestDate(lang: Locale, kind: "article" | "calendar"): string {
+    const entries = kind === "article" ? getJournalEntries(lang) : getCalendarEntries(lang);
+    return entries[0]?.date ?? today;
+  }
+
+  const paths: Array<{
+    path: string;
+    lastModified: string;
+    changeFrequency: "daily" | "weekly" | "monthly";
+    priority: number;
+  }> = [
+    { path: "", lastModified: today, changeFrequency: "daily", priority: 1 },
+    { path: "/horoscope", lastModified: today, changeFrequency: "daily", priority: 0.8 },
+    { path: "/horoscope/weekly", lastModified: weekStart, changeFrequency: "weekly", priority: 0.7 },
+    { path: "/horoscope/monthly", lastModified: monthStart, changeFrequency: "monthly", priority: 0.7 },
+    // Per-sign daily / weekly / monthly long-tail pages.
+    ...ZODIAC_ORDER.map((sign) => ({
+      path: `/horoscope/${sign}`,
+      lastModified: today,
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    })),
+    ...ZODIAC_ORDER.map((sign) => ({
+      path: `/horoscope/weekly/${sign}`,
+      lastModified: weekStart,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    ...ZODIAC_ORDER.map((sign) => ({
+      path: `/horoscope/monthly/${sign}`,
+      lastModified: monthStart,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+    { path: "/daily-draw", lastModified: today, changeFrequency: "daily", priority: 0.8 },
+    { path: "/birth-chart", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.9 },
+    { path: "/ai-astrologer", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.7 },
+    { path: "/compatibility", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.7 },
+    { path: "/zodiac", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.7 },
+    ...ZODIAC_ORDER.map((sign) => ({
+      path: `/zodiac/${sign}`,
+      lastModified: EVERGREEN_REVISED,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+    { path: "/journal", lastModified: today, changeFrequency: "weekly", priority: 0.7 },
+    { path: "/cosmic-calendar", lastModified: today, changeFrequency: "weekly", priority: 0.7 },
+    { path: "/start", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.5 },
+    { path: "/privacy", lastModified: LEGAL_REVISED, changeFrequency: "monthly", priority: 0.3 },
+    { path: "/terms", lastModified: LEGAL_REVISED, changeFrequency: "monthly", priority: 0.3 },
   ];
-  const now = new Date();
-  return routing.locales.flatMap((locale) =>
-    paths.map((path) => ({
-      url: `${base}/${locale}${path}`,
-      lastModified: now,
-      changeFrequency: path === "" || path === "/horoscope" ? "daily" : "weekly",
-      priority: path === "" ? 1 : path === "/birth-chart" ? 0.9 : 0.7,
-      alternates: {
-        languages: Object.fromEntries(
-          routing.locales.map((l) => [l, `${base}/${l}${path}`])
-        ),
-      },
-    }))
-  );
+
+  const staticEntries: MetadataRoute.Sitemap = routing.locales.flatMap((locale) => {
+    const lang: Locale = locale === "zh" ? "zh" : "en";
+    return paths.map((entry) => {
+      // Home / horoscope / daily-draw change every day; journal and calendar
+      // indexes follow the newest entry; everything else keeps its revision date.
+      let lastModified = entry.lastModified;
+      if (entry.path === "/journal") lastModified = latestDate(lang, "article");
+      if (entry.path === "/cosmic-calendar") lastModified = latestDate(lang, "calendar");
+      return {
+        url: `${base}/${locale}${entry.path}`,
+        lastModified,
+        changeFrequency: entry.changeFrequency,
+        priority: entry.priority,
+        alternates: {
+          languages: Object.fromEntries(
+            routing.locales.map((l) => [l, `${base}/${l}${entry.path}`])
+          ),
+        },
+      };
+    });
+  });
+
+  // Journal articles and monthly sky notes: one entry per locale with that
+  // locale's own publish date.
+  const journalEntries: MetadataRoute.Sitemap = routing.locales.flatMap((locale) => {
+    const lang: Locale = locale === "zh" ? "zh" : "en";
+    return getAllSlugs().flatMap((slug) => {
+      const entry = getEntryBySlug(slug, lang);
+      if (!entry) return [];
+      return [
+        {
+          url: `${base}/${locale}/journal/${slug}`,
+          lastModified: entry.date,
+          changeFrequency: "monthly" as const,
+          priority: 0.6,
+          alternates: {
+            languages: Object.fromEntries(
+              routing.locales.map((l) => [l, `${base}/${l}/journal/${slug}`])
+            ),
+          },
+        },
+      ];
+    });
+  });
+
+  return [...staticEntries, ...journalEntries];
 }

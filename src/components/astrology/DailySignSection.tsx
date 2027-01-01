@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { SIGN_HOROSCOPE_COPY, fillSignCopy } from "@/features/horoscope/sign-pages-copy";
 import { DAILY_UI } from "@/features/horoscope/daily-ui";
 import { isKnownSign, onSignChange, readStoredSign } from "@/lib/sign-preference";
 import type { Locale, ZodiacSignId } from "@/types";
@@ -42,6 +43,7 @@ export function DailySignSection({
   cards: DailySignCard[];
 }) {
   const t = useTranslations("HoroscopePage");
+  const signCopy = SIGN_HOROSCOPE_COPY[locale];
   const zodiac = useTranslations("ZodiacPage");
   const copy = DAILY_UI[locale];
   const [active, setActive] = useState<ZodiacSignId | null>(initialSign);
@@ -148,6 +150,12 @@ export function DailySignSection({
                 <span>
                   {zodiac("elementLabel")}: {card.elementName} · {card.modalityName}
                 </span>
+                <Link
+                  href={`/horoscope/${card.id}`}
+                  className="text-[var(--accent)] hover:underline"
+                >
+                  {fillSignCopy(signCopy.switchToDaily, { sign: card.name })} →
+                </Link>
               </div>
             </article>
           );

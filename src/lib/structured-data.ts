@@ -170,7 +170,7 @@ export function articleStructuredData({
     datePublished,
     dateModified: datePublished,
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
-    image: [`${base}/og/og-${lang}.png`],
+    image: [`${base}/og/journal-${slug}-${lang}.jpg`],
     articleSection: section,
     author: { "@id": `${base}/#organization` },
     publisher: { "@id": `${base}/#organization` },

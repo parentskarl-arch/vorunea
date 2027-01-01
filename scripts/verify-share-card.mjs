@@ -199,9 +199,12 @@ check("Mobile save flow uses preview/share sheet instead of an album-less downlo
   assert.ok(/if \(isIOSDevice\(\)\) \{/.test(chartButtons), "iOS save must branch explicitly");
   assert.ok(chartButtons.includes("setNotice(mobileCopy.longPressOnly);\n        return;"), "iOS must fall back to the long-press hint");
   const compatButtons = read("src/components/astrology/ShareCompatibilityButtons.tsx");
-  for (const needle of ["isTouchDevice", "data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "svgToPngAsset"]) {
+  for (const needle of ["isTouchDevice", "data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "svgToPngAsset", "previewDataUrl", "triggerDataUrlDownload", "jpegFileName", "share-preview-img", "overflow-y-auto overscroll-contain", "min-h-full items-center justify-center p-4", "detectShareSupport"]) {
     assert.ok(compatButtons.includes(needle), `compatibility share missing ${needle}`);
   }
+  assert.ok(compatButtons.includes("setPreviewUrl(next.previewDataUrl)"), "compatibility preview must use the compact JPEG");
+  assert.ok(compatButtons.includes("triggerDataUrlDownload(asset.previewDataUrl, albumFileName)"), "compatibility album button must download via data: URL");
+  assert.ok(!compatButtons.includes("triggerPngDownload(pngBlob"), "compatibility album save must not rely on blob: download on phones");
   const drawPanel = read("src/components/astrology/DailyDrawPanel.tsx");
   for (const needle of ["data-mobile-save-hint", "handleSaveToAlbum", "isIOSDevice", "isInAppBrowser", "svgToPngAsset"]) {
     assert.ok(drawPanel.includes(needle), `daily draw missing ${needle}`);

@@ -7,7 +7,7 @@ import { NextStepCard } from "@/components/astrology/NextStepCard";
 import { getAllSlugs, getEntryBySlug, getRelatedEntries } from "@/features/journal/content";
 import { JOURNAL_COPY } from "@/features/journal/copy";
 import type { Locale } from "@/types";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, ogImagePath } from "@/lib/seo";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { articleStructuredData, serializeJsonLd } from "@/lib/structured-data";
 
@@ -32,6 +32,7 @@ export async function generateMetadata({
     path: `/journal/${slug}`,
     title: `${entry.title} · Vorunea`,
     description: entry.excerpt,
+    image: ogImagePath(`journal-${slug}`, lang),
   });
 }
 

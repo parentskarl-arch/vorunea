@@ -22,6 +22,7 @@ import { NextStepCard } from "@/components/astrology/NextStepCard";
 import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker";
 import type { Locale } from "@/types";
 import { pageMetadata } from "@/lib/seo";
+import { SIGN_HOROSCOPE_COPY, fillSignCopy } from "@/features/horoscope/sign-pages-copy";
 
 const MAX_LOOKBACK_WEEKS = 12;
 const FOCUS_STEPS = [1, 2, 3, 4, 5] as const;
@@ -60,6 +61,7 @@ export default async function WeeklyHoroscopePage({
 
   const sky = computeWeeklySky(date);
   const t = await getTranslations("WeeklyPage");
+  const signCopy = SIGN_HOROSCOPE_COPY[lang];
   const names = await getTranslations("Zodiac.names");
   const zodiac = await getTranslations("ZodiacPage");
   const planetNames = await getTranslations("ZodiacPage.planetNames");
@@ -196,6 +198,12 @@ export default async function WeeklyHoroscopePage({
               <div className="mt-4 flex flex-wrap gap-4 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--muted)]">
                 <span>{zodiac("luckyColorLabel")}: {profile.lucky.color[lang]}</span>
                 <span>{zodiac("elementLabel")}: {zodiac(`elementNames.${ZODIAC_ELEMENTS[sign]}`)} · {zodiac(`modalityNames.${ZODIAC_MODALITIES[sign]}`)}</span>
+                <Link
+                  href={`/horoscope/weekly/${sign}`}
+                  className="text-[var(--accent)] hover:underline"
+                >
+                  {fillSignCopy(signCopy.switchToWeekly, { sign: names(sign) })} →
+                </Link>
               </div>
             </article>
           );

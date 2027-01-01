@@ -35,9 +35,12 @@ import {
   isInAppBrowser,
   isIOSDevice,
   isTouchDevice,
+  jpegFileName,
   svgToPngAsset,
+  triggerDataUrlDownload,
   triggerPngDownload,
   sharePng,
+  type PngAsset,
 } from "@/features/birth-chart/share-image";
 import { MOBILE_SAVE_COPY } from "@/features/share/mobile-save";
 import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
@@ -77,7 +80,7 @@ export function DailyDrawPanel() {
   const [indexes, setIndexes] = useState<number[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
   const [shareOpen, setShareOpen] = useState(false);
-  const [shareBlob, setShareBlob] = useState<Blob | null>(null);
+  const [shareAsset, setShareAsset] = useState<PngAsset | null>(null);
   const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
   const [shareBusy, setShareBusy] = useState(false);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
@@ -239,9 +242,10 @@ export function DailyDrawPanel() {
     setShareNotice(null);
     try {
       const asset = await svgToPngAsset(buildDailyDrawCardSvg(latest, locale));
-      setShareBlob(asset.blob);
-      // data: URL preview so phones can long-press to save the image.
-      setSharePreviewUrl(asset.dataUrl);
+      setShareAsset(asset);
+      // JPEG data: URL preview so phones can long-press to save it, and it
+      // stays under the ~1 MB base64 image limit of Huawei Browser / ArkWeb.
+      setSharePreviewUrl(asset.previewDataUrl);
       setShareOpen(true);
     } catch {
       setNotice({ kind: "error", text: t("shareFailed") });
@@ -251,8 +255,8 @@ export function DailyDrawPanel() {
   }
 
   async function handleNativeShare() {
-    if (!shareBlob) return;
-    const result = await sharePng(shareBlob, dailyDrawFileName(locale), "Vorunea", shareText, shareUrl);
+    if (!shareAsset) return;
+    const result = await sharePng(shareAsset.blob, dailyDrawFileName(locale), "Vorunea", shareText, shareUrl);
     if (result === "files" || result === "text") {
       trackEvent("share_created", null, null, "daily_card");
       closeShare();
@@ -264,28 +268,37 @@ export function DailyDrawPanel() {
   }
 
   async function handleSaveToAlbum() {
-    if (!shareBlob) return;
+    if (!shareAsset) return;
+    const fileName = dailyDrawFileName(locale);
     if (isInAppBrowser()) {
-      // WeChat-style webviews block blob downloads and have no usable share
+      // WeChat-style webviews block downloads and have no usable share
       // sheet; the preview is a data: URL, so long-press is the working path.
       setShareNotice(mobileCopy.longPressOnly);
       return;
     }
-    // iOS share sheet has a built-in “Save Image” action that lands in Photos.
-    if (isIOSDevice() && detectShareSupport(dailyDrawFileName(locale)).canShareFiles) {
-      const result = await sharePng(shareBlob, dailyDrawFileName(locale), "Vorunea", shareText, shareUrl);
-      if (result === "files") {
-        trackEvent("share_created", null, null, "daily_card");
-        closeShare();
-        return;
+    if (isIOSDevice()) {
+      // iOS share sheet has a built-in "Save Image" action that lands in Photos.
+      if (detectShareSupport(fileName).canShareFiles) {
+        const result = await sharePng(shareAsset.blob, fileName, "Vorunea", shareText, shareUrl);
+        if (result === "files") {
+          trackEvent("share_created", null, null, "daily_card");
+          closeShare();
+          return;
+        }
+        if (result === "cancelled") {
+          setShareNotice(tShare("cancelled"));
+          return;
+        }
       }
-      if (result === "cancelled") {
-        setShareNotice(tShare("cancelled"));
-        return;
-      }
+      // data:/blob: downloads never reach the iOS photo library; the preview
+      // (JPEG data: URL) is long-press savable in Safari, so point there.
+      setShareNotice(mobileCopy.longPressOnly);
+      return;
     }
-    // Android browsers (and iOS fallbacks) save downloads into a gallery-visible folder.
-    triggerPngDownload(shareBlob, dailyDrawFileName(locale));
+    // Android / HarmonyOS: blob: URL downloads can be dropped by Huawei Browser
+    // on HarmonyOS (ArkWeb), so download the compact JPEG straight from its
+    // data: URL. The click runs inside the gesture handler.
+    triggerDataUrlDownload(shareAsset.previewDataUrl, jpegFileName(fileName));
     setShareNotice(mobileCopy.downloadStarted);
   }
 
@@ -582,9 +595,9 @@ export function DailyDrawPanel() {
         )}
       </section>
 
-      {shareOpen && sharePreviewUrl && shareBlob && (
+      {shareOpen && sharePreviewUrl && shareAsset && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4"
+          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80"
           role="dialog"
           aria-modal="true"
           aria-label={t("shareModalTitle")}
@@ -592,95 +605,102 @@ export function DailyDrawPanel() {
             if (e.target === e.currentTarget) closeShare();
           }}
         >
-          <div className="w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] bg-[#0B1023] p-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-[var(--accent-soft)]">{t("shareModalTitle")}</p>
-              <button
-                type="button"
-                onClick={closeShare}
-                className="min-h-9 rounded-full border border-[var(--border-subtle)] px-3 text-xs text-[var(--muted)] hover:text-[var(--foreground)]"
-              >
-                {tShare("close")}
-              </button>
-            </div>
-            <div className="mt-3 flex justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={sharePreviewUrl}
-                alt={t("shareModalTitle")}
-                className="max-h-[52vh] w-auto rounded-2xl border border-[var(--border-subtle)]"
+          <div
+            className="flex min-h-full items-center justify-center p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeShare();
+            }}
+          >
+            <div className="w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] bg-[#0B1023] p-4 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-[var(--accent-soft)]">{t("shareModalTitle")}</p>
+                <button
+                  type="button"
+                  onClick={closeShare}
+                  className="min-h-9 rounded-full border border-[var(--border-subtle)] px-3 text-xs text-[var(--muted)] hover:text-[var(--foreground)]"
+                >
+                  {tShare("close")}
+                </button>
+              </div>
+              <div className="mt-3 flex justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={sharePreviewUrl}
+                  alt={t("shareModalTitle")}
+                  className="share-preview-img w-auto rounded-2xl border border-[var(--border-subtle)]"
+                />
+              </div>
+              {touch ? (
+                <p
+                  data-mobile-save-hint
+                  className="mt-3 rounded-2xl bg-[var(--accent)]/10 px-3 py-2 text-center text-xs font-medium leading-5 text-[var(--accent)]"
+                >
+                  {mobileCopy.hint}
+                </p>
+              ) : (
+                <p className="mt-3 text-center text-[11px] leading-5 text-[var(--muted)]">{t("shareHint")}</p>
+              )}
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                {touch ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveToAlbum()}
+                      className="min-h-11 rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e]"
+                    >
+                      {mobileCopy.album}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerDataUrlDownload(shareAsset.previewDataUrl, jpegFileName(dailyDrawFileName(locale)));
+                        setShareNotice(t("shareSaved"));
+                      }}
+                      className="min-h-11 rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
+                    >
+                      {t("shareSaveImage")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerPngDownload(shareAsset.blob, dailyDrawFileName(locale));
+                        setShareNotice(t("shareSaved"));
+                      }}
+                      className="min-h-11 rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
+                    >
+                      {t("shareSaveImage")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNativeShare}
+                      className="min-h-11 rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e]"
+                    >
+                      {tShare("share")}
+                    </button>
+                  </>
+                )}
+              </div>
+              {shareNotice && (
+                <p className="mt-2 text-center text-[11px] text-[var(--accent-soft)]" role="status">
+                  {shareNotice}
+                </p>
+              )}
+              <SharePlatformRow
+                audience={audience}
+                shareText={shareText}
+                url={shareUrl}
+                detail="daily_card"
+                onSaveImage={() => {
+                  if (touch) void handleSaveToAlbum();
+                  else triggerPngDownload(shareAsset.blob, dailyDrawFileName(locale));
+                }}
+                guideWeChatKey="guideDrawWeChat"
+                guideRedbookKey="guideDrawRedbook"
               />
             </div>
-            {touch ? (
-              <p
-                data-mobile-save-hint
-                className="mt-3 rounded-2xl bg-[var(--accent)]/10 px-3 py-2 text-center text-xs font-medium leading-5 text-[var(--accent)]"
-              >
-                {mobileCopy.hint}
-              </p>
-            ) : (
-              <p className="mt-3 text-center text-[11px] leading-5 text-[var(--muted)]">{t("shareHint")}</p>
-            )}
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              {touch ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void handleSaveToAlbum()}
-                    className="min-h-11 rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e]"
-                  >
-                    {mobileCopy.album}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerPngDownload(shareBlob, dailyDrawFileName(locale));
-                      setShareNotice(t("shareSaved"));
-                    }}
-                    className="min-h-11 rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
-                  >
-                    {t("shareSaveImage")}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerPngDownload(shareBlob, dailyDrawFileName(locale));
-                      setShareNotice(t("shareSaved"));
-                    }}
-                    className="min-h-11 rounded-full border border-[var(--accent)]/60 px-3 py-2 text-xs text-[var(--accent)] hover:bg-[var(--accent)]/10"
-                  >
-                    {t("shareSaveImage")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleNativeShare}
-                    className="min-h-11 rounded-full bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0b0f1e]"
-                  >
-                    {tShare("share")}
-                  </button>
-                </>
-              )}
-            </div>
-            {shareNotice && (
-              <p className="mt-2 text-center text-[11px] text-[var(--accent-soft)]" role="status">
-                {shareNotice}
-              </p>
-            )}
-            <SharePlatformRow
-              audience={audience}
-              shareText={shareText}
-              url={shareUrl}
-              detail="daily_card"
-              onSaveImage={() => {
-                if (touch) void handleSaveToAlbum();
-                else triggerPngDownload(shareBlob, dailyDrawFileName(locale));
-              }}
-              guideWeChatKey="guideDrawWeChat"
-              guideRedbookKey="guideDrawRedbook"
-            />
           </div>
         </div>
       )}

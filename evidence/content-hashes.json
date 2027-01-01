@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2026-12-31T17:08:00.129Z",
-  "gitHead": "69de620295d3ab6d54c4c7d7ce2b8fc98cf885c2",
+  "generatedAt": "2027-01-01T00:08:54.574Z",
+  "gitHead": "e052684fcf9afae115cf8e69f7819c8c518e079c",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
-  "assetCount": 26,
-  "aggregateSha256": "2e451c63570f6e03f5961cc08695e81816168957c28ace9f2674d0d7a7f8d198",
+  "assetCount": 27,
+  "aggregateSha256": "ec1222cc77025e3c658a4a1aff3114edcedb85676d99995ca5b7f405e4f49fcc",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -35,6 +35,11 @@
       "path": "src/features/horoscope/period-reading.ts",
       "bytes": 15662,
       "sha256": "122ff6ee12d614a17826fdccf8336b612dc711bbf817ec16e4e246a2309ab619"
+    },
+    {
+      "path": "src/features/horoscope/sign-pages-copy.ts",
+      "bytes": 3908,
+      "sha256": "5f960dfb4e01fe4a7f310de8d1003af6d5446f55ce83c5c4c926844e08d52235"
     },
     {
       "path": "src/features/ai-reading/knowledge.ts",
