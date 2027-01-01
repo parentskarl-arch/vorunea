@@ -46,6 +46,21 @@ check("all four interpretation surfaces are wired to the feedback control", () =
   assert.equal((astrologer.match(/<AccuracyFeedback/g) ?? []).length, 2);
 });
 
+check("feedback appears only after choosing a specific question or result, never on the overview", () => {
+  const detailsStart = astrologer.indexOf("data-reading-section={section.id}");
+  assert.ok(detailsStart > 0, "reading sections not found");
+  const detailsEnd = astrologer.indexOf("</details>", detailsStart);
+  assert.ok(detailsEnd > detailsStart, "reading section closing tag not found");
+  const sectionBlock = astrologer.slice(detailsStart, detailsEnd);
+  assert.ok(sectionBlock.includes('surface="astrologer_reading"'), "feedback must sit inside an expanded reading section");
+  const disclaimerPos = astrologer.indexOf("{reading.disclaimer}");
+  const overviewTail = astrologer.slice(detailsEnd, disclaimerPos);
+  assert.ok(!overviewTail.includes("<AccuracyFeedback"), "overview bottom must not show feedback before a question is chosen");
+  assert.ok(astrologer.includes('surface="astrologer_answer"'), "chosen-question answers must keep feedback");
+  assert.ok(careerPanel.indexOf('surface="career_view"') > careerPanel.indexOf("view.talent"));
+  assert.ok(dailyDraw.indexOf('surface="daily_card"') > dailyDraw.indexOf("latest.line"));
+});
+
 check("local memory stores only anonymous fingerprints and votes", () => {
   assert.ok(store.includes('const STORAGE_KEY = "vorunea.feedback.v1"'));
   assert.ok(store.includes("export function saveVote("));

@@ -285,6 +285,12 @@ export function AstrologerPanel() {
                       {section.title}
                     </summary>
                     <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
+                    <AccuracyFeedback
+                      surface="astrologer_reading"
+                      content={section.body}
+                      locale={locale}
+                      className="mt-4"
+                    />
                   </details>
                 ))}
                 <details className="rounded-2xl border border-[var(--border-subtle)] px-4 py-3">
@@ -302,14 +308,7 @@ export function AstrologerPanel() {
                 </details>
               </div>
 
-              <AccuracyFeedback
-                surface="astrologer_reading"
-                content={`${reading.headline}|${reading.growth}|${reading.sections.map((s) => s.body).join("|")}`}
-                locale={locale}
-                className="mt-6"
-              />
-
-              <p className="mt-4 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
+              <p className="mt-6 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
             </article>
           )}
 
