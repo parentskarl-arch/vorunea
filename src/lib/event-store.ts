@@ -154,11 +154,20 @@ async function redisPipeline(cfg: RedisConfig, commands: unknown[][]): Promise<R
 async function readRedisRaw(cfg: RedisConfig): Promise<Counts> {
   const [reply] = await redisPipeline(cfg, [["HGETALL", REDIS_KEY]]);
   const raw = reply?.result;
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return new Map();
   const out: Record<string, number> = {};
-  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    const n = typeof value === "number" ? value : Number(value);
-    if (Number.isSafeInteger(n) && n >= 1) out[key] = n;
+  // Upstash /pipeline returns HGETALL as a flat [field, value, ...] array;
+  // handle the object form too so both REST variants work.
+  if (Array.isArray(raw)) {
+    for (let i = 0; i + 1 < raw.length; i += 2) {
+      const key = raw[i];
+      const n = typeof raw[i + 1] === "number" ? raw[i + 1] : Number(raw[i + 1]);
+      if (typeof key === "string" && Number.isSafeInteger(n) && n >= 1) out[key] = n;
+    }
+  } else if (raw && typeof raw === "object") {
+    for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+      const n = typeof value === "number" ? value : Number(value);
+      if (Number.isSafeInteger(n) && n >= 1) out[key] = n;
+    }
   }
   return sanitizeCounts(out);
 }
