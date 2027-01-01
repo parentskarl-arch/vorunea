@@ -28,7 +28,7 @@ async function check(name, fn) {
   }
 }
 
-const TARGETS = ["horoscope", "daily_draw", "birth_chart", "astrologer", "compatibility", "weekly", "monthly"];
+const TARGETS = ["horoscope", "daily_draw", "birth_chart", "astrologer", "career", "compatibility", "weekly", "monthly"];
 
 await check("next step follows the spine: draw → chart → astrologer → compatibility → weekly", () => {
   const empty = { last: {}, done: {} };
@@ -41,7 +41,7 @@ await check("next step follows the spine: draw → chart → astrologer → comp
 
   const chartAndAi = { last: {}, done: { birth_chart: "2027-01-01", astrologer: "2027-01-02" } };
   assert.deepEqual(pickNextStep("daily_draw", chartAndAi), { target: "compatibility", secondary: "astrologer" });
-  assert.deepEqual(pickNextStep("astrologer", chartAndAi), { target: "compatibility", secondary: "daily_draw" });
+  assert.deepEqual(pickNextStep("astrologer", chartAndAi), { target: "career", secondary: "compatibility" });
 
   const all = {
     last: {},
@@ -49,8 +49,8 @@ await check("next step follows the spine: draw → chart → astrologer → comp
   };
   assert.deepEqual(pickNextStep("daily_draw", all), { target: "weekly", secondary: null });
   assert.deepEqual(pickNextStep("horoscope", all), { target: "daily_draw", secondary: null });
-  assert.deepEqual(pickNextStep("weekly", all), { target: "daily_draw", secondary: "monthly" });
-  assert.deepEqual(pickNextStep("monthly", all), { target: "daily_draw", secondary: "weekly" });
+  assert.deepEqual(pickNextStep("weekly", all), { target: "daily_draw", secondary: "career" });
+  assert.deepEqual(pickNextStep("monthly", all), { target: "daily_draw", secondary: "career" });
   assert.deepEqual(pickNextStep("article", empty), { target: "birth_chart", secondary: "daily_draw" });
 
   // Secondary never repeats the primary target.
@@ -72,6 +72,7 @@ await check("next step links carry the cross_next campaign tag", () => {
   assert.equal(nextStepHref("birth_chart"), "/birth-chart?utm_campaign=cross_next_birth_chart");
   assert.equal(nextStepHref("astrologer"), "/ai-astrologer?utm_campaign=cross_next_astrologer");
   assert.equal(nextStepHref("compatibility"), "/compatibility?utm_campaign=cross_next_compatibility");
+  assert.equal(nextStepHref("career"), "/birth-chart?utm_campaign=cross_next_career#career-view");
 });
 
 await check("next-step copy is native in both locales and never predicts", () => {

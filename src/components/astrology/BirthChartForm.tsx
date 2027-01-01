@@ -253,6 +253,12 @@ export function BirthChartForm() {
       const chartResult = data as BirthChartResult;
       setResult(chartResult);
       window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+      // Career-lens deep links arrive before the result exists; land on the career card once rendered.
+      if (window.location.hash === "#career-view") {
+        window.requestAnimationFrame(() => {
+          document.getElementById("career-view")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
       writeSessionProfile(currentProfile(dstChoice));
       // Hand the Sun sign to the horoscope so the daily page opens on "their" card.
       if (isKnownSign(chartResult.chart.sunSign)) writeStoredSign(chartResult.chart.sunSign);

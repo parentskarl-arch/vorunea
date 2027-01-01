@@ -137,6 +137,7 @@ export function CareerViewPanel({
 
   return (
     <section
+      id="career-view"
       data-career-view
       className="rounded-3xl border border-[var(--accent)]/35 bg-[var(--surface)] p-6 sm:p-8"
     >

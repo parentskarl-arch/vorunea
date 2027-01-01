@@ -15,6 +15,7 @@ export type NextStepTarget =
   | "daily_draw"
   | "birth_chart"
   | "astrologer"
+  | "career"
   | "compatibility"
   | "weekly"
   | "monthly";
@@ -31,6 +32,7 @@ const PATHS: Record<NextStepTarget, string> = {
   daily_draw: "/daily-draw",
   birth_chart: "/birth-chart",
   astrologer: "/ai-astrologer",
+  career: "/birth-chart",
   compatibility: "/compatibility",
   weekly: "/horoscope/weekly",
   monthly: "/horoscope/monthly",
@@ -38,7 +40,8 @@ const PATHS: Record<NextStepTarget, string> = {
 
 /** Link href for a next-step target, tagged for campaign attribution. */
 export function nextStepHref(target: NextStepTarget): string {
-  return `${PATHS[target]}?utm_campaign=cross_next_${target}`;
+  const anchor = target === "career" ? "#career-view" : "";
+  return `${PATHS[target]}?utm_campaign=cross_next_${target}${anchor}`;
 }
 
 export function nextStepPath(target: NextStepTarget): string {
@@ -68,21 +71,21 @@ export function pickNextStep(current: NextStepSource, journey: JourneyState): Ne
     case "birth_chart":
       if (!astrologer) return { target: "astrologer", secondary: "compatibility" };
       if (!compatibility) return { target: "compatibility", secondary: "astrologer" };
-      return { target: "daily_draw", secondary: "weekly" };
+      return { target: "career", secondary: "daily_draw" };
     case "astrologer":
-      if (!compatibility) return { target: "compatibility", secondary: "daily_draw" };
-      return { target: "daily_draw", secondary: "weekly" };
+      if (!compatibility) return { target: "career", secondary: "compatibility" };
+      return { target: "career", secondary: "daily_draw" };
     case "compatibility":
       if (!astrologer) return { target: "astrologer", secondary: "daily_draw" };
-      return { target: "daily_draw", secondary: "weekly" };
+      return { target: "career", secondary: "daily_draw" };
     case "weekly":
       if (!chart) return { target: "birth_chart", secondary: "monthly" };
       if (!astrologer) return { target: "astrologer", secondary: "monthly" };
-      return { target: "daily_draw", secondary: "monthly" };
+      return { target: "daily_draw", secondary: "career" };
     case "monthly":
       if (!chart) return { target: "birth_chart", secondary: "weekly" };
       if (!astrologer) return { target: "astrologer", secondary: "weekly" };
-      return { target: "daily_draw", secondary: "weekly" };
+      return { target: "daily_draw", secondary: "career" };
     case "article":
       if (!chart) return { target: "birth_chart", secondary: "daily_draw" };
       return { target: "daily_draw", secondary: "astrologer" };

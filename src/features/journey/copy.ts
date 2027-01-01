@@ -52,6 +52,11 @@ export const JOURNEY_UI: Record<Locale, JourneyCopy> = {
         body: "那些反复冒出来的问题、卡了很久的地方，把星盘交给 AI 占星师，用你自己的话问一句。",
         cta: "问问 AI 占星师 →",
       },
+      career: {
+        title: "这些特质，放到工作里是什么样？",
+        body: "中天、十宫、六宫和土星，看的是你做事的路数、习惯的工作节奏和长期成长。出生星盘结果页里有一份独立的职场视角，还能生成一张职场分享卡。",
+        cta: "看看我的职场隐藏天赋 →",
+      },
       compatibility: {
         title: "把这张盘放到另一个人旁边",
         body: "合盘看的是两张盘之间的角度：哪里天生合拍，哪里需要提前说清楚。不用注册，对方也不用有账号。",
@@ -73,6 +78,7 @@ export const JOURNEY_UI: Record<Locale, JourneyCopy> = {
       daily_draw: "今日星签 →",
       birth_chart: "出生星盘 →",
       astrologer: "AI 占星师 →",
+      career: "职场视角 →",
       compatibility: "爱情合盘 →",
       weekly: "本周运势 →",
       monthly: "本月运势 →",
@@ -107,6 +113,11 @@ export const JOURNEY_UI: Record<Locale, JourneyCopy> = {
         body: "That question that keeps coming back, the spot you have been stuck on — hand your chart to the AI astrologer and ask it in your own words.",
         cta: "Ask the AI astrologer →",
       },
+      career: {
+        title: "What does your chart look like at work?",
+        body: "The Midheaven, 10th and 6th houses and Saturn point to how you work, the rhythm you settle into, and how you grow over time. Your birth-chart result includes a separate career view and a shareable career card.",
+        cta: "See my hidden work strengths →",
+      },
       compatibility: {
         title: "Put this chart next to someone else's",
         body: "Synastry reads the angles between two charts: where you click without effort, and where a heads-up helps. No sign-up, and they do not need an account.",
@@ -128,6 +139,7 @@ export const JOURNEY_UI: Record<Locale, JourneyCopy> = {
       daily_draw: "Today's card →",
       birth_chart: "Birth chart →",
       astrologer: "AI astrologer →",
+      career: "Career view →",
       compatibility: "Compatibility →",
       weekly: "This week →",
       monthly: "This month →",

@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ZodiacStrip } from "@/components/astrology/ZodiacStrip";
 import { JourneyResume } from "@/components/astrology/JourneyResume";
+import { CareerLensLink } from "@/components/astrology/CareerLensLink";
 import { pageMetadata } from "@/lib/seo";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { homeStructuredData, serializeJsonLd } from "@/lib/structured-data";
@@ -91,6 +92,10 @@ export default async function HomePage() {
             {t("drawBannerCta")}
           </span>
         </Link>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pt-14">
+        <CareerLensLink locale={lang} campaign="career_home" />
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16">

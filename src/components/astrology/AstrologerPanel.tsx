@@ -9,6 +9,7 @@ import type { Locale } from "@/types";
 import { trackEvent } from "@/lib/analytics";
 import { markJourneyStep } from "@/lib/journey-store";
 import { NextStepCard } from "./NextStepCard";
+import { CareerLensLink } from "./CareerLensLink";
 import { takePendingQuestion } from "@/lib/pending-question";
 import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
 import { ProfileReuseBar } from "./ProfileReuseBar";
@@ -26,6 +27,11 @@ interface AnswerItem {
   topic: TopicId;
   outOfScope: boolean;
   mode: "rule" | "ai";
+}
+
+/** First complete sentence, used for the mobile-first one-line reading summary. */
+function firstSentence(body: string): string {
+  return (body.match(/^[^。！？.!?]+[。！？.!?]?/)?.[0] ?? body).trim();
 }
 
 export function AstrologerPanel() {
@@ -242,53 +248,70 @@ export function AstrologerPanel() {
                 </span>
               </div>
 
-              <div className="mt-7 space-y-6">
-                {reading.sections.map((section) => (
-                  <section key={section.id}>
-                    <h3 className={titleClass}>{section.title}</h3>
-                    <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
-                  </section>
-                ))}
+              {/* Mobile-first summary: one sentence, one focus note, three small steps. */}
+              <p className="mt-6 text-sm leading-7 text-[var(--foreground)]">
+                {firstSentence(reading.sections[0]?.body ?? "")}
+              </p>
+
+              <div className="mt-5 border-t border-[var(--border-subtle)] pt-5">
+                <h3 className={titleClass}>{t("growthTitle")}</h3>
+                <p className="mt-2 text-sm leading-7 text-[var(--accent-soft)]">{reading.growth}</p>
               </div>
 
-              <div className="mt-7 space-y-5 border-t border-[var(--border-subtle)] pt-6">
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <h3 className={titleClass}>{t("strengthsTitle")}</h3>
-                    <ul className="mt-2 space-y-1.5 text-sm leading-6 text-[var(--muted)]">
+              {reading.actions?.length ? (
+                <div className="mt-5">
+                  <h3 className={titleClass}>{t("actionsTitle")}</h3>
+                  <ol className="mt-2 space-y-1.5 text-sm leading-7 text-[var(--muted)]">
+                    {reading.actions.map((item, i) => (
+                      <li key={i}>
+                        <span className="mr-2 text-[var(--accent)]">{i + 1}.</span>
+                        {item}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+
+              {/* Full reading stays intact but opens one chapter at a time on demand. */}
+              <div className="mt-6 space-y-2 border-t border-[var(--border-subtle)] pt-5">
+                {reading.sections.map((section) => (
+                  <details
+                    key={section.id}
+                    data-reading-section={section.id}
+                    className="rounded-2xl border border-[var(--border-subtle)] px-4 py-3"
+                  >
+                    <summary className="cursor-pointer text-sm font-semibold text-[var(--accent)]">
+                      {section.title}
+                    </summary>
+                    <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
+                  </details>
+                ))}
+                <details className="rounded-2xl border border-[var(--border-subtle)] px-4 py-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-[var(--accent)]">
+                    {t("strengthsTitle")} · {t("blindSpotsTitle")}
+                  </summary>
+                  <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                    <ul className="space-y-1.5 text-sm leading-6 text-[var(--muted)]">
                       {reading.strengths.map((item, i) => <li key={i}>✦ {item}</li>)}
                     </ul>
-                  </div>
-                  <div>
-                    <h3 className={titleClass}>{t("blindSpotsTitle")}</h3>
-                    <ul className="mt-2 space-y-1.5 text-sm leading-6 text-[var(--muted)]">
+                    <ul className="space-y-1.5 text-sm leading-6 text-[var(--muted)]">
                       {reading.blindSpots.map((item, i) => <li key={i}>✧ {item}</li>)}
                     </ul>
                   </div>
-                </div>
-
-                <div>
-                  <h3 className={titleClass}>{t("growthTitle")}</h3>
-                  <p className="mt-2 text-sm leading-7 text-[var(--accent-soft)]">{reading.growth}</p>
-                </div>
-
-                {reading.actions?.length ? (
-                  <div>
-                    <h3 className={titleClass}>{t("actionsTitle")}</h3>
-                    <ol className="mt-2 space-y-1.5 text-sm leading-7 text-[var(--muted)]">
-                      {reading.actions.map((item, i) => (
-                        <li key={i}>
-                          <span className="mr-2 text-[var(--accent)]">{i + 1}.</span>
-                          {item}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                ) : null}
+                </details>
               </div>
 
               <p className="mt-6 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
             </article>
+          )}
+
+          {reading && (
+            <CareerLensLink
+              locale={locale}
+              campaign="career_from_astrologer"
+              compact
+              className="mx-auto max-w-2xl"
+            />
           )}
 
           {answers.length > 0 && (
@@ -307,6 +330,15 @@ export function AstrologerPanel() {
                 </div>
               ))}
             </div>
+          )}
+
+          {!reading && answers.some((item) => item.topic === "career") && (
+            <CareerLensLink
+              locale={locale}
+              campaign="career_from_astrologer"
+              compact
+              className="mx-auto max-w-2xl"
+            />
           )}
 
           <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
