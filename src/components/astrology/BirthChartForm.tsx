@@ -252,6 +252,7 @@ export function BirthChartForm() {
       setPendingPayload(null);
       const chartResult = data as BirthChartResult;
       setResult(chartResult);
+      window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
       writeSessionProfile(currentProfile(dstChoice));
       // Hand the Sun sign to the horoscope so the daily page opens on "their" card.
       if (isKnownSign(chartResult.chart.sunSign)) writeStoredSign(chartResult.chart.sunSign);

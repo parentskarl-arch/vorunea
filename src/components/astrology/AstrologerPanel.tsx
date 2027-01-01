@@ -55,6 +55,7 @@ export function AstrologerPanel() {
   const [answers, setAnswers] = useState<AnswerItem[]>([]);
   const autoAsked = useRef(false);
   const startedRef = useRef(false);
+  const resultRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -131,6 +132,9 @@ export function AstrologerPanel() {
         setReading(data.reading as DeepReading);
         setFacts(Array.isArray(data.facts) ? data.facts : []);
         setAnswers([]);
+        window.requestAnimationFrame(() => {
+          resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
       } else {
         trackEvent("astrologer_question");
         setFacts(Array.isArray(data.facts) ? data.facts : []);
@@ -167,50 +171,67 @@ export function AstrologerPanel() {
   const panelClass = "rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]";
   const titleClass = "text-sm font-semibold tracking-wider text-[var(--accent)]";
 
-  return (
-    <div className="space-y-8">
-      <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-9">
-        <h2 className="text-lg font-semibold text-[var(--accent-soft)]">{t("profileTitle")}</h2>
-        <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{t("profileHint")}</p>
-        <ProfileReuseBar
-          inherited={inherited}
-          onClear={clearProfile}
-          onPickSaved={(state) => {
-            setProfile(state);
-            setInherited(false);
-            setDstOptions(null);
-            setError(null);
-            writeSessionProfile(state);
-          }}
+  // Once a reading exists, keep it first on screen and tuck the birth-details
+  // form into a collapsible section. Handoffs from the chart/question cards
+  // auto-generate a reading, so a prominent "generate" button above the result
+  // would otherwise invite a second, unnecessary submission.
+  const profileSection = (
+    <>
+      <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{t("profileHint")}</p>
+      <ProfileReuseBar
+        inherited={inherited}
+        onClear={clearProfile}
+        onPickSaved={(state) => {
+          setProfile(state);
+          setInherited(false);
+          setDstOptions(null);
+          setError(null);
+          writeSessionProfile(state);
+        }}
+        locale={locale}
+        className="mt-5"
+      />
+      <div className="mt-5">
+        <BirthProfileFields
+          prefix="astrologer"
+          state={profile}
+          onChange={(next) => { setProfile(next); setDstOptions(null); }}
           locale={locale}
-          className="mt-5"
+          dstOptions={dstOptions}
+          onDstChoice={(choice) => void run({}, choice)}
         />
-        <div className="mt-5">
-          <BirthProfileFields
-            prefix="astrologer"
-            state={profile}
-            onChange={(next) => { setProfile(next); setDstOptions(null); }}
-            locale={locale}
-            dstOptions={dstOptions}
-            onDstChoice={(choice) => void run({}, choice)}
-          />
-        </div>
-        {error && <p className="mt-4 text-sm text-rose-300" role="alert">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy}
-          onClick={() => void run()}
-          className="mt-7 w-full rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60"
-        >
-          {busy ? t("loading") : reading ? t("refreshReading") : t("generateReading")}
-        </button>
-        <p className="mt-4 text-center text-[11px] leading-5 text-[var(--muted)]">
-          {tBirth("privacyNote")} {tBirth("disclaimer")}
-        </p>
       </div>
+      {error && <p className="mt-4 text-sm text-rose-300" role="alert">{error}</p>}
+      <button
+        type="submit"
+        disabled={busy}
+        onClick={() => void run()}
+        className="mt-7 w-full rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60"
+      >
+        {busy ? t("loading") : reading ? t("refreshReading") : t("generateReading")}
+      </button>
+      <p className="mt-4 text-center text-[11px] leading-5 text-[var(--muted)]">
+        {tBirth("privacyNote")} {tBirth("disclaimer")}
+      </p>
+    </>
+  );
 
+  return (
+    <div className="flex flex-col gap-8">
       {(reading || answers.length > 0) && (
-        <div className="space-y-6">
+        <div className="order-1 space-y-6" ref={resultRef}>
+          {reading && (
+            <div className="mx-auto flex max-w-2xl justify-end">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void run()}
+                className="rounded-full border border-[var(--accent)]/50 px-5 py-2 text-xs font-semibold text-[var(--accent)] transition-colors hover:border-[var(--accent)] disabled:opacity-60"
+              >
+                {busy ? t("loading") : t("refreshReading")}
+              </button>
+            </div>
+          )}
           {reading && (
           <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -402,6 +423,23 @@ export function AstrologerPanel() {
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {reading ? (
+        <details
+          data-astrologer-profile="collapsed"
+          className="order-2 mx-auto w-full max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)]"
+        >
+          <summary className="cursor-pointer px-6 py-5 text-lg font-semibold text-[var(--accent-soft)] sm:px-9">
+            {t("profileTitle")}
+          </summary>
+          <div className="px-6 pb-6 sm:px-9">{profileSection}</div>
+        </details>
+      ) : (
+        <div className="order-1 mx-auto w-full max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-9">
+          <h2 className="text-lg font-semibold text-[var(--accent-soft)]">{t("profileTitle")}</h2>
+          {profileSection}
         </div>
       )}
     </div>
