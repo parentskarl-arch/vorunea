@@ -281,9 +281,12 @@ async function readBlobRaw(st: StoreState): Promise<{ counts: Counts; etag?: str
   try {
     res = await get(BLOB_PATHNAME, { access: st.blobAccess, useCache: false });
   } catch {
+    res = null;
+  }
+  // get() returns null on 404 instead of throwing, so also retry when missing.
+  if (!res) {
     const alt = st.blobAccess === "private" ? "public" : "private";
     res = await get(BLOB_PATHNAME, { access: alt, useCache: false });
-    st.blobAccess = alt;
   }
   if (!res || !res.stream) return { counts: new Map() };
   const text = await new Response(res.stream).text();
