@@ -25,6 +25,7 @@ import { MOBILE_SAVE_COPY } from "@/features/share/mobile-save";
 import { trackEvent } from "@/lib/analytics";
 import type { Locale } from "@/types";
 import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
+import { AccuracyFeedback } from "./AccuracyFeedback";
 
 const careerViewed = new Set<string>();
 
@@ -197,7 +198,13 @@ export function CareerViewPanel({
       </div>
       {notice && <p className="mt-2 text-xs text-[var(--accent-soft)]" role="status">{notice}</p>}
       {error && <p className="mt-2 text-xs text-rose-300" role="alert">{error}</p>}
-      <p className="mt-5 text-xs leading-6 text-[var(--muted)]">{view.disclaimer}</p>
+      <AccuracyFeedback
+        surface="career_view"
+        content={`${view.talent}|${view.traits.join("|")}|${view.pillars.map((p) => p.value).join("|")}`}
+        locale={locale}
+        className="mt-6"
+      />
+      <p className="mt-4 text-xs leading-6 text-[var(--muted)]">{view.disclaimer}</p>
 
       {previewUrl && asset && (
         <div

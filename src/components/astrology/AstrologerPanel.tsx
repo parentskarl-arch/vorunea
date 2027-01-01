@@ -10,6 +10,7 @@ import { trackEvent } from "@/lib/analytics";
 import { markJourneyStep } from "@/lib/journey-store";
 import { NextStepCard } from "./NextStepCard";
 import { CareerLensLink } from "./CareerLensLink";
+import { AccuracyFeedback } from "./AccuracyFeedback";
 import { takePendingQuestion } from "@/lib/pending-question";
 import { clearSessionProfile, readSessionProfile, writeSessionProfile } from "@/lib/session-profile";
 import { ProfileReuseBar } from "./ProfileReuseBar";
@@ -301,7 +302,14 @@ export function AstrologerPanel() {
                 </details>
               </div>
 
-              <p className="mt-6 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
+              <AccuracyFeedback
+                surface="astrologer_reading"
+                content={`${reading.headline}|${reading.growth}|${reading.sections.map((s) => s.body).join("|")}`}
+                locale={locale}
+                className="mt-6"
+              />
+
+              <p className="mt-4 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
             </article>
           )}
 
@@ -327,6 +335,12 @@ export function AstrologerPanel() {
                     </span>
                   </div>
                   <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{item.answer}</p>
+                  <AccuracyFeedback
+                    surface="astrologer_answer"
+                    content={item.answer}
+                    locale={locale}
+                    className="mt-4"
+                  />
                 </div>
               ))}
             </div>

@@ -44,6 +44,9 @@ export const EVENT_NAMES = [
   "daily_card_start",
   "astrologer_start",
   "career_view",
+  // Anonymous content-quality signal: "did this reading feel accurate?"
+  "feedback_up",
+  "feedback_down",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];
@@ -127,6 +130,11 @@ export const ALLOWED_DETAILS = [
   "start",
   "cosmic_calendar",
   "other",
+  // accuracy feedback surfaces (content-quality judgement, no free text;
+  // daily_card above is reused for the daily draw card)
+  "astrologer_reading",
+  "astrologer_answer",
+  "career_view",
 ] as const;
 export type EventDetail = (typeof ALLOWED_DETAILS)[number];
 export const NO_DETAIL = "none";

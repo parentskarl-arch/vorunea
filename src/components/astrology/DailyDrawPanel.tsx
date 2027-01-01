@@ -45,6 +45,7 @@ import {
 import { MOBILE_SAVE_COPY } from "@/features/share/mobile-save";
 import { SharePlatformRow, useShareAudience } from "./SharePlatformRow";
 import { DailyDrawKeepNote } from "./DailyDrawKeepNote";
+import { AccuracyFeedback } from "./AccuracyFeedback";
 import { NextStepCard } from "./NextStepCard";
 import { markJourneyStep } from "@/lib/journey-store";
 import type { Locale } from "@/types";
@@ -100,6 +101,8 @@ export function DailyDrawPanel() {
   const tShare = useTranslations("Share");
 
   useEffect(() => {
+    // Hydration-safe: touch capability is only known on the client.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTouch(isTouchDevice());
   }, []);
 
@@ -441,6 +444,12 @@ export function DailyDrawPanel() {
               </div>
             </div>
             <p className="mt-6 whitespace-pre-line text-sm leading-7 text-[var(--foreground)]">{latest.line}</p>
+            <AccuracyFeedback
+              surface="daily_card"
+              content={`${latest.cardId}|${latest.line}`}
+              locale={locale}
+              className="mt-5"
+            />
             {echo && echo.cardId === latest.cardId && (
               <div className="mt-4 rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4">
                 <p className="text-xs font-medium text-[var(--accent-soft)]">{ui.echoTitle(echo.days)}</p>
