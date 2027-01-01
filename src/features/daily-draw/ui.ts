@@ -14,7 +14,7 @@ export interface DrawUiCopy {
   confirmYes: string;
   confirmNo: string;
   echoTitle: (days: number) => string;
-  echoBody: string;
+  echoBody: (prevNote: string) => string;
   questionTitle: string;
   nightTitle: string;
   nightPlaceholder: string;
@@ -30,7 +30,10 @@ export const DRAW_UI: Record<Locale, DrawUiCopy> = {
     confirmYes: "用 10 ✦ 再抽一张",
     confirmNo: "先不抽了",
     echoTitle: (days) => `这张卡和你上次见，隔了 ${days} 天`,
-    echoBody: "同一个提醒转一圈又回来，通常不是它说错了，是它还没被用上。今天只挑一件做就算数。",
+    echoBody: (prevNote) =>
+      prevNote
+        ? `上次抽到它那晚，你给自己写过一句：「${prevNote}」。同一个提醒又回来了——这次接着做吗？`
+        : "同一个提醒转一圈又回来，通常不是它说错了，是它还没被用上。今天只挑一件做就算数。",
     questionTitle: "留给自己一个问题",
     nightTitle: "今晚回来写一句",
     nightPlaceholder: "今天这件小事后来怎样了？一句话就够，不用写得漂亮。",
@@ -44,7 +47,10 @@ export const DRAW_UI: Record<Locale, DrawUiCopy> = {
     confirmYes: "Spend 10 ✦ on another draw",
     confirmNo: "Not now",
     echoTitle: (days) => `This card last showed up ${days} days ago`,
-    echoBody: "The same nudge coming back around usually isn't wrong — it just hasn't been used yet. One small move today is enough.",
+    echoBody: (prevNote) =>
+      prevNote
+        ? `The night you last drew it, you left yourself one line: "${prevNote}". The same nudge is back — will you act on it this time?`
+        : "The same nudge coming back around usually isn't wrong — it just hasn't been used yet. One small move today is enough.",
     questionTitle: "A question to keep",
     nightTitle: "Come back tonight",
     nightPlaceholder: "How did that small thing turn out? One line is enough — no need to make it pretty.",

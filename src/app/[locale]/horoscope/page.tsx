@@ -20,6 +20,7 @@ import {
 import { DAILY_UI } from "@/features/horoscope/daily-ui";
 import { WeatherContextCard } from "@/components/astrology/WeatherContextCard";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
+import { PersonalDailyPanel } from "@/components/astrology/PersonalDailyPanel";
 import { HoroscopeDateBar } from "@/components/astrology/HoroscopeDateBar";
 import { DailySignPicker } from "@/components/astrology/DailySignPicker";
 import { DailySignSection, type DailySignCard } from "@/components/astrology/DailySignSection";
@@ -134,6 +135,11 @@ export default async function HoroscopePage({
       </div>
 
       <HoroscopeTabs active="daily" />
+
+      {/* Chart-driven reading for saved profiles; renders the opt-in CTA otherwise. */}
+      <div data-personal-daily-slot="1" className="mb-6">
+        <PersonalDailyPanel sky={sky} />
+      </div>
 
       <DailySignPicker locale={lang} initialSign={initialSign} signs={signOptions} />
 

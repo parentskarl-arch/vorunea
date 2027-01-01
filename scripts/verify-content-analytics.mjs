@@ -49,11 +49,12 @@ const EXPECTED_EVENTS = [
   "daily_card_start",
   "astrologer_start",
   "career_view",
+  "personal_horoscope_view",
   "feedback_up",
   "feedback_down",
 ];
 
-await check("analytics whitelist contains 33 unique events", () => {
+await check("analytics whitelist contains 34 unique events", () => {
   const analytics = read("src/lib/analytics.ts");
   const block = analytics.match(/export const EVENT_NAMES = \[([\s\S]*?)\] as const;/);
   assert.ok(block, "EVENT_NAMES not found");

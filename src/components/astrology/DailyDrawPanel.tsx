@@ -92,7 +92,7 @@ export function DailyDrawPanel() {
   const drawingRef = useRef(false);
   const [natal, setNatal] = useState<NatalContext | null>(null);
   const [confirmRedraw, setConfirmRedraw] = useState(false);
-  const [echo, setEcho] = useState<{ cardId: string; days: number } | null>(null);
+  const [echo, setEcho] = useState<{ cardId: string; days: number; prevNote: string } | null>(null);
   const [nightText, setNightText] = useState("");
   const [nightSaved, setNightSaved] = useState(false);
   const audience = useShareAudience(locale);
@@ -210,7 +210,11 @@ export function DailyDrawPanel() {
       const revealed = buildDailyDraw(currentDate, next, locale, sky);
       const prevDate = rememberCardEcho(revealed.cardId, currentDate);
       const daysAgo = prevDate ? daysBetween(prevDate, currentDate) : NaN;
-      setEcho(prevDate && Number.isFinite(daysAgo) && daysAgo >= 1 ? { cardId: revealed.cardId, days: daysAgo } : null);
+      setEcho(
+        prevDate && Number.isFinite(daysAgo) && daysAgo >= 1
+          ? { cardId: revealed.cardId, days: daysAgo, prevNote: readNightNote(prevDate) }
+          : null
+      );
       setIndexes(nextIndexes);
       commit(result.ledger);
       setNightText(readNightNote(currentDate));
@@ -453,7 +457,7 @@ export function DailyDrawPanel() {
             {echo && echo.cardId === latest.cardId && (
               <div className="mt-4 rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/5 p-4">
                 <p className="text-xs font-medium text-[var(--accent-soft)]">{ui.echoTitle(echo.days)}</p>
-                <p className="mt-1 text-sm leading-7 text-[var(--foreground)]">{ui.echoBody}</p>
+                <p className="mt-1 text-sm leading-7 text-[var(--foreground)]">{ui.echoBody(echo.prevNote)}</p>
               </div>
             )}
             <div className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">

@@ -44,6 +44,8 @@ export const EVENT_NAMES = [
   "daily_card_start",
   "astrologer_start",
   "career_view",
+  // Personal daily panel: chart-driven horoscope for saved profiles.
+  "personal_horoscope_view",
   // Anonymous content-quality signal: "did this reading feel accurate?"
   "feedback_up",
   "feedback_down",

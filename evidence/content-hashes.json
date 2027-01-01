@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2027-01-01T00:41:14.236Z",
-  "gitHead": "0a777e7c97c6adc033d91a2eb2d018a2f6e6a9ac",
+  "generatedAt": "2027-01-01T14:11:49.641Z",
+  "gitHead": "196f7a6a8bd649f5254d32825f4a67166be6fd48",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 29,
-  "aggregateSha256": "71dae87872fde4c0e8cf9a8e4bc6373d97ee90fdc48bf85f733b1fe143a12e64",
+  "aggregateSha256": "8c5eee23fb539ba51a3eebf57d7aca532ffa55177cc297a8bf44c5ddee7b7893",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -23,8 +23,8 @@
     },
     {
       "path": "src/features/horoscope/transit-reading.ts",
-      "bytes": 15015,
-      "sha256": "fe07cc9d374a918d0196a352b153d1eee312e6105b6b671028932bd0530d6b67"
+      "bytes": 3297,
+      "sha256": "4c12d1de195042a889e23cef33ac338b798af5e1791f44bddeaccfaa604e722b"
     },
     {
       "path": "src/features/horoscope/period-data.ts",
@@ -88,8 +88,8 @@
     },
     {
       "path": "src/features/daily-draw/copy.ts",
-      "bytes": 41504,
-      "sha256": "7ac59ddc978aa0d1ad0f4914cef0b3f43de467f75ace107bcde8a919cec147f6"
+      "bytes": 41632,
+      "sha256": "90c0076e9fb43655f1c8957649e9b32e04316909e5e731865ec9f30893bc1897"
     },
     {
       "path": "src/features/daily-draw/ledger.ts",
