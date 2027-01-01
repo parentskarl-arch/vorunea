@@ -275,10 +275,16 @@ function prune(counts: Counts): void {
 }
 
 async function readBlobRaw(st: StoreState): Promise<{ counts: Counts; etag?: string }> {
-  const res = await get(BLOB_PATHNAME, {
-    access: st.blobAccess,
-    useCache: false,
-  });
+  // Older deployments may have fallen back to a public Blob file; retry the
+  // alternate access mode so historical counters can still be migrated.
+  let res: Awaited<ReturnType<typeof get>> | null = null;
+  try {
+    res = await get(BLOB_PATHNAME, { access: st.blobAccess, useCache: false });
+  } catch {
+    const alt = st.blobAccess === "private" ? "public" : "private";
+    res = await get(BLOB_PATHNAME, { access: alt, useCache: false });
+    st.blobAccess = alt;
+  }
   if (!res || !res.stream) return { counts: new Map() };
   const text = await new Response(res.stream).text();
   try {
