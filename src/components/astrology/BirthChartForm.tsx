@@ -17,6 +17,7 @@ import { getAwardSelection } from "@/features/birth-chart/award";
 import { getMomentSelection } from "@/features/birth-chart/moment";
 import type { Locale, ZodiacSignId } from "@/types";
 import { queuePendingQuestion } from "@/lib/pending-question";
+import { CareerViewPanel } from "./CareerViewPanel";
 import { ChartAwardCard } from "./ChartAwardCard";
 import { ChartMomentCard } from "./ChartMomentCard";
 import { ChartWheel } from "./ChartWheel";
@@ -404,6 +405,8 @@ export function BirthChartForm() {
         </div>
 
         <ChartMomentCard selection={moment} onAsk={askFromChart} />
+
+        <CareerViewPanel chart={chart} locale={locale} onAsk={askFromChart} />
 
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <ShareChartButtons chart={chart} reading={reading} locale={locale} />

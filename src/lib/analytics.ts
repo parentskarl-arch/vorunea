@@ -43,6 +43,7 @@ export const EVENT_NAMES = [
   "site_view",
   "daily_card_start",
   "astrologer_start",
+  "career_view",
 ] as const;
 
 export type EventName = (typeof EVENT_NAMES)[number];
@@ -85,6 +86,7 @@ export const ALLOWED_DETAILS = [
   "daily_card",
   "chart",
   "chart_award",
+  "career",
   "compatibility",
   "platform",
   // horoscope interaction (evening check-in index)

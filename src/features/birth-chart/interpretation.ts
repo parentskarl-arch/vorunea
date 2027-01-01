@@ -17,7 +17,7 @@ interface SignProfile {
   career: { en: string; zh: string };
 }
 
-const SIGN_PROFILES: Record<ZodiacSignId, SignProfile> = {
+export const SIGN_PROFILES: Record<ZodiacSignId, SignProfile> = {
   aries: {
     element: "fire",
     name: { en: "Aries", zh: "白羊座" },
