@@ -28,19 +28,9 @@ interface AnswerItem {
   mode: "rule" | "ai";
 }
 
-/** In-page cross-promotion hooks per reading section, tagged for campaign attribution. */
-const CROSS_HOOK_HREFS: Record<string, string> = {
-  identity: "/horoscope?utm_campaign=cross_identity",
-  emotions: "/daily-draw?utm_campaign=cross_emotions",
-  connection: "/compatibility?utm_campaign=cross_connection",
-  drive: "/horoscope/weekly?utm_campaign=cross_drive",
-  direction: "/horoscope/monthly?utm_campaign=cross_direction",
-};
-
 export function AstrologerPanel() {
   const t = useTranslations("AstrologerPage");
   const tBirth = useTranslations("BirthChart");
-  const tHooks = useTranslations("CrossHooks");
   const locale = useLocale() as Locale;
   const planetNames = tBirth.raw("planetNames") as Record<string, string>;
 
@@ -216,9 +206,14 @@ export function AstrologerPanel() {
     </>
   );
 
+  // Focus the page on one reading and one follow-up action. Charts, aspects,
+  // raw facts and cross-tool links remain available in a collapsed drawer so
+  // the reading never competes with data tables or promotional cards.
+  const hasResult = Boolean(reading || answers.length > 0);
+
   return (
     <div className="flex flex-col gap-8">
-      {(reading || answers.length > 0) && (
+      {hasResult && (
         <div className="order-1 space-y-6" ref={resultRef}>
           {reading && (
             <div className="mx-auto flex max-w-2xl justify-end">
@@ -232,146 +227,89 @@ export function AstrologerPanel() {
               </button>
             </div>
           )}
+
           {reading && (
-          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs tracking-[0.25em] text-[var(--accent)]">
-                  {t("readingEyebrow")}
-                </p>
-                <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">{reading.headline}</h2>
-              </div>
-              <span className="rounded-full border border-[var(--accent)]/40 px-3 py-1 text-[11px] text-[var(--accent-soft)]">
-                {reading.mode === "ai" ? t("modeAi") : t("modeRule")}
-              </span>
-            </div>
-
-            <div className="mt-7 grid gap-6 md:grid-cols-2">
-              {reading.sections.map((section) => (
-                <section key={section.id} className={panelClass + " p-5"}>
-                  <h3 className={titleClass}>{section.title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
-                  {CROSS_HOOK_HREFS[section.id] && (
-                    <Link
-                      href={CROSS_HOOK_HREFS[section.id]}
-                      className="mt-3 inline-block text-xs text-[var(--accent)] underline-offset-4 hover:underline"
-                    >
-                      {tHooks(section.id)}
-                    </Link>
-                  )}
-                </section>
-              ))}
-            </div>
-
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div className={panelClass + " p-5"}>
-                <h3 className={titleClass}>{t("strengthsTitle")}</h3>
-                <ul className="mt-3 space-y-2 text-sm leading-6 text-[var(--muted)]">
-                  {reading.strengths.map((item, i) => <li key={i}>✦ {item}</li>)}
-                </ul>
-              </div>
-              <div className={panelClass + " p-5"}>
-                <h3 className={titleClass}>{t("blindSpotsTitle")}</h3>
-                <ul className="mt-3 space-y-2 text-sm leading-6 text-[var(--muted)]">
-                  {reading.blindSpots.map((item, i) => <li key={i}>✧ {item}</li>)}
-                </ul>
-              </div>
-            </div>
-
-            <div className={panelClass + " mt-6 p-5"}>
-              <h3 className={titleClass}>{t("growthTitle")}</h3>
-              <p className="mt-3 text-sm leading-7 text-[var(--accent-soft)]">{reading.growth}</p>
-            </div>
-
-            {reading.actions?.length ? (
-              <div className={panelClass + " mt-6 p-5"}>
-                <h3 className={titleClass}>{t("actionsTitle")}</h3>
-                <ol className="mt-3 space-y-2 text-sm leading-7 text-[var(--muted)]">
-                  {reading.actions.map((item, i) => (
-                    <li key={i}>
-                      <span className="mr-2 text-[var(--accent)]">{i + 1}.</span>
-                      {item}
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ) : null}
-
-            <div className="mt-6 grid gap-6 md:grid-cols-2">
-              <div className={panelClass + " p-5"}>
-                <h3 className={titleClass}>{t("placementsTitle")}</h3>
-                <div className="mt-3 space-y-2">
-                  {reading.keyPlacements.map((p) => (
-                    <div
-                      key={p.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
-                    >
-                      <span className="text-[var(--foreground)]">
-                        <span className="mr-2 text-sm text-[var(--accent)]">{p.glyph}</span>
-                        {planetNames[p.id] ?? p.planet} · {p.sign}
-                      </span>
-                      <span className="shrink-0 text-[var(--muted)]">
-                        {p.estimated && <span className="mr-1 text-[var(--accent)]">≈</span>}
-                        {p.position}{p.house !== null ? ` · H${p.house}` : ""}
-                      </span>
-                    </div>
-                  ))}
+            <article className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs tracking-[0.25em] text-[var(--accent)]">
+                    {t("readingEyebrow")}
+                  </p>
+                  <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">{reading.headline}</h2>
                 </div>
+                <span className="rounded-full border border-[var(--accent)]/40 px-3 py-1 text-[11px] text-[var(--accent-soft)]">
+                  {reading.mode === "ai" ? t("modeAi") : t("modeRule")}
+                </span>
               </div>
-              <div className={panelClass + " p-5"}>
-                <h3 className={titleClass}>{t("aspectsTitle")}</h3>
-                {reading.keyAspects.length === 0 ? (
-                  <p className="mt-3 text-sm text-[var(--muted)]">{t("noAspects")}</p>
-                ) : (
-                  <div className="mt-3 space-y-2">
-                    {reading.keyAspects.map((a, i) => (
-                      <div
-                        key={`${a.label}-${i}`}
-                        className="rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[var(--accent-soft)]">{a.label}</span>
-                          <span className="text-[var(--muted)]">
-                            {a.estimated && <span className="mr-1 text-[var(--accent)]">≈</span>}
-                            {a.orb}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[var(--muted)]">{a.interpretation}</p>
-                      </div>
-                    ))}
+
+              <div className="mt-7 space-y-6">
+                {reading.sections.map((section) => (
+                  <section key={section.id}>
+                    <h3 className={titleClass}>{section.title}</h3>
+                    <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
+                  </section>
+                ))}
+              </div>
+
+              <div className="mt-7 space-y-5 border-t border-[var(--border-subtle)] pt-6">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <h3 className={titleClass}>{t("strengthsTitle")}</h3>
+                    <ul className="mt-2 space-y-1.5 text-sm leading-6 text-[var(--muted)]">
+                      {reading.strengths.map((item, i) => <li key={i}>✦ {item}</li>)}
+                    </ul>
                   </div>
-                )}
+                  <div>
+                    <h3 className={titleClass}>{t("blindSpotsTitle")}</h3>
+                    <ul className="mt-2 space-y-1.5 text-sm leading-6 text-[var(--muted)]">
+                      {reading.blindSpots.map((item, i) => <li key={i}>✧ {item}</li>)}
+                    </ul>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className={titleClass}>{t("growthTitle")}</h3>
+                  <p className="mt-2 text-sm leading-7 text-[var(--accent-soft)]">{reading.growth}</p>
+                </div>
+
+                {reading.actions?.length ? (
+                  <div>
+                    <h3 className={titleClass}>{t("actionsTitle")}</h3>
+                    <ol className="mt-2 space-y-1.5 text-sm leading-7 text-[var(--muted)]">
+                      {reading.actions.map((item, i) => (
+                        <li key={i}>
+                          <span className="mr-2 text-[var(--accent)]">{i + 1}.</span>
+                          {item}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ) : null}
               </div>
-            </div>
 
-            <details className="mt-6 rounded-2xl border border-[var(--border-subtle)] px-5 py-4">
-              <summary className="cursor-pointer text-xs text-[var(--accent)]">{t("factsTitle")}</summary>
-              <ul className="mt-3 grid gap-1 text-xs text-[var(--muted)] sm:grid-cols-2">
-                {facts.map((fact) => <li key={fact}>{fact}</li>)}
-              </ul>
-            </details>
-
-            <p className="mt-6 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                href="/compatibility"
-                className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
-              >
-                {t("goCompatibility")}
-              </Link>
-              <Link
-                href="/birth-chart"
-                className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
-              >
-                {t("goChart")}
-              </Link>
-            </div>
-          </div>
+              <p className="mt-6 text-xs leading-6 text-[var(--muted)]">{reading.disclaimer}</p>
+            </article>
           )}
 
-          <NextStepCard locale={locale} current="astrologer" />
+          {answers.length > 0 && (
+            <div className="mx-auto max-w-2xl space-y-4" data-astrologer-answers="first">
+              {answers.map((item, i) => (
+                <div key={i} className={panelClass + " p-5"}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-[var(--accent-soft)]">
+                      {item.question || TOPIC_LABELS[locale][item.topic]}
+                    </p>
+                    <span className="text-[11px] text-[var(--muted)]">
+                      {item.outOfScope ? t("scopeBadge") : item.mode === "ai" ? t("modeAi") : t("modeRule")}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{item.answer}</p>
+                </div>
+              ))}
+            </div>
+          )}
 
-          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
+          <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
             <h3 className="text-lg font-semibold text-[var(--accent-soft)]">{t("chatTitle")}</h3>
             <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{t("chatHint")}</p>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -404,29 +342,89 @@ export function AstrologerPanel() {
                 {t("ask")}
               </button>
             </form>
-
-            {answers.length > 0 && (
-              <div className="mt-6 space-y-4">
-                {answers.map((item, i) => (
-                  <div key={i} className={panelClass + " p-5"}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm font-medium text-[var(--accent-soft)]">
-                        {item.question || TOPIC_LABELS[locale][item.topic]}
-                      </p>
-                      <span className="text-[11px] text-[var(--muted)]">
-                        {item.outOfScope ? t("scopeBadge") : item.mode === "ai" ? t("modeAi") : t("modeRule")}
-                      </span>
-                    </div>
-                    <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{item.answer}</p>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
+
+          <details
+            data-astrologer-chart-data="collapsed"
+            className="mx-auto max-w-2xl rounded-2xl border border-[var(--border-subtle)] px-5 py-4"
+          >
+            <summary className="cursor-pointer text-xs text-[var(--accent)]">{t("factsTitle")}</summary>
+            <div className="mt-5 space-y-5">
+              {reading && (
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <h4 className={titleClass}>{t("placementsTitle")}</h4>
+                    <div className="mt-3 space-y-2">
+                      {reading.keyPlacements.map((p) => (
+                        <div
+                          key={p.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
+                        >
+                          <span className="text-[var(--foreground)]">
+                            <span className="mr-2 text-sm text-[var(--accent)]">{p.glyph}</span>
+                            {planetNames[p.id] ?? p.planet} · {p.sign}
+                          </span>
+                          <span className="shrink-0 text-[var(--muted)]">
+                            {p.estimated && <span className="mr-1 text-[var(--accent)]">≈</span>}
+                            {p.position}{p.house !== null ? ` · H${p.house}` : ""}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className={titleClass}>{t("aspectsTitle")}</h4>
+                    {reading.keyAspects.length === 0 ? (
+                      <p className="mt-3 text-sm text-[var(--muted)]">{t("noAspects")}</p>
+                    ) : (
+                      <div className="mt-3 space-y-2">
+                        {reading.keyAspects.map((a, i) => (
+                          <div
+                            key={`${a.label}-${i}`}
+                            className="rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[var(--accent-soft)]">{a.label}</span>
+                              <span className="text-[var(--muted)]">
+                                {a.estimated && <span className="mr-1 text-[var(--accent)]">≈</span>}
+                                {a.orb}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[var(--muted)]">{a.interpretation}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <ul className="grid gap-1 text-xs text-[var(--muted)] sm:grid-cols-2">
+                {facts.map((fact) => <li key={fact}>{fact}</li>)}
+              </ul>
+
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/compatibility"
+                  className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+                >
+                  {t("goCompatibility")}
+                </Link>
+                <Link
+                  href="/birth-chart"
+                  className="rounded-full border border-[var(--border-subtle)] px-5 py-2 text-xs text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+                >
+                  {t("goChart")}
+                </Link>
+              </div>
+
+              <NextStepCard locale={locale} current="astrologer" />
+            </div>
+          </details>
         </div>
       )}
 
-      {reading ? (
+      {hasResult ? (
         <details
           data-astrologer-profile="collapsed"
           className="order-2 mx-auto w-full max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)]"
