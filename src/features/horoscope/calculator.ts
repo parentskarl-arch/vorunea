@@ -129,9 +129,7 @@ export function dateOrdinal(dateStr: string): number {
   return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
 }
 
-export function utcToday(): string {
-  return new Date().toISOString().slice(0, 10);
-}
+export { utcToday } from "@/lib/site-date";
 
 export function computeDailySky(dateStr: string): DailySky {
   if (!isValidDateStr(dateStr)) {

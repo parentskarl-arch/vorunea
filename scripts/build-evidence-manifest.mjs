@@ -33,6 +33,8 @@ const ASSETS = [
   "src/features/daily-draw/ledger.ts",
   "src/features/birth-chart/share-card.ts",
   "src/features/compatibility/share-card.ts",
+  "src/features/compatibility/invite.ts",
+  "src/features/compatibility/invite-copy.ts",
   "src/components/astrology/ChartWheel.tsx",
   "public/brand/logo.svg",
   "public/manifest.webmanifest",

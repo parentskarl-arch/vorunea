@@ -445,7 +445,7 @@
       },
       "sharing": {
         "title": "5. Share cards",
-        "body": "Generated PNG share cards deliberately omit your birth date, birth time, birthplace, coordinates and timezone. They contain only chart signs, interpretation highlights and estimation markers, so you can share them without exposing personal details."
+        "body": "Generated PNG share cards deliberately omit your birth date, birth time, birthplace, coordinates and timezone. They contain only chart signs, interpretation highlights and estimation markers, so you can share them without exposing personal details. If you choose to create a compatibility invite link, both of your birth dates, times and birthplaces (or coordinates) are encoded after the \"#\" in that link. Anything after # is never sent to a server, but anyone who has the link can read it — only share it with people you are comfortable telling."
       },
       "analytics": {
         "title": "6. Analytics and rate limiting",
@@ -461,7 +461,7 @@
       },
       "disclaimer": {
         "title": "9. Scope and disclaimer",
-        "body": "Vorunea offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2026-12-29."
+        "body": "Vorunea offers astrology-inspired content for entertainment and self-exploration. It does not provide scientific, medical, financial or legal advice and makes no guarantee about love, wealth or life outcomes. Policy version: 2027-01-01."
       }
     }
   },

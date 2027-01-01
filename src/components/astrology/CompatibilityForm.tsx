@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { CompatibilityMetrics, SynastryAspect } from "@/features/compatibility/calculator";
@@ -22,6 +22,15 @@ import {
 import { ShareCompatibilityButtons } from "./ShareCompatibilityButtons";
 import { CompatibilityQuestionCard } from "./CompatibilityQuestionCard";
 import { CompatibilityLateGame } from "./CompatibilityLateGame";
+import { CompatibilityInviteButton } from "./CompatibilityInviteButton";
+import {
+  decodeInvite,
+  invitePersonFromPayload,
+  inviteToApiPayload,
+  parseInviteHash,
+  type InvitePerson,
+} from "@/features/compatibility/invite";
+import { INVITE_COPY } from "@/features/compatibility/invite-copy";
 import { getLateGame, getQuestionCard, pickQuestionDimension } from "@/features/compatibility/question";
 
 interface CompatibilityResponse {
@@ -44,6 +53,13 @@ export function CompatibilityForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CompatibilityResponse | null>(null);
+  // Profiles of the person who ran this chart, kept only in memory so they can
+  // be packed into an invite link. Never persisted for recipients of a link.
+  const [inviteProfiles, setInviteProfiles] = useState<{ a: InvitePerson; b: InvitePerson } | null>(null);
+  const [invited, setInvited] = useState(false);
+  const [inviteNotice, setInviteNotice] = useState<string | null>(null);
+  const inviteBooted = useRef(false);
+  const inviteCopy = INVITE_COPY[locale];
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -67,6 +83,87 @@ export function CompatibilityForm() {
     trackStartOnce("compatibility_start");
   }
 
+  /** POST both payloads and install the result. Shared by the form and invite links. */
+  async function fetchCompatibility(
+    payloadA: Record<string, unknown>,
+    payloadB: Record<string, unknown>
+  ): Promise<{ ok: true; data: CompatibilityResponse } | { ok: false; status: number; data: Record<string, unknown> }> {
+    const response = await fetch("/api/compatibility", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ personA: payloadA, personB: payloadB }),
+    });
+    const data = (await response.json()) as Record<string, unknown>;
+    if (!response.ok) return { ok: false, status: response.status, data };
+    return { ok: true, data: data as unknown as CompatibilityResponse };
+  }
+
+  /**
+   * Invite links carry both birth profiles in the URL fragment. Decode them
+   * locally and replay the same calculation; the result is shown without
+   * touching session storage, journey marks or the sender's conversion event.
+   */
+  useEffect(() => {
+    if (inviteBooted.current) return;
+    inviteBooted.current = true;
+    // Defer state writes out of the effect body (same pattern as the profile
+    // handoff above) so the hooks lint stays clean.
+    const frame = window.requestAnimationFrame(() => {
+      const token = parseInviteHash(window.location.hash);
+      if (!token) return;
+      const pair = decodeInvite(token);
+      if (!pair) {
+        setInviteNotice(inviteCopy.invalid);
+        return;
+      }
+      const payloadA = inviteToApiPayload(pair.a, locale);
+      const payloadB = inviteToApiPayload(pair.b, locale);
+      setBusy(true);
+      void (async () => {
+        try {
+          const res = await fetchCompatibility(payloadA, payloadB);
+          if (!res.ok) {
+            setInviteNotice(inviteCopy.invalid);
+            return;
+          }
+          setInvited(true);
+          setInviteProfiles(null);
+          setInviteNotice(null);
+          setDstA(null);
+          setDstB(null);
+          setResult(res.data);
+          window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+        } catch (err) {
+          setInviteNotice(err instanceof TypeError ? tBirth("errorNetwork") : inviteCopy.invalid);
+        } finally {
+          setBusy(false);
+        }
+      })();
+    });
+    // No cancelAnimationFrame: the once-only ref guard means a StrictMode
+    // re-run must not drop the frame already scheduled by the first run.
+    void frame;
+    // Only on mount / locale switch; inviteCopy is derived from locale.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
+
+  function stripInviteHash() {
+    if (typeof window === "undefined") return;
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }
+
+  function startOwnChart() {
+    stripInviteHash();
+    setResult(null);
+    setInvited(false);
+    setInviteNotice(null);
+    setError(null);
+    setDstA(null);
+    setDstB(null);
+  }
+
   async function submit(choice?: "first" | "second", person?: "a" | "b") {
     markStart();
     const pa = buildBirthPayload(choice && person === "a" ? { ...a, dstChoice: choice } : a, locale);
@@ -75,16 +172,14 @@ export function CompatibilityForm() {
       setError(pa.errorKey ? tBirth(pa.errorKey as never) : tBirth(pb.errorKey as never));
       return;
     }
+    const payloadA = pa.payload;
+    const payloadB = pb.payload;
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch("/api/compatibility", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ personA: pa.payload, personB: pb.payload }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
+      const res = await fetchCompatibility(payloadA, payloadB);
+      if (!res.ok) {
+        const data = res.data;
         if (data.code === "AMBIGUOUS_LOCAL_TIME" && Array.isArray(data.options)) {
           if (data.error === "Invalid profile B") setDstB(data.options as DstOption[]);
           else setDstA(data.options as DstOption[]);
@@ -94,7 +189,7 @@ export function CompatibilityForm() {
           setError(tBirth("errorNonexistentTime"));
           return;
         }
-        if (response.status === 429 || data.code === "RATE_LIMITED") {
+        if (res.status === 429 || data.code === "RATE_LIMITED") {
           setError(tBirth("errorRateLimited"));
           return;
         }
@@ -105,7 +200,13 @@ export function CompatibilityForm() {
       if (!readSessionProfile()) {
         writeSessionProfile(choice && person === "a" ? { ...a, dstChoice: choice } : a);
       }
-      setResult(data as CompatibilityResponse);
+      const inviteA = invitePersonFromPayload(payloadA);
+      const inviteB = invitePersonFromPayload(payloadB);
+      stripInviteHash();
+      setInviteProfiles(inviteA && inviteB ? { a: inviteA, b: inviteB } : null);
+      setInvited(false);
+      setInviteNotice(null);
+      setResult(res.data);
       window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
       trackEvent("compatibility_generated");
       markJourneyStep("compatibility");
@@ -118,7 +219,15 @@ export function CompatibilityForm() {
 
   const panelClass = "rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]";
   const titleClass = "text-sm font-semibold tracking-wider text-[var(--accent)]";
-  const clean = () => { setResult(null); setError(null); setDstA(null); setDstB(null); };
+  const clean = () => {
+    stripInviteHash();
+    setResult(null);
+    setError(null);
+    setInvited(false);
+    setInviteNotice(null);
+    setDstA(null);
+    setDstB(null);
+  };
 
   if (result) {
     const { metrics, reading } = result;
@@ -130,6 +239,22 @@ export function CompatibilityForm() {
 
     return (
       <div className="space-y-6">
+        {invited && (
+          <div
+            data-invite-banner
+            className="rounded-3xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-5"
+          >
+            <p className="text-sm font-semibold text-[var(--accent)]">{inviteCopy.inviteTitle}</p>
+            <p className="mt-1 text-xs leading-6 text-[var(--muted)]">{inviteCopy.inviteNote}</p>
+            <button
+              type="button"
+              onClick={startOwnChart}
+              className="mt-3 min-h-11 rounded-full border border-[var(--accent)]/60 px-4 py-2 text-xs text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/10"
+            >
+              {inviteCopy.ownData}
+            </button>
+          </div>
+        )}
         <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -152,6 +277,13 @@ export function CompatibilityForm() {
                 </button>
               </div>
               <ShareCompatibilityButtons metrics={metrics} reading={reading} locale={locale} />
+              {inviteProfiles && !invited && (
+                <CompatibilityInviteButton
+                  personA={inviteProfiles.a}
+                  personB={inviteProfiles.b}
+                  locale={locale}
+                />
+              )}
             </div>
           </div>
           <p className="mt-5 text-sm leading-7 text-[var(--accent-soft)]">{reading.summary}</p>
@@ -295,6 +427,15 @@ export function CompatibilityForm() {
         ))}
       </div>
 
+      {inviteNotice && (
+        <p
+          data-invite-notice
+          className="rounded-2xl border border-rose-400/40 bg-rose-400/10 px-4 py-3 text-center text-sm text-rose-300"
+          role="alert"
+        >
+          {inviteNotice}
+        </p>
+      )}
       {error && <p className="text-center text-sm text-rose-300" role="alert">{error}</p>}
 
       <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 text-center">

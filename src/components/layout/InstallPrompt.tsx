@@ -1,14 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { isInAppBrowser } from "@/features/birth-chart/share-image";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-const DISMISSED_KEY = "astra.install-prompt.dismissed.v1";
+/** Dismissals are honoured for 30 days; a successful install is remembered for a year. */
+const DISMISS_KEY = "astra.install-prompt.dismissed.v2";
+const DISMISS_MS = 30 * 24 * 60 * 60 * 1000;
+const INSTALLED_MS = 365 * 24 * 60 * 60 * 1000;
+/** Only interrupt a reader who has actually stayed: 15 s of visible time first. */
+const ENGAGE_MS = 15_000;
 
 type PromptMode = "android" | "ios" | null;
 
@@ -19,27 +25,31 @@ function isStandalone(): boolean {
   );
 }
 
-function isIosBrowser(): boolean {
+/** iOS Safari only: other iOS browsers use different (or no) home-screen menus. */
+function isIosSafari(): boolean {
   const ua = window.navigator.userAgent;
-  return (
-    /iPad|iPhone|iPod/.test(ua) ||
-    (ua.includes("Macintosh") && window.navigator.maxTouchPoints > 1)
-  );
+  const isIos = /iPad|iPhone|iPod/.test(ua) || (ua.includes("Macintosh") && window.navigator.maxTouchPoints > 1);
+  if (!isIos) return false;
+  if (/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|Focus\//i.test(ua)) return false;
+  return /Safari\//i.test(ua);
 }
 
-function wasDismissed(): boolean {
+function suppressedUntil(): number {
   try {
-    return window.sessionStorage.getItem(DISMISSED_KEY) === "1";
+    const raw = window.localStorage.getItem(DISMISS_KEY);
+    const until = raw ? Number(raw) : 0;
+    return Number.isFinite(until) ? until : 0;
   } catch {
-    return false;
+    // Private browsing can block storage; treat as never dismissed for this page view.
+    return 0;
   }
 }
 
-function rememberDismissal() {
+function rememberSuppression(ms: number) {
   try {
-    window.sessionStorage.setItem(DISMISSED_KEY, "1");
+    window.localStorage.setItem(DISMISS_KEY, String(Date.now() + ms));
   } catch {
-    // Private browsing can block storage; the banner remains dismissible for this render.
+    // Nothing else can be done safely; the banner still closes for this page view.
   }
 }
 
@@ -47,48 +57,71 @@ function rememberDismissal() {
 export function InstallPrompt() {
   const t = useTranslations("Install");
   const [mode, setMode] = useState<PromptMode>(null);
-  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
+  const deferredRef = useRef<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    if (isStandalone() || wasDismissed()) return;
+    if (isStandalone() || suppressedUntil() > Date.now() || isInAppBrowser()) return;
+
+    let visibleMs = 0;
+    let shown = false;
+    let eligible = false;
+    let tick: number | null = null;
+
+    const show = (next: Exclude<PromptMode, null>) => {
+      if (shown) return;
+      shown = true;
+      setMode(next);
+    };
 
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
-      if (isStandalone() || wasDismissed()) return;
-      setDeferred(event as BeforeInstallPromptEvent);
-      setMode("android");
+      deferredRef.current = event as BeforeInstallPromptEvent;
+      if (eligible) show("android");
     };
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
 
-    const timer = window.setTimeout(() => {
-      if (deferred || isStandalone() || wasDismissed()) return;
-      if (isIosBrowser()) setMode("ios");
-    }, 900);
+    tick = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      visibleMs += 1000;
+      if (visibleMs < ENGAGE_MS) return;
+      if (tick !== null) {
+        window.clearInterval(tick);
+        tick = null;
+      }
+      eligible = true;
+      if (deferredRef.current) show("android");
+      else if (isIosSafari()) show("ios");
+    }, 1000);
 
     return () => {
-      window.clearTimeout(timer);
+      if (tick !== null) window.clearInterval(tick);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
     };
-  }, [deferred]);
+  }, []);
 
   if (!mode) return null;
 
   function dismiss() {
-    rememberDismissal();
+    rememberSuppression(DISMISS_MS);
     setMode(null);
-    setDeferred(null);
   }
 
   async function install() {
-    if (!deferred) return;
-    await deferred.prompt();
-    await deferred.userChoice;
-    dismiss();
+    const prompt = deferredRef.current;
+    if (!prompt) return;
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      rememberSuppression(choice.outcome === "accepted" ? INSTALLED_MS : DISMISS_MS);
+    } finally {
+      setMode(null);
+    }
   }
 
   return (
     <aside
       aria-label={t("title")}
+      data-install-prompt
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(16px,env(safe-area-inset-bottom))] pointer-events-none"
     >
       <div className="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[#0B1023]/95 p-4 shadow-2xl backdrop-blur">
@@ -97,10 +130,10 @@ export function InstallPrompt() {
           <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
             {mode === "ios" ? t("iosBody") : t("androidBody")}
           </p>
-          {mode === "android" && deferred && (
+          {mode === "android" && (
             <button
               type="button"
-              onClick={install}
+              onClick={() => void install()}
               className="mt-3 min-h-11 rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)]"
             >
               {t("install")}

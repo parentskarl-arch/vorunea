@@ -181,6 +181,19 @@ await check("Sitemap lists the 72 new URLs with content-based lastmod", async ()
   assert.ok(journal && lastmod[journal].startsWith("2027-01-02"), `journal lastmod should be its publish date, got ${lastmod[journal]}`);
   const birth = urls.find((u) => u.endsWith("/zh/birth-chart"));
   assert.ok(birth && !lastmod[birth].startsWith(new Date().toISOString().slice(11, 19)), "lastmod must not be a timestamp");
+  // Every lastmod is a UTC-midnight timestamp of its content day, not a bare date
+  // in the server's local timezone (the horoscope "today" is the UTC calendar day).
+  for (const url of urls) {
+    assert.match(
+      lastmod[url] ?? "",
+      /^\d{4}-\d{2}-\d{2}T00:00:00\+00:00$/,
+      `lastmod for ${url} is not a UTC midnight stamp: ${lastmod[url]}`
+    );
+  }
+  const privacy = urls.find((u) => u.endsWith("/zh/privacy"));
+  const terms = urls.find((u) => u.endsWith("/zh/terms"));
+  assert.ok((lastmod[privacy] ?? "").startsWith("2027-01-01"), `privacy lastmod ${lastmod[privacy]} should follow the invite-link disclosure`);
+  assert.ok((lastmod[terms] ?? "").startsWith("2026-12-29"), `terms lastmod ${lastmod[terms]} should stay on the terms revision`);
 });
 
 await check("Public OG assets exist for every generated card", async () => {

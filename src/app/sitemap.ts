@@ -3,11 +3,22 @@ import { routing } from "@/i18n/routing";
 import { ZODIAC_ORDER } from "@/features/birth-chart/calculator";
 import { getAllSlugs, getCalendarEntries, getEntryBySlug, getJournalEntries } from "@/features/journal/content";
 import type { Locale } from "@/types";
+import { utcMidnightStamp, utcToday } from "@/lib/site-date";
 
 /** Bump when copy or layout of the evergreen landing pages changes. */
 const EVERGREEN_REVISED = "2027-01-01";
-/** Stable revision date for the legal pages. */
+/** Stable revision date for the terms page. */
 const LEGAL_REVISED = "2026-12-29";
+/** Privacy policy was revised when the optional compatibility invite link was documented. */
+const PRIVACY_REVISED = "2027-01-01";
+
+/**
+ * Content days are UTC calendar days (see src/lib/site-date.ts): readings are
+ * computed at 12:00 UTC and visible dates are formatted in UTC. Every lastmod
+ * below is therefore stamped as 00:00:00+00:00 of its content day, so
+ * crawlers see the page change at the same instant its text changes,
+ * regardless of the build server's or visitor's local timezone.
+ */
 
 /** Monday of the ISO week containing `date` (YYYY-MM-DD). */
 function mondayOf(date: string): string {
@@ -19,7 +30,7 @@ function mondayOf(date: string): string {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = utcToday();
   const weekStart = mondayOf(today);
   const monthStart = `${today.slice(0, 7)}-01`;
 
@@ -71,7 +82,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/journal", lastModified: today, changeFrequency: "weekly", priority: 0.7 },
     { path: "/cosmic-calendar", lastModified: today, changeFrequency: "weekly", priority: 0.7 },
     { path: "/start", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.5 },
-    { path: "/privacy", lastModified: LEGAL_REVISED, changeFrequency: "monthly", priority: 0.3 },
+    { path: "/privacy", lastModified: PRIVACY_REVISED, changeFrequency: "monthly", priority: 0.3 },
     { path: "/terms", lastModified: LEGAL_REVISED, changeFrequency: "monthly", priority: 0.3 },
   ];
 
@@ -85,7 +96,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       if (entry.path === "/cosmic-calendar") lastModified = latestDate(lang, "calendar");
       return {
         url: `${base}/${locale}${entry.path}`,
-        lastModified,
+        lastModified: utcMidnightStamp(lastModified),
         changeFrequency: entry.changeFrequency,
         priority: entry.priority,
         alternates: {
@@ -107,7 +118,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       return [
         {
           url: `${base}/${locale}/journal/${slug}`,
-          lastModified: entry.date,
+          lastModified: utcMidnightStamp(entry.date),
           changeFrequency: "monthly" as const,
           priority: 0.6,
           alternates: {

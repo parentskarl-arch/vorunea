@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2027-01-01T00:08:54.574Z",
-  "gitHead": "e052684fcf9afae115cf8e69f7819c8c518e079c",
+  "generatedAt": "2027-01-01T00:41:14.236Z",
+  "gitHead": "0a777e7c97c6adc033d91a2eb2d018a2f6e6a9ac",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
-  "assetCount": 27,
-  "aggregateSha256": "ec1222cc77025e3c658a4a1aff3114edcedb85676d99995ca5b7f405e4f49fcc",
+  "assetCount": 29,
+  "aggregateSha256": "71dae87872fde4c0e8cf9a8e4bc6373d97ee90fdc48bf85f733b1fe143a12e64",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -107,6 +107,16 @@
       "sha256": "424943b03403842c418660a25faac84510a80d004e1c2828b5dac44bbe004bae"
     },
     {
+      "path": "src/features/compatibility/invite.ts",
+      "bytes": 7457,
+      "sha256": "7edec802c948204c7cf1626bb3ecc9d1381f2e74d50f4af032d6932a08d2849a"
+    },
+    {
+      "path": "src/features/compatibility/invite-copy.ts",
+      "bytes": 2548,
+      "sha256": "3d489431f17da21a71234213aef5316a6f77a1e028215c01a7b350d194d1bd46"
+    },
+    {
       "path": "src/components/astrology/ChartWheel.tsx",
       "bytes": 9643,
       "sha256": "b72e2a587b02700a6a3e99531057f7300c99c678cca6959890486c50615a3996"
@@ -123,13 +133,13 @@
     },
     {
       "path": "messages/en.json",
-      "bytes": 39557,
-      "sha256": "50b9e046f8625bba7f3aa349f36e01b4c77c29e0b7d373a50fe1925b544bb1ab"
+      "bytes": 39860,
+      "sha256": "8b4dc98c66d96f1beda20822fd096488e07850e83dc9bea55faee8c147e90bf0"
     },
     {
       "path": "messages/zh.json",
-      "bytes": 37045,
-      "sha256": "b24ca3107b9ce5f9e0b2cff7aab4be6fc2ce0677c3fff3b3dc9c6c0b075e34c0"
+      "bytes": 37327,
+      "sha256": "6ca56461d8e10eda5aac19848be050628de6adb163872371bea808ebc59e7097"
     },
     {
       "path": "src/lib/brand.ts",
