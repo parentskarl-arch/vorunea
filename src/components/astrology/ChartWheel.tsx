@@ -66,7 +66,7 @@ export function ChartWheel({
   return (
     <svg
       viewBox="0 0 480 480"
-      className="mx-auto w-full max-w-[460px]"
+      className="chart-reveal mx-auto w-full max-w-[460px]"
       role="img"
       aria-label={locale === "zh" ? "出生星盘图" : "Birth chart wheel"}
     >
@@ -89,17 +89,22 @@ export function ChartWheel({
         </filter>
       </defs>
 
-      <circle cx={CX} cy={CY} r={OUTER_R + 20} fill="url(#astra-space)" />
-      {STAR_FIELD.map(([x, y, r], i) => (
-        <circle key={i} cx={x} cy={y} r={r} fill="#E8D5A8" opacity={0.35} />
-      ))}
+      <circle cx={CX} cy={CY} r={OUTER_R + 20} fill="url(#astra-space)" className="cw-space" />
+      <g className="cw-stars">
+        {STAR_FIELD.map(([x, y, r], i) => (
+          <circle key={i} cx={x} cy={y} r={r} fill="#E8D5A8" opacity={0.35} />
+        ))}
+      </g>
 
       {/* Zodiac band */}
-      <circle cx={CX} cy={CY} r={OUTER_R} fill="none" stroke="#C9A96A" strokeWidth="1.2" opacity="0.75" />
-      <circle cx={CX} cy={CY} r={BAND_INNER_R} fill="none" stroke="#C9A96A" strokeWidth="0.9" opacity="0.55" />
-      <circle cx={CX} cy={CY} r={HOUSE_R} fill="none" stroke="#C9A96A" strokeWidth="0.6" opacity="0.35" />
-      <circle cx={CX} cy={CY} r={CORE_R} fill="url(#astra-core)" stroke="#C9A96A" strokeWidth="0.9" opacity="0.9" />
+      <g className="cw-band">
+        <circle cx={CX} cy={CY} r={OUTER_R} fill="none" stroke="#C9A96A" strokeWidth="1.2" opacity="0.75" />
+        <circle cx={CX} cy={CY} r={BAND_INNER_R} fill="none" stroke="#C9A96A" strokeWidth="0.9" opacity="0.55" />
+        <circle cx={CX} cy={CY} r={HOUSE_R} fill="none" stroke="#C9A96A" strokeWidth="0.6" opacity="0.35" />
+        <circle cx={CX} cy={CY} r={CORE_R} fill="url(#astra-core)" stroke="#C9A96A" strokeWidth="0.9" opacity="0.9" />
+      </g>
 
+      <g className="cw-ticks">
       {Array.from({ length: 72 }, (_, i) => {
         const longitude = i * 5;
         const major = i % 6 === 0;
@@ -115,7 +120,9 @@ export function ChartWheel({
           />
         );
       })}
+      </g>
 
+      <g className="cw-signs">
       {ZODIAC_ORDER.map((sign, index) => {
         const start = index * 30;
         const mid = polar(start + 15, (OUTER_R + BAND_INNER_R) / 2);
@@ -134,9 +141,12 @@ export function ChartWheel({
           </text>
         );
       })}
+      </g>
 
       {/* House divisions and numbers (Equal House from the Ascendant) */}
-      {chart.ascendantLongitude !== null && Array.from({ length: 12 }, (_, i) => {
+      {chart.ascendantLongitude !== null && (
+      <g className="cw-houses">
+      {Array.from({ length: 12 }, (_, i) => {
         const start = ascStart + i * 30;
         const p1 = polar(start, HOUSE_R);
         const p2 = polar(start, CORE_R);
@@ -154,8 +164,12 @@ export function ChartWheel({
           </g>
         );
       })}
+      </g>
+      )}
 
       {/* Major aspect lines */}
+      {chart.aspects.length > 0 && (
+      <g className="cw-aspects">
       {chart.aspects.map((aspect, index) => {
         const a = planetById.get(aspect.a);
         const b = planetById.get(aspect.b);
@@ -174,6 +188,8 @@ export function ChartWheel({
           />
         );
       })}
+      </g>
+      )}
 
       {/* Ascendant / Midheaven axes */}
       {chart.ascendantLongitude !== null && (() => {
@@ -181,7 +197,7 @@ export function ChartWheel({
         const q = polar(chart.ascendantLongitude, CORE_R);
         const label = polar(chart.ascendantLongitude, OUTER_R + 10);
         return (
-          <g>
+          <g className="cw-axis">
             <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#F3D08A" strokeWidth="1.5" opacity="0.9" />
             <text
               x={label.x} y={label.y}
@@ -199,7 +215,7 @@ export function ChartWheel({
         const q = polar(chart.midheavenLongitude, CORE_R);
         const label = polar(chart.midheavenLongitude, OUTER_R + 10);
         return (
-          <g>
+          <g className="cw-axis" style={{ animationDelay: "1.1s" }}>
             <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#C9A96A" strokeWidth="0.9" opacity="0.55" />
             <text
               x={label.x} y={label.y}
@@ -227,6 +243,8 @@ export function ChartWheel({
               stroke="#C9A96A"
               strokeWidth="0.4"
               opacity="0.3"
+              className="cw-planet-line"
+              style={{ animationDelay: `${1.25 + index * 0.07}s` }}
             />
             <circle
               cx={pos.x} cy={pos.y}
@@ -235,6 +253,8 @@ export function ChartWheel({
               stroke={isLuminary ? "#F3D08A" : "#C9A96A"}
               strokeWidth={isLuminary ? 1.2 : 0.8}
               opacity="0.96"
+              className="cw-planet-orb"
+              style={{ animationDelay: `${1.25 + index * 0.07}s` }}
             />
             <text
               x={pos.x} y={pos.y + 0.5}
@@ -242,6 +262,8 @@ export function ChartWheel({
               fill={isLuminary ? "#F3D08A" : "#E9CC92"}
               fontSize={isLuminary ? 15 : 13}
               filter={isLuminary ? "url(#astra-gold-glow)" : undefined}
+              className="cw-planet-glyph"
+              style={{ animationDelay: `${1.27 + index * 0.07}s` }}
             >
               {planet.glyph}
             </text>
@@ -250,6 +272,8 @@ export function ChartWheel({
               textAnchor="middle"
               fill="#9AA6C4"
               fontSize="10.5"
+              className="cw-planet-label"
+              style={{ animationDelay: `${1.45 + index * 0.07}s` }}
             >
               {digits(planet.degree)}°{digits(planet.minute)}′
             </text>
@@ -258,6 +282,7 @@ export function ChartWheel({
       })}
 
       {/* Center emblem */}
+      <g className="cw-center">
       <text
         x={CX} y={CY - 14}
         textAnchor="middle"
@@ -281,6 +306,7 @@ export function ChartWheel({
           ? (locale === "zh" ? "时间未知 · 等宫制未启用" : "Time unknown · no houses")
           : (locale === "zh" ? "等宫制 · 12 宫" : "Equal House · 12 houses")}
       </text>
+      </g>
     </svg>
   );
 }

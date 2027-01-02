@@ -297,7 +297,7 @@ export function CompatibilityForm() {
       x === "supportive" ? t("harmonySupportive") : x === "tension" ? t("harmonyTension") : t("harmonyIntense");
 
     return (
-      <div className="space-y-6">
+      <div className="chart-reveal space-y-6">
         {invited && (
           <div
             data-invite-banner
@@ -314,7 +314,7 @@ export function CompatibilityForm() {
             </button>
           </div>
         )}
-        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
+        <div className="reveal-item rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-xs tracking-[0.3em] text-[var(--accent)]">{t("resultEyebrow")}</p>
@@ -351,7 +351,7 @@ export function CompatibilityForm() {
             <CompatibilityQuestionCard copy={questionCopy} locale={locale} />
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="reveal-item mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" style={{ animationDelay: "0.15s" }}>
             {metrics.dimensions.map((dim) => (
               <div key={dim.id} className={panelClass + " p-4"}>
                 <div className="flex items-center justify-between text-xs">
@@ -372,7 +372,7 @@ export function CompatibilityForm() {
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="reveal-item grid gap-6 lg:grid-cols-2" style={{ animationDelay: "0.25s" }}>
           <div className={panelClass + " p-6"}>
             <h3 className={titleClass}>{t("strengthsTitle")}</h3>
             <ul className="mt-4 space-y-3 text-sm leading-7 text-[var(--muted)]">
@@ -392,7 +392,9 @@ export function CompatibilityForm() {
           <p className="mt-3 text-sm leading-7 text-[var(--accent-soft)]">{reading.advice}</p>
         </div>
 
-        <CompatibilityLateGame copy={lateGame} />
+        <div className="reveal-item" style={{ animationDelay: "0.35s" }}>
+          <CompatibilityLateGame copy={lateGame} />
+        </div>
 
         <div className={panelClass + " p-6"}>
           <h3 className={titleClass}>{t("aspectsTitle")}</h3>
@@ -501,7 +503,7 @@ export function CompatibilityForm() {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60"
+          className={`w-full rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60 ${busy ? "cw-waiting" : ""}`}
         >
           {busy ? t("loading") : t("submit")}
         </button>

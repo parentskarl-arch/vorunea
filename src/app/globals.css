@@ -129,6 +129,63 @@ body {
   .draw-shimmer, .draw-reveal { animation: none; }
 }
 
+/* Generation reveal: chart wheel draws itself in stages, result blocks rise in.
+   Transform/opacity only (GPU composited); fully disabled for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .chart-reveal .cw-space { animation: cw-fade 0.5s ease-out both; }
+  .chart-reveal .cw-stars { animation: cw-fade 0.7s ease-out 0.15s both; }
+  .chart-reveal .cw-band {
+    animation: cw-unfold 0.7s var(--ease-smooth-out) both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .chart-reveal .cw-ticks { animation: cw-fade 0.45s ease-out 0.3s both; }
+  .chart-reveal .cw-signs { animation: cw-fade 0.5s ease-out 0.45s both; }
+  .chart-reveal .cw-houses { animation: cw-fade 0.5s ease-out 0.6s both; }
+  .chart-reveal .cw-aspects { animation: cw-fade 0.6s ease-out 0.85s both; }
+  .chart-reveal .cw-axis { animation: cw-fade 0.5s ease-out 1s both; }
+  .chart-reveal .cw-planet-orb,
+  .chart-reveal .cw-planet-glyph {
+    animation: cw-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .chart-reveal .cw-planet-line,
+  .chart-reveal .cw-planet-label { animation: cw-fade 0.4s ease-out both; }
+  .chart-reveal .cw-center { animation: cw-rise 0.5s ease-out 1.7s both; }
+  .reveal-item { animation: cw-rise 0.5s var(--ease-smooth-out) both; }
+  .cw-waiting { animation: cw-breathe 1.6s ease-in-out infinite; }
+  @keyframes cw-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes cw-unfold {
+    from { opacity: 0; transform: scale(0.94) rotate(-2deg); }
+    to { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes cw-pop {
+    0% { opacity: 0; transform: scale(0); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes cw-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes cw-breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+}
+
+/* Daily-draw card: the whole card already fades in; stagger its sections. */
+@media (prefers-reduced-motion: no-preference) {
+  .draw-reveal > * { animation: draw-reveal 0.5s var(--ease-smooth-out) both; }
+  .draw-reveal > *:nth-child(2) { animation-delay: 60ms; }
+  .draw-reveal > *:nth-child(3) { animation-delay: 120ms; }
+  .draw-reveal > *:nth-child(4) { animation-delay: 180ms; }
+  .draw-reveal > *:nth-child(5) { animation-delay: 240ms; }
+  .draw-reveal > *:nth-child(6) { animation-delay: 300ms; }
+  .draw-reveal > *:nth-child(7) { animation-delay: 360ms; }
+  .draw-reveal > *:nth-child(n + 8) { animation-delay: 420ms; }
+}
+
 /* Share preview modal: cap the image against the *visible* viewport.
    Mobile Safari's 100vh includes the toolbars, so a vh-based cap pushes the
    action buttons under the bottom bar where they cannot be tapped.

@@ -436,8 +436,8 @@ export function BirthChartForm() {
     }
 
     return (
-      <div className="space-y-8">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="chart-reveal space-y-8">
+        <div className="reveal-item flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <p className="text-xs tracking-[0.3em] text-[var(--accent)]">{t("productName")}</p>
             <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">{t("resultTitle")}</h2>
@@ -462,11 +462,15 @@ export function BirthChartForm() {
           </button>
         </div>
 
-        <ChartMomentCard selection={moment} onAsk={askFromChart} />
+        <div className="reveal-item" style={{ animationDelay: "0.15s" }}>
+          <ChartMomentCard selection={moment} onAsk={askFromChart} />
+        </div>
 
-        <CareerViewPanel chart={chart} locale={locale} onAsk={askFromChart} />
+        <div className="reveal-item" style={{ animationDelay: "0.25s" }}>
+          <CareerViewPanel chart={chart} locale={locale} onAsk={askFromChart} />
+        </div>
 
-        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="reveal-item flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between" style={{ animationDelay: "0.35s" }}>
           <ShareChartButtons chart={chart} reading={reading} locale={locale} />
           <SaveProfileButton
             profile={{
@@ -485,7 +489,8 @@ export function BirthChartForm() {
         <details
           open={chartExpanded}
           onToggle={(e) => setChartExpanded(e.currentTarget.open)}
-          className="min-w-0 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)]/40 p-3 sm:p-5"
+          className="reveal-item min-w-0 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)]/40 p-3 sm:p-5"
+          style={{ animationDelay: "0.45s" }}
         >
           <summary className="cursor-pointer px-2 py-2 text-sm font-medium text-[var(--accent)]">
             {chartExpanded ? moment.ui.expandClose : moment.ui.expandOpen}
@@ -649,7 +654,7 @@ export function BirthChartForm() {
           </div>
         </details>
 
-        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8">
+        <div className="reveal-item rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 sm:p-8" style={{ animationDelay: "0.55s" }}>
           <h3 className="text-xl font-semibold">{t("readingTitle")}</h3>
           <p className="mt-3 text-sm leading-7 text-[var(--accent-soft)]">{reading.summary}</p>
           <Link
@@ -818,9 +823,13 @@ export function BirthChartForm() {
           </div>
         </div>
 
-        <ChartAwardCard selection={award} locale={locale} onAsk={askFromChart} />
+        <div className="reveal-item" style={{ animationDelay: "0.65s" }}>
+          <ChartAwardCard selection={award} locale={locale} onAsk={askFromChart} />
+        </div>
 
-        <NextStepCard locale={locale} current="birth_chart" />
+        <div className="reveal-item" style={{ animationDelay: "0.75s" }}>
+          <NextStepCard locale={locale} current="birth_chart" />
+        </div>
       </div>
     );
   }
@@ -1004,7 +1013,7 @@ export function BirthChartForm() {
       <button
         type="submit"
         disabled={busy}
-        className="mt-7 w-full rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60"
+        className={`mt-7 w-full rounded-full bg-[var(--accent)] px-6 py-3.5 text-sm font-semibold text-[#0b0f1e] transition-colors hover:bg-[var(--accent-soft)] disabled:opacity-60 ${busy ? "cw-waiting" : ""}`}
       >
         {busy
           ? loadingStep === "resolving"
