@@ -48,7 +48,7 @@ await check("reading status endpoint rejects malformed keys", async () => {
 if (first.data.asyncStatus === "pending") {
   await check("background AI reading completes and becomes pollable", async () => {
     let ready = null;
-    for (let i = 0; i < 18; i += 1) {
+    for (let i = 0; i < 24; i += 1) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       const res = await fetch(`${BASE}/api/birth-chart/reading?key=${encodeURIComponent(first.data.readingKey)}`, {
         headers: { "x-forwarded-for": "198.51.100.93" },
@@ -61,7 +61,7 @@ if (first.data.asyncStatus === "pending") {
         break;
       }
     }
-    assert.ok(ready, "AI reading never became ready within 36s");
+    assert.ok(ready, "AI reading never became ready within 48s");
     assert.equal(ready.mode, "ai");
     assert.equal(ready.sections.length, 5);
     assert.equal(ready.strengths.length, 3);

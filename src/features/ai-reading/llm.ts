@@ -67,7 +67,7 @@ async function requestJson(
           { role: "user", content: user },
         ],
       }),
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(45000),
     });
     if (!response.ok) return null;
     const payload = (await response.json()) as {

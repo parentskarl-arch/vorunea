@@ -18,7 +18,7 @@ import {
 } from "@/lib/reading-cache";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 const MAX_QUESTION_LENGTH = 500;
 
 export async function POST(request: Request) {

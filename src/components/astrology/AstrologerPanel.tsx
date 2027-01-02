@@ -207,7 +207,7 @@ export function AstrologerPanel() {
     let attempts = 0;
     const timer = window.setInterval(async () => {
       attempts += 1;
-      if (cancelled || attempts > 14) {
+      if (cancelled || attempts > 20) {
         window.clearInterval(timer);
         if (!cancelled) setPendingReadingKey(null);
         return;
@@ -246,7 +246,7 @@ export function AstrologerPanel() {
     let attempts = 0;
     const timer = window.setInterval(async () => {
       attempts += 1;
-      if (cancelled || attempts > 14) {
+      if (cancelled || attempts > 20) {
         window.clearInterval(timer);
         if (!cancelled) {
           const done = new Set(keys);

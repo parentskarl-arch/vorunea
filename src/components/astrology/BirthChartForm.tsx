@@ -133,7 +133,7 @@ export function BirthChartForm() {
     let attempts = 0;
     pollTimer.current = window.setInterval(async () => {
       attempts += 1;
-      if (attempts > 14) {
+      if (attempts > 20) {
         stopPolling();
         return;
       }

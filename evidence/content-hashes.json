@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2027-01-02T09:42:07.090Z",
-  "gitHead": "ff38744ebcbb1f8ad4cfe8d0bf3262d913e80502",
+  "generatedAt": "2027-01-02T09:47:56.735Z",
+  "gitHead": "ae35bfd87b7b2b65cb276dce6dc876c701377b80",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 29,
-  "aggregateSha256": "af97759265a85eef2391db229d00bd5c14690621bee15018f3e2b3fac87a86f5",
+  "aggregateSha256": "46356aa627a93af91491a5d4d0ea2a81c4cdfb56368c93bd5ab3cebf1d8ae662",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -79,7 +79,7 @@
     {
       "path": "src/features/ai-reading/llm.ts",
       "bytes": 16512,
-      "sha256": "4c84df6fc3045fec4db00982db6afa7a853c8242a6ae3cde733ca5a8e9af2e05"
+      "sha256": "67f0d0e0d1ec527714c0d5928c1b4c863e3b3c76e4827ebf377dbc7883052821"
     },
     {
       "path": "src/features/daily-draw/fortune.ts",

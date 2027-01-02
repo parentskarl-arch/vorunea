@@ -11,7 +11,7 @@ import {
 import { getCachedAiReading, setCachedAiReading } from "@/lib/reading-cache";
 import { checkRateLimit } from "@/lib/rate-limit";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   const limit = checkRateLimit(request, "/api/birth-chart");

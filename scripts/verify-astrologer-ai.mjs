@@ -66,7 +66,7 @@ await check("POST returns an instant reading plus a valid shared reading key", (
 if (first.data.asyncStatus === "pending") {
   await check("background AI reading completes on the shared birth-chart poll endpoint", async () => {
     let ready = null;
-    for (let i = 0; i < 18; i += 1) {
+    for (let i = 0; i < 24; i += 1) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       const res = await fetch(
         `${BASE}/api/birth-chart/reading?key=${encodeURIComponent(first.data.readingKey)}`,
@@ -79,7 +79,7 @@ if (first.data.asyncStatus === "pending") {
         break;
       }
     }
-    assert.ok(ready, "AI reading never became ready within 36s");
+    assert.ok(ready, "AI reading never became ready within 48s");
     assert.equal(ready.mode, "ai");
     assert.equal(ready.sections.length, 5);
     for (const section of ready.sections) assertFactBound(section.body, first.data.facts);
@@ -123,7 +123,7 @@ await check("answer status endpoint rejects malformed keys", async () => {
 if (qFirst.data.asyncStatus === "pending") {
   await check("background AI answer completes and passes fact guards", async () => {
     let answer = null;
-    for (let i = 0; i < 18; i += 1) {
+    for (let i = 0; i < 24; i += 1) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       const res = await fetch(
         `${BASE}/api/ai-astrologer/answer?key=${encodeURIComponent(qFirst.data.answerKey)}`,
@@ -136,7 +136,7 @@ if (qFirst.data.asyncStatus === "pending") {
         break;
       }
     }
-    assert.ok(answer, "AI answer never became ready within 36s");
+    assert.ok(answer, "AI answer never became ready within 48s");
     assert.ok(answer.length >= 60 && answer.length <= 1600);
     assertFactBound(answer, qFirst.data.facts);
   });
