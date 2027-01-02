@@ -72,10 +72,10 @@ check("all generated reading fields still render", () => {
   }
 });
 
-check("517 message leaf contract unchanged", () => {
+check("528 message leaf contract unchanged", () => {
   const count = (o) => Object.values(o).reduce((n, v) => n + (typeof v === "object" && v !== null ? count(v) : 1), 0);
-  assert.equal(count(zhMessages), 517);
-  assert.equal(count(enMessages), 517);
+  assert.equal(count(zhMessages), 528);
+  assert.equal(count(enMessages), 528);
   assert.deepEqual(Object.keys(zhMessages.AstrologerPage), Object.keys(enMessages.AstrologerPage));
 });
 

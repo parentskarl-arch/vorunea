@@ -20,6 +20,7 @@ import {
 import { DAILY_UI } from "@/features/horoscope/daily-ui";
 import { WeatherContextCard } from "@/components/astrology/WeatherContextCard";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
+import { PushOptIn } from "@/components/push/PushOptIn";
 import { PersonalDailyPanel } from "@/components/astrology/PersonalDailyPanel";
 import { HoroscopeDateBar } from "@/components/astrology/HoroscopeDateBar";
 import { DailySignPicker } from "@/components/astrology/DailySignPicker";
@@ -142,6 +143,8 @@ export default async function HoroscopePage({
       </div>
 
       <DailySignPicker locale={lang} initialSign={initialSign} signs={signOptions} />
+
+      <PushOptIn locale={lang} />
 
       <DailyActionPanel
         locale={lang}

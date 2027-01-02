@@ -8,6 +8,7 @@ import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker"
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
 import { AiHoroscopeProse } from "@/components/astrology/AiHoroscopeProse";
 import { NextStepCard } from "@/components/astrology/NextStepCard";
+import { PushOptIn } from "@/components/push/PushOptIn";
 import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
 import {
   ASPECT_GLYPHS,
@@ -248,6 +249,8 @@ export default async function DailySignHoroscopePage({
         </section>
 
         <NextStepCard locale={lang} current="horoscope" className="mt-10" />
+
+        <PushOptIn locale={lang} />
 
         <section className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6">
           <h2 className="text-sm font-semibold text-[var(--accent)]">{tp("methodTitle")}</h2>

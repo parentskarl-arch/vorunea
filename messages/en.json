@@ -635,5 +635,18 @@
     "notFoundTitle": "Page not found",
     "notFoundBody": "This page does not exist or has moved. You can start from the home page or explore your birth chart.",
     "loading": "Reading the sky…"
+  },
+  "Push": {
+    "title": "Your horoscope, every morning",
+    "body": "Get a short daily reading for your sign at 8am local time. One tap to opt out, no account needed.",
+    "signLabel": "Your sign",
+    "enable": "Turn on daily reminders",
+    "disable": "Turn off reminders",
+    "working": "Setting up…",
+    "subscribedTag": "Daily reminders on",
+    "iosHint": "On iPhone, reminders work from the installed app: tap Share, then Add to Home Screen, then come back here to turn them on.",
+    "deniedNote": "Notifications are blocked in your browser settings. Re-enable them for this site to get the daily reading.",
+    "errorNote": "Something went wrong setting reminders. Please try again in a moment.",
+    "privacyNote": "Only your chosen sign, language and time zone are stored — never birth details or any account. Unsubscribe anytime with one tap."
   }
 }

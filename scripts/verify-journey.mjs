@@ -95,15 +95,15 @@ await check("next-step copy is native in both locales and never predicts", () =>
   }
 });
 
-await check("journey copy stays out of the 517 leaf-key message contract", () => {
+await check("journey copy stays out of the 528 leaf-key message contract", () => {
   const zh = JSON.parse(read("messages/zh.json"));
   const en = JSON.parse(read("messages/en.json"));
   const leaves = (obj) =>
     Object.entries(obj).flatMap(([k, v]) =>
       v && typeof v === "object" ? leaves(v).map((p) => `${k}.${p}`) : [k]
     );
-  assert.equal(leaves(zh).length, 517);
-  assert.equal(leaves(en).length, 517);
+  assert.equal(leaves(zh).length, 528);
+  assert.equal(leaves(en).length, 528);
 });
 
 await check("journey store is device-local, date-guarded and never stores birth data", async () => {

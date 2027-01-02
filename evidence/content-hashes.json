@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2027-01-02T15:02:46.292Z",
-  "gitHead": "e3c787c0a76279fbdaa6cfe6f7398e7a0bf87747",
+  "generatedAt": "2027-01-02T16:46:44.710Z",
+  "gitHead": "0d98846b1b176bde3f36e453aaeab960bb83e486",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 29,
-  "aggregateSha256": "731ad0c7edea7f6ae542828a69919ecf7a65dae1a763b4e7ae7712a6ba01bb7d",
+  "aggregateSha256": "d6786ee50236a3c3a55f7ac59a4b026638ef2ef566f6452b315d528d052b6eb1",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -118,8 +118,8 @@
     },
     {
       "path": "src/components/astrology/ChartWheel.tsx",
-      "bytes": 9643,
-      "sha256": "b72e2a587b02700a6a3e99531057f7300c99c678cca6959890486c50615a3996"
+      "bytes": 10564,
+      "sha256": "4adbb039ef7e33fe6fa59a55aaf38648338812dad4e6231910d953f18326e717"
     },
     {
       "path": "public/brand/logo.svg",
@@ -133,13 +133,13 @@
     },
     {
       "path": "messages/en.json",
-      "bytes": 39899,
-      "sha256": "6952af503fb57dd7ddf60478003816c7a4950f010e67f72afcfb3b21f01dc133"
+      "bytes": 40769,
+      "sha256": "647a4bca7effdced6d14ac390b855c43e2b1522fafc92fc627f6e5bcf02172aa"
     },
     {
       "path": "messages/zh.json",
-      "bytes": 37357,
-      "sha256": "db04140298de33983a43469e86b973327daf037905aab824024bbe97df20c7ba"
+      "bytes": 38212,
+      "sha256": "e42340c5ce484bac12976fdfd91a1a3e3a2a6a4e883f9a51137db73aa3654b73"
     },
     {
       "path": "src/lib/brand.ts",

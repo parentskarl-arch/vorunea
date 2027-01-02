@@ -25,9 +25,9 @@ const flatten = (obj, prefix = "") =>
 const zh = JSON.parse(readFileSync(resolve("messages/zh.json"), "utf8"));
 const en = JSON.parse(readFileSync(resolve("messages/en.json"), "utf8"));
 
-await check("i18n leaf keys stay at 517 for both locales", () => {
-  assert.equal(flatten(zh).length, 517);
-  assert.equal(flatten(en).length, 517);
+await check("i18n leaf keys stay at 528 for both locales", () => {
+  assert.equal(flatten(zh).length, 528);
+  assert.equal(flatten(en).length, 528);
   assert.deepEqual(flatten(zh), flatten(en));
 });
 
