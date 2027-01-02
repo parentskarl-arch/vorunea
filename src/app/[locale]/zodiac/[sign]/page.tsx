@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { ZODIAC_ELEMENTS, ZODIAC_MODALITIES, ZODIAC_ORDER } from "@/features/birth-chart/calculator";
 import { ZODIAC_PROFILES } from "@/features/zodiac/data";
 import { getPairsForSign } from "@/features/compatibility/pairs";
+import { PLANET_META, getPlacementsForSign } from "@/features/planets/placements";
 import { getZodiacPageProfile } from "@/features/zodiac/ai-profile";
 import { ZODIAC_QUESTION_UI } from "@/features/zodiac/questions";
 import { ZodiacQuestionCard } from "@/components/astrology/ZodiacQuestionCard";
@@ -221,6 +222,39 @@ export default async function ZodiacSignPage({
           className="mt-4 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline"
         >
           {lang === "zh" ? "→ 查看全部 66 组配对" : "→ Browse all 66 sign pairings"}
+        </Link>
+      </section>
+
+      <section className="mt-12" aria-labelledby="placements-heading">
+        <h2 id="placements-heading" className="text-base font-semibold text-[var(--accent)]">
+          {lang === "zh" ? `太阳、月亮、金星、火星落${names(id)}座` : `Sun, Moon, Venus & Mars in ${names(id)}`}
+        </h2>
+        <p className="mt-2 text-xs text-[var(--muted)]">
+          {lang === "zh" ? "同一星座下四颗行星各自不同的主题，只是星盘的一层。" : "Four different planetary themes sharing one sign — each only one layer of a chart."}
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {getPlacementsForSign(id).map((placementId) => {
+            const planet = placementId.split("-")[0] as keyof typeof PLANET_META;
+            const pm = PLANET_META[planet];
+            return (
+              <Link
+                key={placementId}
+                href={`/planets/${placementId}`}
+                className="card-hover flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3 text-xs"
+              >
+                <span className="text-xl text-[var(--accent)]" aria-hidden="true">{pm.glyph}</span>
+                <span className="text-[var(--foreground)]">
+                  {lang === "zh" ? `${t(`planetNames.${pm.key}`)}落${names(id)}座` : `${t(`planetNames.${pm.key}`)} in ${names(id)}`}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+        <Link
+          href="/planets"
+          className="mt-4 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline"
+        >
+          {lang === "zh" ? "→ 查看全部 48 篇行星落座指南" : "→ Browse all 48 planet-in-sign guides"}
         </Link>
       </section>
 

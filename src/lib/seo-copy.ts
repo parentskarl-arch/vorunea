@@ -136,6 +136,18 @@ export const SEO_COPY: Record<string, SeoCopy> = {
         "十二星座全解：日期范围、元素、守护星、长处与盲点，每个星座配每日运势与性格解读。",
     },
   },
+  "/planets": {
+    en: {
+      title: "Sun, Moon, Venus & Mars in the 12 Signs | Vorunea",
+      description:
+        "48 plain-language guides to Sun, Moon, Venus and Mars in every zodiac sign: how each placement shows up, its blind spot, and one thing to try.",
+    },
+    zh: {
+      title: "行星落座全览 · 日月金火 × 十二星座 | Vorunea",
+      description:
+        "太阳、月亮、金星、火星落在十二星座的 48 篇指南：日常呈现、常见盲点与一件可试的小事，不做预测。",
+    },
+  },
   "/journal": {
     en: {
       title: "Astrology Journal — Signs, Houses & Planets | Vorunea",
@@ -173,6 +185,7 @@ export const BREADCRUMB_LABELS: Record<string, { en: string; zh: string }> = {
   "daily-draw": { en: "Daily Star Card", zh: "每日星签" },
   "ai-astrologer": { en: "AI Astrologer", zh: "AI 占星师" },
   zodiac: { en: "Zodiac Signs", zh: "十二星座" },
+  planets: { en: "Planets in Signs", zh: "行星落座" },
   journal: { en: "Journal", zh: "占星专栏" },
   "cosmic-calendar": { en: "Cosmic Calendar", zh: "宇宙日历" },
   start: { en: "Start Here", zh: "从这里开始" },

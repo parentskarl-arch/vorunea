@@ -4,6 +4,7 @@ import { routing } from "@/i18n/routing";
 import { ZODIAC_ORDER } from "@/features/birth-chart/calculator";
 import { getAllSlugs, getCalendarEntries, getEntryBySlug, getJournalEntries } from "@/features/journal/content";
 import { PAIR_IDS } from "@/features/compatibility/pairs";
+import { PLACEMENT_IDS } from "@/features/planets/placements";
 import type { Locale } from "@/types";
 import { utcMidnightStamp, utcToday } from "@/lib/site-date";
 
@@ -101,6 +102,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       path: `/zodiac/${sign}`,
       lastModified: EVERGREEN_REVISED,
       changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+    { path: "/planets", lastModified: EVERGREEN_REVISED, changeFrequency: "monthly", priority: 0.7 },
+    ...PLACEMENT_IDS.map((placement) => ({
+      path: `/planets/${placement}`,
+      lastModified: EVERGREEN_REVISED,
+      changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
     { path: "/journal", lastModified: today, changeFrequency: "weekly", priority: 0.7 },
