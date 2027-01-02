@@ -6,6 +6,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
+import { AiHoroscopeProse } from "@/components/astrology/AiHoroscopeProse";
 import { NextStepCard } from "@/components/astrology/NextStepCard";
 import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
 import {
@@ -147,23 +148,21 @@ export default async function MonthlySignHoroscopePage({
           </div>
 
           <p className="mt-5 text-xs leading-6 text-[var(--accent-soft)]">{forecast.anchor[lang]}</p>
-          <p className="mt-3 text-sm leading-8 text-[var(--foreground)]">{forecast.event[lang]}</p>
-          <p className="mt-4 rounded-2xl bg-[var(--surface-raised)] px-4 py-3 text-xs leading-7 text-[var(--muted)]">
-            <span className="text-[var(--accent)]">✧ </span>
-            {tp("tipLabel")}: {forecast.action[lang]}
-          </p>
-
-          <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
-            <p className="text-[11px] tracking-wider text-[var(--muted)]">{tp("segmentTitle")}</p>
-            <div className="mt-3 space-y-3">
-              {forecast.segments.map((segment) => (
-                <div key={segment.label} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-3">
-                  <p className="text-[11px] text-[var(--accent-soft)]">{segment.anchor[lang]}</p>
-                  <p className="mt-1.5 text-xs leading-6">{segment.note[lang]}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AiHoroscopeProse
+            period="monthly"
+            sign={sign}
+            locale={lang}
+            dateKey={sky.month}
+            tipLabel={tp("tipLabel")}
+            segmentTitle={tp("segmentTitle")}
+            event={forecast.event[lang]}
+            action={forecast.action[lang]}
+            segments={forecast.segments.map((segment) => ({
+              label: segment.label,
+              anchor: segment.anchor[lang],
+              note: segment.note[lang],
+            }))}
+          />
 
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--muted)]">
             <span>

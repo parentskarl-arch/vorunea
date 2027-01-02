@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import * as Astronomy from "astronomy-engine";
 import { ZODIAC_ORDER, signFromLongitude } from "../src/features/birth-chart/calculator.ts";
 import { ZODIAC_PROFILES } from "../src/features/zodiac/data.ts";
+import { getZodiacPageProfile } from "../src/features/zodiac/ai-profile.ts";
 import { THEME_NOTES, DAILY_TIPS } from "../src/features/horoscope/copy.ts";
 
 const BASE = process.env.ASTRA_BASE_URL ?? "http://127.0.0.1:3000";
@@ -148,7 +149,7 @@ for (const locale of ["en", "zh"]) {
   for (const sign of ZODIAC_ORDER) {
     const detail = await get(`/${locale}/zodiac/${sign}`);
     assert.equal(detail.status, 200, `${locale}/zodiac/${sign}`);
-    assert.ok(detail.text.includes(ZODIAC_PROFILES[sign].overview[locale].slice(0, 20)), `${locale} ${sign} overview`);
+    assert.ok(detail.text.includes(getZodiacPageProfile(sign).overview[locale].slice(0, 20)), `${locale} ${sign} overview`);
     const siblings = ZODIAC_ORDER.filter(
       (other) => other !== sign && detail.text.includes(`href="/${locale}/zodiac/${other}"`)
     ).length;

@@ -44,6 +44,21 @@ export async function GET(request: Request) {
   }
 
   const sky = computeMonthlySky(month);
-  const forecasts = ZODIAC_ORDER.map((sign) => computeMonthlySignForecast(sky, sign));
+  const sign = searchParams.get("sign");
+  if (sign && searchParams.get("ai") === "1") {
+    if (!(ZODIAC_ORDER as string[]).includes(sign)) {
+      return NextResponse.json({ error: "INVALID_SIGN" }, { status: 400, headers: limit.headers });
+    }
+    const locale = searchParams.get("locale") === "zh" ? "zh" : "en";
+    const typedSign = sign as (typeof ZODIAC_ORDER)[number];
+    const forecast = computeMonthlySignForecast(sky, typedSign);
+    const { generateMonthlyHoroscopeAi } = await import("@/features/horoscope/ai-prose");
+    const ai = await generateMonthlyHoroscopeAi(typedSign, locale, forecast, sky);
+    return NextResponse.json(
+      { sign: typedSign, period: "monthly", ai },
+      { headers: { ...limit.headers, "Cache-Control": "no-store" } }
+    );
+  }
+  const forecasts = ZODIAC_ORDER.map((s) => computeMonthlySignForecast(sky, s));
   return NextResponse.json({ sky, forecasts }, { headers: limit.headers });
 }

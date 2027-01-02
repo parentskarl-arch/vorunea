@@ -41,6 +41,21 @@ export async function GET(request: Request) {
   }
 
   const sky = computeWeeklySky(weekStart);
-  const forecasts = ZODIAC_ORDER.map((sign) => computeWeeklySignForecast(sky, sign));
+  const sign = searchParams.get("sign");
+  if (sign && searchParams.get("ai") === "1") {
+    if (!(ZODIAC_ORDER as string[]).includes(sign)) {
+      return NextResponse.json({ error: "INVALID_SIGN" }, { status: 400, headers: limit.headers });
+    }
+    const locale = searchParams.get("locale") === "zh" ? "zh" : "en";
+    const typedSign = sign as (typeof ZODIAC_ORDER)[number];
+    const forecast = computeWeeklySignForecast(sky, typedSign);
+    const { generateWeeklyHoroscopeAi } = await import("@/features/horoscope/ai-prose");
+    const ai = await generateWeeklyHoroscopeAi(typedSign, locale, forecast, sky);
+    return NextResponse.json(
+      { sign: typedSign, period: "weekly", ai },
+      { headers: { ...limit.headers, "Cache-Control": "no-store" } }
+    );
+  }
+  const forecasts = ZODIAC_ORDER.map((s) => computeWeeklySignForecast(sky, s));
   return NextResponse.json({ sky, forecasts }, { headers: limit.headers });
 }

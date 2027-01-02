@@ -6,6 +6,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
+import { AiHoroscopeProse } from "@/components/astrology/AiHoroscopeProse";
 import { NextStepCard } from "@/components/astrology/NextStepCard";
 import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
 import {
@@ -138,11 +139,15 @@ export default async function WeeklySignHoroscopePage({
           </div>
 
           <p className="mt-5 text-xs leading-6 text-[var(--accent-soft)]">{forecast.anchor[lang]}</p>
-          <p className="mt-3 text-sm leading-8 text-[var(--foreground)]">{forecast.event[lang]}</p>
-          <p className="mt-4 rounded-2xl bg-[var(--surface-raised)] px-4 py-3 text-xs leading-7 text-[var(--muted)]">
-            <span className="text-[var(--accent)]">✧ </span>
-            {tp("tipLabel")}: {forecast.action[lang]}
-          </p>
+          <AiHoroscopeProse
+            period="weekly"
+            sign={sign}
+            locale={lang}
+            dateKey={sky.weekStart}
+            tipLabel={tp("tipLabel")}
+            event={forecast.event[lang]}
+            action={forecast.action[lang]}
+          />
 
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--muted)]">
             <span>

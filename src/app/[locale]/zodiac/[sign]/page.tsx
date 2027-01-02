@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { ZODIAC_ELEMENTS, ZODIAC_MODALITIES, ZODIAC_ORDER } from "@/features/birth-chart/calculator";
 import { ZODIAC_PROFILES } from "@/features/zodiac/data";
+import { getZodiacPageProfile } from "@/features/zodiac/ai-profile";
 import { ZODIAC_QUESTION_UI } from "@/features/zodiac/questions";
 import { ZodiacQuestionCard } from "@/components/astrology/ZodiacQuestionCard";
 import { routing } from "@/i18n/routing";
@@ -31,7 +32,7 @@ export async function generateMetadata({
     locale,
     path: `/zodiac/${sign}`,
     title: lang === "zh" ? `${name} · 性格、日期与今日运势 · Vorunea` : `${name} — Traits, Dates & Daily Horoscope · Vorunea`,
-    description: ZODIAC_PROFILES[sign as ZodiacSignId].overview[locale === "zh" ? "zh" : "en"],
+    description: getZodiacPageProfile(sign as ZodiacSignId).overview[locale === "zh" ? "zh" : "en"],
     image: ogImagePath(`zodiac-${sign}`, lang),
   });
 }
@@ -47,7 +48,7 @@ export default async function ZodiacSignPage({
   }
 
   const id = sign as ZodiacSignId;
-  const profile = ZODIAC_PROFILES[id];
+  const profile = getZodiacPageProfile(id);
   const lang: Locale = locale === "zh" ? "zh" : "en";
   const t = await getTranslations("ZodiacPage");
   const signCopy = SIGN_HOROSCOPE_COPY[lang];

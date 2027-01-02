@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { CompatibilityMetrics, SynastryAspect } from "@/features/compatibility/calculator";
 import type { CompatibilityReading } from "@/features/compatibility/interpretation";
+import type { CompatibilityAiContent } from "@/features/compatibility/ai-prose";
 import type { ComputedChart } from "@/features/birth-chart/calculator";
 import type { Locale } from "@/types";
 import { trackEvent, trackStartOnce } from "@/lib/analytics";
@@ -38,6 +39,8 @@ interface CompatibilityResponse {
   b: { chart: ComputedChart };
   metrics: CompatibilityMetrics;
   reading: CompatibilityReading;
+  readingKey?: string;
+  asyncStatus?: "pending" | "ready";
 }
 
 export function CompatibilityForm() {
@@ -53,6 +56,7 @@ export function CompatibilityForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CompatibilityResponse | null>(null);
+  const [readingKey, setReadingKey] = useState<string | null>(null);
   // Profiles of the person who ran this chart, kept only in memory so they can
   // be packed into an invite link. Never persisted for recipients of a link.
   const [inviteProfiles, setInviteProfiles] = useState<{ a: InvitePerson; b: InvitePerson } | null>(null);
@@ -70,6 +74,59 @@ export function CompatibilityForm() {
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
+
+  function applyResult(data: CompatibilityResponse) {
+    setResult(data);
+    setReadingKey(data.asyncStatus === "pending" && data.readingKey ? data.readingKey : null);
+  }
+
+  useEffect(() => {
+    if (!readingKey) return;
+    const controller = new AbortController();
+    let cancelled = false;
+    let attempts = 0;
+    const timer = window.setInterval(async () => {
+      attempts += 1;
+      try {
+        const res = await fetch(`/api/compatibility/reading?key=${encodeURIComponent(readingKey)}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { status: string; ai?: CompatibilityAiContent };
+        if (!cancelled && data.status === "ready" && data.ai) {
+          const ai = data.ai;
+          setResult((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  reading: {
+                    ...prev.reading,
+                    headline: ai.headline,
+                    summary: ai.summary,
+                    strengths: ai.strengths,
+                    watchOuts: ai.watchOuts,
+                    advice: ai.advice,
+                  },
+                }
+              : prev
+          );
+          setReadingKey(null);
+        }
+      } catch {
+        // Rule reading remains visible.
+      }
+      if (cancelled || attempts > 20) {
+        window.clearInterval(timer);
+        setReadingKey(null);
+      }
+    }, 3000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      controller.abort();
+    };
+  }, [readingKey]);
 
   function clearA() {
     clearSessionProfile();
@@ -131,7 +188,7 @@ export function CompatibilityForm() {
           setInviteNotice(null);
           setDstA(null);
           setDstB(null);
-          setResult(res.data);
+          applyResult(res.data);
           window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
         } catch (err) {
           setInviteNotice(err instanceof TypeError ? tBirth("errorNetwork") : inviteCopy.invalid);
@@ -157,6 +214,7 @@ export function CompatibilityForm() {
   function startOwnChart() {
     stripInviteHash();
     setResult(null);
+    setReadingKey(null);
     setInvited(false);
     setInviteNotice(null);
     setError(null);
@@ -206,7 +264,7 @@ export function CompatibilityForm() {
       setInviteProfiles(inviteA && inviteB ? { a: inviteA, b: inviteB } : null);
       setInvited(false);
       setInviteNotice(null);
-      setResult(res.data);
+      applyResult(res.data);
       window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
       trackEvent("compatibility_generated");
       markJourneyStep("compatibility");
@@ -222,6 +280,7 @@ export function CompatibilityForm() {
   const clean = () => {
     stripInviteHash();
     setResult(null);
+    setReadingKey(null);
     setError(null);
     setInvited(false);
     setInviteNotice(null);

@@ -16,6 +16,7 @@ import {
   type PointsLedger,
 } from "@/features/daily-draw/ledger";
 import { buildDailyDraw, buildSkySummary, type DailyDrawCard } from "@/features/daily-draw/fortune";
+import type { DailyDrawAiContent } from "@/features/daily-draw/ai-prose";
 import { SKY_BASIS_NOTE } from "@/features/daily-draw/copy";
 import { DRAW_UI } from "@/features/daily-draw/ui";
 import {
@@ -95,6 +96,7 @@ export function DailyDrawPanel() {
   const [echo, setEcho] = useState<{ cardId: string; days: number; prevNote: string } | null>(null);
   const [nightText, setNightText] = useState("");
   const [nightSaved, setNightSaved] = useState(false);
+  const [aiByCard, setAiByCard] = useState<Record<string, DailyDrawAiContent>>({});
   const audience = useShareAudience(locale);
   const mobileCopy = MOBILE_SAVE_COPY[locale];
   const ui = DRAW_UI[locale];
@@ -142,10 +144,34 @@ export function DailyDrawPanel() {
   const cards: DailyDrawCard[] =
     sky ? indexes.map((index) => buildDailyDraw(currentDate, index, locale, sky)) : [];
   const latest = cards[cards.length - 1] ?? null;
+  const aiKey = latest ? `${latest.date}|${latest.drawIndex}|${locale}` : "";
+  const latestAi = aiKey ? aiByCard[aiKey] ?? null : null;
   const nextIndex = indexes.length + 1;
   const canDraw = ready && Boolean(sky) && !summary.clockBackwards && nextIndex <= MAX_DRAWS_PER_DAY;
   const canAfford = nextIndex === 1 || summary.balance >= EXTRA_DRAW_COST;
   const personal = sky && natal ? buildPersonalReading(sky, natal, locale) : null;
+  const latestDate = latest?.date ?? "";
+  const latestDrawIndex = latest?.drawIndex ?? 0;
+  useEffect(() => {
+    if (!latestDate || !aiKey || aiByCard[aiKey]) return;
+    const controller = new AbortController();
+    fetch("/api/daily-draw/ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: latestDate, drawIndex: latestDrawIndex, locale }),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { ai?: DailyDrawAiContent } | null) => {
+        if (data?.ai && !controller.signal.aborted) {
+          setAiByCard((prev) => ({ ...prev, [aiKey]: data.ai! }));
+        }
+      })
+      .catch(() => {
+        // Verified rule card stays visible.
+      });
+    return () => controller.abort();
+  }, [latestDate, latestDrawIndex, aiKey, locale, aiByCard]);
 
   function showError(code?: LedgerErrorCode) {
     setNotice({ kind: "error", text: t(ERROR_KEYS[code ?? "clock_backwards"]) });
@@ -238,8 +264,8 @@ export function DailyDrawPanel() {
   const shareUrl = `https://vorunea.com/${locale}/daily-draw`;
   const shareText = latest
     ? locale === "zh"
-      ? `【Vorunea 今日星签 · ${latest.date}】\n${latest.glyph} ${latest.title}\n${latest.line}\n今日小动作：${latest.action}\n今日星象关联：${latest.skyFact}\n来抽你的：${shareUrl}`
-      : `Vorunea Daily Draw · ${latest.date}\n${latest.glyph} ${latest.title}\n${latest.line}\nToday's small step: ${latest.action}\nToday's sky connection: ${latest.skyFact}\nDraw yours: ${shareUrl}`
+      ? `【Vorunea 今日星签 · ${latest.date}】\n${latest.glyph} ${latest.title}\n${latestAi?.line ?? latest.line}\n今日小动作：${latestAi?.action ?? latest.action}\n今日星象关联：${latest.skyFact}\n来抽你的：${shareUrl}`
+      : `Vorunea Daily Draw · ${latest.date}\n${latest.glyph} ${latest.title}\n${latestAi?.line ?? latest.line}\nToday's small step: ${latestAi?.action ?? latest.action}\nToday's sky connection: ${latest.skyFact}\nDraw yours: ${shareUrl}`
     : "";
 
   /** Open the same platform-aware share dialog used by the birth chart pages. */
@@ -447,10 +473,10 @@ export function DailyDrawPanel() {
                 <h2 className="mt-1 text-2xl font-semibold">{latest.title}</h2>
               </div>
             </div>
-            <p className="mt-6 whitespace-pre-line text-sm leading-7 text-[var(--foreground)]">{latest.line}</p>
+            <p className="mt-6 whitespace-pre-line text-sm leading-7 text-[var(--foreground)]">{latestAi?.line ?? latest.line}</p>
             <AccuracyFeedback
               surface="daily_card"
-              content={`${latest.cardId}|${latest.line}`}
+              content={`${latest.cardId}|${latestAi?.line ?? latest.line}`}
               locale={locale}
               className="mt-5"
             />
@@ -484,12 +510,12 @@ export function DailyDrawPanel() {
             )}
             <div className="mt-4">
               <p className="text-xs text-[var(--muted)]">{t("actionTitle")}</p>
-              <p className="mt-1 text-sm text-[var(--foreground)]">{latest.action}</p>
+              <p className="mt-1 text-sm text-[var(--foreground)]">{latestAi?.action ?? latest.action}</p>
             </div>
-            {latest.question && (
+            {(latestAi?.question ?? latest.question) && (
               <div className="mt-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4">
                 <p className="text-xs text-[var(--muted)]">{ui.questionTitle}</p>
-                <p className="mt-1 text-sm leading-7 text-[var(--foreground)]">{latest.question}</p>
+                <p className="mt-1 text-sm leading-7 text-[var(--foreground)]">{latestAi?.question ?? latest.question}</p>
               </div>
             )}
             <DailyDrawKeepNote key={latest.cardId + latest.drawIndex} locale={locale} />

@@ -10,10 +10,11 @@ import type { DeepReading } from "@/features/ai-reading/interpreter";
 const L1_TTL_MS = 30 * 60 * 1000;
 const L1_MAX = 200;
 const REDIS_TTL_SECONDS = 7 * 24 * 60 * 60;
-const KEY_PATTERN = /^(zh|en):[0-9a-z]{1,12}$/;
+const KEY_PATTERN = /^(zh|en):[a-z]{0,2}[0-9a-z]{1,12}$/;
 
 const l1 = new Map<string, { at: number; reading: DeepReading }>();
 const answerL1 = new Map<string, { at: number; answer: string }>();
+const contentL1 = new Map<string, { at: number; value: unknown }>();
 
 interface RedisConfig {
   url: string;
@@ -138,6 +139,47 @@ export async function setCachedAiAnswer(key: string, answer: string): Promise<vo
   if (!cfg) return;
   try {
     await redisCommand(cfg, ["SET", `vorunea:answer:${key}`, answer, "EX", String(REDIS_TTL_SECONDS)]);
+  } catch {
+    // L1 still holds the result for this instance.
+  }
+}
+
+/** Generic module-content cache (horoscopes, daily draw, synastry, career, etc.). */
+export async function getCachedContent<T>(key: string): Promise<T | null> {
+  if (!isValidReadingKey(key)) return null;
+  const local = contentL1.get(key);
+  if (local) {
+    if (Date.now() - local.at <= L1_TTL_MS) return local.value as T;
+    contentL1.delete(key);
+  }
+  const cfg = redisConfig();
+  if (!cfg) return null;
+  try {
+    const raw = await redisCommand(cfg, ["GET", `vorunea:content:${key}`]);
+    if (typeof raw !== "string" || !raw) return null;
+    const parsed = JSON.parse(raw) as T;
+    if (contentL1.size >= L1_MAX) {
+      const oldest = contentL1.keys().next().value;
+      if (oldest) contentL1.delete(oldest);
+    }
+    contentL1.set(key, { at: Date.now(), value: parsed });
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export async function setCachedContent<T>(key: string, value: T): Promise<void> {
+  if (!isValidReadingKey(key) || value === null || value === undefined) return;
+  if (contentL1.size >= L1_MAX) {
+    const oldest = contentL1.keys().next().value;
+    if (oldest) contentL1.delete(oldest);
+  }
+  contentL1.set(key, { at: Date.now(), value });
+  const cfg = redisConfig();
+  if (!cfg) return;
+  try {
+    await redisCommand(cfg, ["SET", `vorunea:content:${key}`, JSON.stringify(value), "EX", String(REDIS_TTL_SECONDS)]);
   } catch {
     // L1 still holds the result for this instance.
   }

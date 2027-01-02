@@ -1,4 +1,5 @@
 import { JOURNAL_ENTRIES, type JournalEntry } from "./entries.generated";
+import { JOURNAL_AI_OVERRIDES } from "./ai-entries.generated";
 import type { Locale } from "@/types";
 import { cacheLife } from "next/cache";
 import { utcToday } from "@/lib/site-date";
@@ -19,20 +20,25 @@ function isPublished(entry: JournalEntry): boolean {
   return entry.date <= utcToday();
 }
 
+function withAiCopy(entry: JournalEntry): JournalEntry {
+  const ai = JOURNAL_AI_OVERRIDES[`${entry.locale}|${entry.slug}`];
+  return ai ? { ...entry, excerpt: ai.excerpt, body: ai.body } : entry;
+}
+
 export async function getJournalEntries(locale: Locale): Promise<JournalEntry[]> {
   "use cache";
   cacheLife("minutes");
-  return JOURNAL_ENTRIES.filter((e) => e.locale === locale && e.kind === "article" && isPublished(e)).sort((a, b) =>
-    b.date.localeCompare(a.date)
-  );
+  return JOURNAL_ENTRIES.filter((e) => e.locale === locale && e.kind === "article" && isPublished(e))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(withAiCopy);
 }
 
 export async function getCalendarEntries(locale: Locale): Promise<JournalEntry[]> {
   "use cache";
   cacheLife("minutes");
-  return JOURNAL_ENTRIES.filter((e) => e.locale === locale && e.kind === "cosmic-calendar" && isPublished(e)).sort((a, b) =>
-    b.date.localeCompare(a.date)
-  );
+  return JOURNAL_ENTRIES.filter((e) => e.locale === locale && e.kind === "cosmic-calendar" && isPublished(e))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map(withAiCopy);
 }
 
 /** A single entry, or `undefined` before its publish day. */
@@ -40,7 +46,7 @@ export async function getEntryBySlug(slug: string, locale: Locale): Promise<Jour
   "use cache";
   cacheLife("minutes");
   const entry = JOURNAL_ENTRIES.find((e) => e.slug === slug && e.locale === locale);
-  return entry && isPublished(entry) ? entry : undefined;
+  return entry && isPublished(entry) ? withAiCopy(entry) : undefined;
 }
 
 /**
@@ -63,7 +69,8 @@ export async function getRelatedEntries(entry: JournalEntry): Promise<JournalEnt
   const titles = [...section.matchAll(/^-\s+(?:《([^》]+)》|"([^"]+)")/gm)].map((m) => (m[1] || m[2]).trim());
   return titles
     .map((title) => JOURNAL_ENTRIES.find((e) => e.locale === entry.locale && e.title === title))
-    .filter((e): e is JournalEntry => e !== undefined && isPublished(e));
+    .filter((e): e is JournalEntry => e !== undefined && isPublished(e))
+    .map(withAiCopy);
 }
 
 export interface CalendarSkyItem {

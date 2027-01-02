@@ -1,9 +1,28 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { computeBirthChart, NonexistentLocalTimeError } from "@/features/birth-chart/calculator";
 import { validateBirthInput } from "@/features/birth-chart/validation";
 import { computeSynastry } from "@/features/compatibility/calculator";
-import { interpretCompatibility } from "@/features/compatibility/interpretation";
+import { interpretCompatibility, type CompatibilityReading } from "@/features/compatibility/interpretation";
+import {
+  compatibilityAiKey,
+  generateCompatibilityAi,
+  type CompatibilityAiContent,
+} from "@/features/compatibility/ai-prose";
+import { getCachedContent } from "@/lib/reading-cache";
 import { checkRateLimit } from "@/lib/rate-limit";
+
+export const maxDuration = 60;
+
+function applyAi(reading: CompatibilityReading, ai: CompatibilityAiContent): CompatibilityReading {
+  return {
+    ...reading,
+    headline: ai.headline,
+    summary: ai.summary,
+    strengths: ai.strengths,
+    watchOuts: ai.watchOuts,
+    advice: ai.advice,
+  };
+}
 
 export async function POST(request: Request) {
   const limit = checkRateLimit(request, "/api/compatibility");
@@ -30,12 +49,32 @@ export async function POST(request: Request) {
     const chartB = computeBirthChart(b.input);
     const metrics = computeSynastry(chartA, chartB);
     const reading = interpretCompatibility(chartA, chartB, metrics, a.locale);
+    const key = compatibilityAiKey(chartA, chartB, metrics, a.locale);
+    const cached = await getCachedContent<CompatibilityAiContent>(key);
+    if (cached) {
+      return NextResponse.json(
+        {
+          a: { chart: chartA },
+          b: { chart: chartB },
+          metrics,
+          reading: applyAi(reading, cached),
+          readingKey: key,
+          asyncStatus: "ready",
+        },
+        { headers: { ...limit.headers, "Cache-Control": "no-store" } }
+      );
+    }
+    after(async () => {
+      await generateCompatibilityAi(chartA, chartB, metrics, reading, a.locale);
+    });
     return NextResponse.json(
       {
         a: { chart: chartA },
         b: { chart: chartB },
         metrics,
         reading,
+        readingKey: key,
+        asyncStatus: "pending",
       },
       { headers: { ...limit.headers, "Cache-Control": "no-store" } }
     );

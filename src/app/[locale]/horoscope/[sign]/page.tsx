@@ -6,6 +6,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker";
 import { HoroscopeTabs } from "@/components/astrology/HoroscopeTabs";
+import { AiHoroscopeProse } from "@/components/astrology/AiHoroscopeProse";
 import { NextStepCard } from "@/components/astrology/NextStepCard";
 import { TrackedToolLink } from "@/components/astrology/TrackedToolLink";
 import {
@@ -129,11 +130,15 @@ export default async function DailySignHoroscopePage({
                 <span className="ml-1.5 text-xs text-[var(--muted)]">{forecast.focus}/5</span>
               </p>
               <p className="mt-4 text-xs leading-6 text-[var(--accent-soft)]">{forecast.reading.anchor[lang]}</p>
-              <p className="mt-3 text-sm leading-8 text-[var(--foreground)]">{forecast.reading.event[lang]}</p>
-              <p className="mt-4 rounded-2xl bg-[var(--surface-raised)] px-4 py-3 text-xs leading-7 text-[var(--muted)]">
-                <span className="text-[var(--accent)]">✧ </span>
-                {tp("tipLabel")}: {forecast.reading.action[lang]}
-              </p>
+              <AiHoroscopeProse
+                period="daily"
+                sign={sign}
+                locale={lang}
+                dateKey={date}
+                tipLabel={tp("tipLabel")}
+                event={forecast.reading.event[lang]}
+                action={forecast.reading.action[lang]}
+              />
             </div>
           </div>
 

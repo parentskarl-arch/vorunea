@@ -118,7 +118,7 @@ astra/
 
 - 计算库：`astronomy-engine` 2.1.19（**MIT**）负责太阳、月亮与十颗行星的地心黄经；`tz-lookup` 6.1.25（**CC0-1.0**）按经纬度解析 IANA 时区；上升点与中天由局部恒星时 + 纬度 + 真黄赤交角显式公式计算。
 - 未采用 Swiss Ephemeris：其双许可为 AGPL（需整个 Vorunea 开源）或 Professional 商业授权 700 CHF / 6 年，与 lean 预算及闭源商业定位冲突。
-- 严格分层：`calculator.ts`（纯天文计算 + 等宫制十二宫 + 五大主要相位固定容许度）→ `interpretation.ts`（双语规则解读）→ `/api/birth-chart`（zod 校验与服务端编排）→ `ChartWheel.tsx`（深空金色 SVG 星盘）与 `BirthChartForm.tsx`（行星位置表、相位列表、宫位表）。AI 解读尚未接入；接入后也只能基于已计算 JSON 生成文字，不得推断星盘位置。
+- 严格分层：`calculator.ts`（纯天文计算 + 等宫制十二宫 + 五大主要相位固定容许度）→ `interpretation.ts`（双语规则解读）→ `/api/birth-chart`（zod 校验与服务端编排）→ `ChartWheel.tsx`（深空金色 SVG 星盘）与 `BirthChartForm.tsx`（行星位置表、相位列表、宫位表）。整盘深度解读接入可选 LLM，且只能基于已计算 JSON 生成文字，不得推断星盘位置。
 - 宫位制明确为 **Equal House（等宫制）**：自上升点起每宫 30°，界面与 README 均标注，不冒充 Placidus 等分宫制；相位采用托勒密五相位（合 0° / 六合 60° / 刑 90° / 三合 120° / 对分 180°），容许度分别为 8° / 6° / 7° / 7° / 8°。
 - 全球城市库：离线内置 **GeoNames `cities15000`（CC BY 4.0）共 34,318 个城市**，含英文/当地名、简体中文名（12,355 城）、ISO 国家代码、admin1 州/省、人口与 IANA 时区；数据文件 `src/features/birth-chart/data/cities.json`，由 `python3 scripts/build-cities.py /tmp/cities15000.txt` 可复现生成，并保留 159 个旧版 slug 别名。搜索走服务端 `/api/cities`，支持中英文、别名、同名城市按国家/州区分；不在列表中可展开「高级选项」手动输入经纬度。数据来源归属：GeoNames (https://www.geonames.org/)。
 - 输入校验分层：前端禁止未来日期与空坐标；API 严格校验「城市 / 手动坐标」二选一、坐标有限数字与范围、地点名非空或留空兜底，并以出生地当地今天（非服务器 UTC 日期）拦截未来出生日期；时区一律由服务端从坐标解析，从不信任客户端传来的时区。
@@ -138,7 +138,7 @@ astra/
 
 - 十二星座：`/zodiac` 列表 + `/zodiac/[sign]` 24 个双语详情页（静态生成），内容存于 `src/features/zodiac/data.ts`；中英文各自独立撰写，涵盖日期区间、象征、元素/模式/守护星、性格概述、优势、盲点、感情与事业倾向、趣味对应；首页星座条指向各自详情页，星座详情可跳当日运势与出生星盘。明确说明太阳星座日期为近似区间，交界日以出生星盘计算为准。
 - 每日运势：`/horoscope` 与 `/api/horoscope`，默认显示 UTC 今天，可查询过去 30 天，未来与超范围日期返回 400（`FUTURE_DATE` / `DATE_OUT_OF_RANGE` / `INVALID_DATE`）。所选日期 **12:00 UTC** 的太阳、月亮、七颗行星黄经与月相照明率由 `astronomy-engine` 计算，全站访客同日结果完全一致。
-- 透明规则：`focus = clamp(3 + 月亮与星座中点角度权重 + 守护星体相位权重, 1, 5)`。月亮与星座中点按一个星座宽度（±15°）判定合/六合/刑/三合/对分，和谐 +1/+2、紧张 −1；守护星体在当日天象中的托勒密相位加 ±1。1–5 颗星是「星象聚焦」强度指标，不是运气预测；页面完整披露计算口径与娱乐免责声明，未接入 LLM，不生成任何虚构星象数据。
+- 透明规则：`focus = clamp(3 + 月亮与星座中点角度权重 + 守护星体相位权重, 1, 5)`。月亮与星座中点按一个星座宽度（±15°）判定合/六合/刑/三合/对分，和谐 +1/+2、紧张 −1；守护星体在当日天象中的托勒密相位加 ±1。1–5 颗星是「星象聚焦」强度指标，不是运气预测；页面完整披露计算口径与娱乐免责声明，规则版秒出，配置密钥后由 LLM 基于同一天文事实表生成个性化文案，不生成任何虚构星象数据。
 - 文案分层：36 组主题解读（`THEME_NOTES`）与 12 条每日小动作（`DAILY_TIPS`）按日期确定性轮换，均为双语独立撰写；界面文案位于 `messages/{en,zh}.json` 的 `HoroscopePage` / `ZodiacPage`，键集 225/225 一致。
 - 可选天气情境层（P2）：今日运势页可按所选城市显示 Open-Meteo 实况与一句行动提醒，`src/features/weather/context.ts` 按舒适区（约 20–30°C、湿度 ≤80%、无降水）与用户自报敏感度（偏爱暖阳 / 怕热 / 厌雨 / 无感）给出中英独立文案。数据与星盘计算完全隔离，不改变 `DailySky`、`SignForecast` 或聚焦指数；服务端代理 `/api/weather` 只接收数值经纬度、不请求浏览器定位、不上传出生资料，上游失败静默隐藏。
 
@@ -147,6 +147,8 @@ astra/
 - 三层架构落地：`calculator.ts`（天文事实）→ `ai-reading/knowledge.ts` + `interpretation.ts` / `questions.ts` + `compatibility/`（固定占星知识规则与双语解读）→ `ai-reading/llm.ts`（可选 LLM 文字润色层）。所有 API 都接收出生资料后**在服务端重新计算星盘**，不信任客户端传来的星盘 JSON。共用 `birth-chart/validation.ts` 做城市/坐标互斥、出生地当地今天拦截未来日期、DST 不存在/重复时间分类。
 - `/ai-astrologer` 与 `/api/ai-astrologer`：五段式个性化深度解读（核心身份 / 情绪底层 / 亲密吸引 / 行动边界 / 成长方向），附关键行星落点、个人相位与「本次引用的计算事实」折叠面板；支持 5 类主题快捷提问与自由提问。涉及明确人生结果、彩票、投资、婚期、医疗法律判断的问题固定拒答，不预测、不给出确定性承诺。
 - 可选 LLM：服务端设置 `ASTRA_AI_API_KEY`（或 `OPENAI_API_KEY`）后，可选用任意 OpenAI 兼容接口生成解读；默认接入智谱 GLM（`ASTRA_AI_BASE_URL=https://bigmodel.io/v1`、`ASTRA_AI_MODEL=glm-5.3-flash`，单次约 $0.00055，注册即送试用额度、无需绑卡；国内站 bigmodel.cn 账号与 Key 不通用，需改用 `https://open.bigmodel.cn/api/paas/v4`）。`/birth-chart` 与 `/ai-astrologer` 的整盘深度解读由 `interpretDeepChart()` + `knowledge.ts` 生成结构化基线，再由 `generateChartReadingWithLlm()` 基于 `chartFacts()` 直接撰写并做两级缓存（进程内 30 分钟 + Upstash Redis 7 天）；`/ai-astrologer` 的主题与自由提问同样由 `generateAstrologerAnswerWithLlm()` 基于同一事实表生成并缓存，两处共用 `/api/birth-chart/reading` 与 `/api/ai-astrologer/answer` 轮询端点实现秒出规则版 + 后台 AI 替换。所有输出必须通过 `safeProse()` 事实校验（不新增星盘度数、不虚构上升/中天/宫位、不含确定性承诺），否则自动回退规则解读。未配置密钥时界面明确标注「规则解读」，不冒充 AI 生成。同一把 Key 同时点亮两页；`ASTRA_AI_ASTROLOGER_KEY` 仅作为可选隔离覆盖。
+
+**全模块 AI 文案层**：同一把 `ASTRA_AI_API_KEY` 还点亮日/周/月运（`/api/horoscope[/weekly|/monthly]?sign=...&ai=1`，前端规则版秒出后自动替换）、个人星签（`/api/daily-draw/ai`）、合盘（`/api/compatibility` 后台生成 + `/api/compatibility/reading` 轮询）、职场视角（`/api/career/ai`），共用 `content-llm.ts` 的 `safeContentProse()` 事实守卫与两级内容缓存（进程内 30 分钟 + Upstash Redis 7 天）。十二星座详情页与 Journal 静态文案由 `scripts/generate-zodiac-ai.mjs` / `scripts/generate-journal-ai.mjs` 离线生成并固化为 `ai-copy.generated.ts` / `ai-entries.generated.ts`，保持静态预渲染、未来日期硬 404 与 SEO 结构不变。未配置密钥或校验未通过时，全部模块回退到已验证的规则文案。
 - `/compatibility` 与 `/api/compatibility`：基于两人 `ComputedChart` 计算交叉相位（太阳/月亮/水星/金星/火星 + 已知上升，托勒密五相位容许度 7°/5°/6°/6°/7°），输出情绪默契、吸引与火花、沟通节奏、生活节拍四维分数与共振指数。公式公开：`50 + 和谐相位加权 − 紧张相位加权 + 合相加权 + 太阳元素关系修正`，限制 30–95；它是关系观察指标，**不是匹配成功率或关系寿命预测**。任一方出生时间未知时按当地中午 12:00 估算，明确标注并排除该方上升交叉相位。
 - 隐私安全的合盘分享卡：`compatibility/share-card.ts` 生成 1080×1920 自包含 SVG（共振指数、四维条、交叉相位与估算标记），不含双方出生年月日、时间、地点、坐标或姓名；下载文件名固定 `Vorunea-爱情合盘.png` / `Vorunea-compatibility.png`。
 - `node scripts/verify-phase2.mjs` 提供 **21 项**端到端验收（双语键集、页面渲染、深度解读结构与天文独立核对、未知时间安全、确定性、主题问答、拒答边界、DST 二选一与跳时、输入校验、共振几何与边界、独立 A/B 报错、分享卡隐私结构）。

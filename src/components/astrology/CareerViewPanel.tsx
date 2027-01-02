@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { ComputedChart } from "@/features/birth-chart/calculator";
 import { getCareerView } from "@/features/birth-chart/career";
+import type { CareerAiContent } from "@/features/birth-chart/career-ai";
 import {
   buildCareerShareCardQrGeometry,
   buildCareerShareCardSvg,
@@ -45,7 +46,51 @@ export function CareerViewPanel({
 }) {
   const t = useTranslations("Share");
   const audience = useShareAudience(locale);
-  const view = useMemo(() => getCareerView(chart, locale), [chart, locale]);
+  const ruleView = useMemo(() => getCareerView(chart, locale), [chart, locale]);
+  const [ai, setAi] = useState<CareerAiContent | null>(null);
+  const view = useMemo(
+    () =>
+      ai
+        ? {
+            ...ruleView,
+            talent: ai.talent,
+            traits: ai.traits,
+            pillars: ruleView.pillars.map((p, i) => ({ ...p, note: ai.pillarNotes[i] ?? p.note })),
+          }
+        : ruleView,
+    [ruleView, ai]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const profile = {
+      birthDate: chart.birthDate,
+      birthTime: chart.birthTime ?? undefined,
+      placeLabel: chart.placeLabel,
+      lat: chart.lat,
+      lon: chart.lon,
+      locale,
+      dstChoice: chart.dstChoice ?? undefined,
+    };
+    fetch("/api/career/ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profile }),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { ai?: CareerAiContent } | null) => {
+        if (data?.ai && !controller.signal.aborted) {
+          setAi(data.ai);
+          setAsset(null);
+          setPreviewUrl(null);
+        }
+      })
+      .catch(() => {
+        // Verified rule view stays visible.
+      });
+    return () => controller.abort();
+  }, [chart.birthDate, chart.birthTime, chart.placeLabel, chart.lat, chart.lon, chart.dstChoice, locale]);
   const [asset, setAsset] = useState<PngAsset | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

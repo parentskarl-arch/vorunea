@@ -44,7 +44,7 @@ function model(): string {
   return process.env.ASTRA_AI_MODEL || "glm-5.3-flash";
 }
 
-async function requestJson(
+export async function requestJson(
   system: string,
   user: string,
   apiKey = chartApiKey()

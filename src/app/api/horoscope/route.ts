@@ -42,7 +42,22 @@ export async function GET(request: Request) {
   }
 
   const sky = computeDailySky(date);
-  const forecasts = ZODIAC_ORDER.map((sign) => computeSignForecast(sky, sign));
+  const sign = searchParams.get("sign");
+  if (sign && searchParams.get("ai") === "1") {
+    if (!(ZODIAC_ORDER as string[]).includes(sign)) {
+      return NextResponse.json({ error: "INVALID_SIGN" }, { status: 400, headers: limit.headers });
+    }
+    const locale = searchParams.get("locale") === "zh" ? "zh" : "en";
+    const typedSign = sign as (typeof ZODIAC_ORDER)[number];
+    const forecast = computeSignForecast(sky, typedSign);
+    const { generateDailyHoroscopeAi } = await import("@/features/horoscope/ai-prose");
+    const ai = await generateDailyHoroscopeAi(typedSign, locale, date, forecast, sky);
+    return NextResponse.json(
+      { sign: typedSign, period: "daily", ai },
+      { headers: { ...limit.headers, "Cache-Control": "no-store" } }
+    );
+  }
+  const forecasts = ZODIAC_ORDER.map((s) => computeSignForecast(sky, s));
 
   return NextResponse.json({ sky, forecasts }, { headers: limit.headers });
 }
