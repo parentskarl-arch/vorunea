@@ -33,12 +33,12 @@ export default async function BirthChartPage() {
       <BirthChartForm />
       <section className="mx-auto mt-14 max-w-3xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 text-center">
         <h2 className="text-base font-semibold text-[var(--accent)]">
-          {zh ? "先看懂单颗行星落座" : "Start with one planet at a time"}
+          {zh ? "先看懂本命盘里的单颗行星落座" : "Read your natal chart one planet at a time"}
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-[var(--muted)]">
           {zh
             ? "太阳、月亮、金星、火星落在十二星座各写一篇：日常怎么表现、容易走偏在哪儿，以及一件能试的小事。算盘之前也可以先翻翻。"
-            : "48 plain-language guides to the Sun, Moon, Venus and Mars in each sign: how they show up, where they get distorted, and one small thing to try. Worth reading even before you calculate."}
+            : "48 plain-language guides to the Sun, Moon, Venus and Mars in each sign of your natal chart: how they show up, where they get distorted, and one small thing to try. Worth reading even before you calculate."}
         </p>
         <Link
           href="/planets"

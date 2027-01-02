@@ -33,7 +33,7 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: `/zodiac/${sign}`,
-    title: lang === "zh" ? `${name} · 性格、日期与今日运势 · Vorunea` : `${name} — Traits, Dates & Daily Horoscope · Vorunea`,
+    title: lang === "zh" ? `${name} · 性格特点与日期 · Vorunea` : `${name} Personality & Traits — Dates & Element | Vorunea`,
     description: getZodiacPageProfile(sign as ZodiacSignId).overview[locale === "zh" ? "zh" : "en"],
     image: ogImagePath(`zodiac-${sign}`, lang),
   });

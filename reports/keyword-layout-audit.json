@@ -1,0 +1,480 @@
+{
+ "fetchedAt": "2027-01-02T14:25:47.875Z",
+ "base": "http://127.0.0.1:3000",
+ "count": 47,
+ "non200": [
+  {
+   "path": "/career",
+   "status": 404,
+   "title": "",
+   "desc": "",
+   "h1": "Page not found",
+   "h1Count": 1
+  }
+ ],
+ "multiH1": [],
+ "duplicateTitles": [
+  [
+   "Aries &amp; Taurus Compatibility: Spark Meets Steadiness | Vorunea",
+   [
+    "/compatibility/aries-taurus",
+    "/compatibility/taurus-aries"
+   ]
+  ],
+  [
+   "Libra Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   [
+    "/zodiac/libra",
+    "/zodiac/libra"
+   ]
+  ]
+ ],
+ "mapping": {
+  "birth chart": [
+   "/",
+   "/birth-chart"
+  ],
+  "natal chart": [
+   "/birth-chart"
+  ],
+  "AI astrologer": [
+   "/ai-astrologer"
+  ],
+  "ask an astrologer": [
+   "/ai-astrologer"
+  ],
+  "zodiac compatibility": [
+   "/compatibility"
+  ],
+  "love compatibility": [],
+  "daily horoscope": [
+   "/",
+   "/horoscope",
+   "/horoscope/aries",
+   "/horoscope/taurus",
+   "/horoscope/gemini",
+   "/horoscope/cancer",
+   "/horoscope/leo",
+   "/horoscope/virgo",
+   "/horoscope/libra",
+   "/horoscope/scorpio",
+   "/horoscope/sagittarius",
+   "/horoscope/capricorn",
+   "/horoscope/aquarius",
+   "/horoscope/pisces"
+  ],
+  "weekly horoscope": [
+   "/horoscope/weekly",
+   "/horoscope/weekly/libra"
+  ],
+  "monthly horoscope": [
+   "/horoscope/monthly",
+   "/horoscope/monthly/libra"
+  ],
+  "<sign> personality": [
+   "/zodiac/aries",
+   "/zodiac/taurus",
+   "/zodiac/gemini",
+   "/zodiac/cancer",
+   "/zodiac/leo",
+   "/zodiac/virgo",
+   "/zodiac/libra",
+   "/zodiac/scorpio",
+   "/zodiac/sagittarius",
+   "/zodiac/capricorn",
+   "/zodiac/aquarius",
+   "/zodiac/pisces",
+   "/zodiac/libra"
+  ],
+  "<sign> traits": [],
+  "<planet> in <sign>": [
+   "/planets/sun-leo",
+   "/planets/moon-libra",
+   "/planets/venus-pisces",
+   "/planets/mars-aries"
+  ],
+  "<A> and <B> compatibility": []
+ },
+ "cannibalization": {
+  "birth chart": [
+   "/",
+   "/birth-chart"
+  ],
+  "daily horoscope": [
+   "/",
+   "/horoscope",
+   "/horoscope/aries",
+   "/horoscope/taurus",
+   "/horoscope/gemini",
+   "/horoscope/cancer",
+   "/horoscope/leo",
+   "/horoscope/virgo",
+   "/horoscope/libra",
+   "/horoscope/scorpio",
+   "/horoscope/sagittarius",
+   "/horoscope/capricorn",
+   "/horoscope/aquarius",
+   "/horoscope/pisces"
+  ],
+  "weekly horoscope": [
+   "/horoscope/weekly",
+   "/horoscope/weekly/libra"
+  ],
+  "monthly horoscope": [
+   "/horoscope/monthly",
+   "/horoscope/monthly/libra"
+  ],
+  "<sign> personality": [
+   "/zodiac/aries",
+   "/zodiac/taurus",
+   "/zodiac/gemini",
+   "/zodiac/cancer",
+   "/zodiac/leo",
+   "/zodiac/virgo",
+   "/zodiac/libra",
+   "/zodiac/scorpio",
+   "/zodiac/sagittarius",
+   "/zodiac/capricorn",
+   "/zodiac/aquarius",
+   "/zodiac/pisces",
+   "/zodiac/libra"
+  ],
+  "<planet> in <sign>": [
+   "/planets/sun-leo",
+   "/planets/moon-libra",
+   "/planets/venus-pisces",
+   "/planets/mars-aries"
+  ]
+ },
+ "pages": [
+  {
+   "path": "/",
+   "status": 200,
+   "title": "Vorunea — Free Birth Chart &amp; Daily Horoscope",
+   "desc": "Free birth chart calculator with real ephemeris data, plus daily, weekly and monthly horoscopes and love compatibility — bilingual in English and 中文.",
+   "h1": "Discover yourcosmic blueprint"
+  },
+  {
+   "path": "/horoscope",
+   "status": 200,
+   "title": "Daily Horoscope — Today&#x27;s Real Sky | Vorunea",
+   "desc": "Today&#x27;s horoscope grounded in real astronomy: Moon sign, planetary placements and a close aspect, plus one small thing to try today. Bilingual English and 中文.",
+   "h1": "Today&#x27;s Horoscope"
+  },
+  {
+   "path": "/horoscope/weekly",
+   "status": 200,
+   "title": "Weekly Horoscope — Seven Days at a Glance | Vorunea",
+   "desc": "A real-transit look at the week ahead for all 12 signs: Monday to Sunday, exact New and Full Moons, sign ingresses, and one thing worth an afternoon.",
+   "h1": "Weekly Horoscope"
+  },
+  {
+   "path": "/horoscope/monthly",
+   "status": 200,
+   "title": "Monthly Horoscope — Plan the Month by Week | Vorunea",
+   "desc": "A month of real transits for all 12 signs: week-by-week focus, exact lunar phases and one question worth revisiting at the end of the month.",
+   "h1": "Monthly Horoscope"
+  },
+  {
+   "path": "/horoscope/aries",
+   "status": 200,
+   "title": "Aries Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "Spread out the fifty-fifty things today: shared money, shared promises. Clear words beat quiet guessing. Turn one verbal agreement into written words and send it.",
+   "h1": "Aries Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/taurus",
+   "status": 200,
+   "title": "Taurus Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "The arrangement that tightens your chest deserves a renegotiation today. You&#x27;re not difficult — you&#x27;re done pretending it&#x27;s fine. Say it face to face or on a call — stop typing it.",
+   "h1": "Taurus Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/gemini",
+   "status": 200,
+   "title": "Gemini Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "Things click today — spend it on the fiddly process problem. One step untangled now saves effort every day after. Break your hardest task into step one — and only do step one.",
+   "h1": "Gemini Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/cancer",
+   "status": 200,
+   "title": "Cancer Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "A gloriously useless idea will charm you today. Don&#x27;t ask if it monetizes — keep it alive for two hours first. Give a useless idea you love twenty minutes.",
+   "h1": "Cancer Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/leo",
+   "status": 200,
+   "title": "Leo Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "Something a family member said today might mean something else. Ask &#x27;are you okay?&#x27; before offering a fix. Clear one small spot near your bed or desk. Ten minutes is enough.",
+   "h1": "Leo Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/virgo",
+   "status": 200,
+   "title": "Virgo Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "Words land well today. Say the one you&#x27;ve been rehearsing — pick a quiet moment and it&#x27;ll go better than you fear. Cut the thing you most want to say to three lines and send it.",
+   "h1": "Virgo Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/libra",
+   "status": 200,
+   "title": "Libra Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "Is that thing in your cart what you want, or what the algorithm wants you to want? Leave it a day; if it survives, it&#x27;s real. Look at one recurring expense today. Just look, no spiralling.",
+   "h1": "Libra Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/scorpio",
+   "status": 200,
+   "title": "Scorpio Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "People remember what you say today. It&#x27;s not that you never thought of it — you just never said it. Say it today, while it&#x27;s your turn. Make one small decision that&#x27;s only about you, and note the date.",
+   "h1": "Scorpio Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/sagittarius",
+   "status": 200,
+   "title": "Sagittarius Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "Too many tabs open in your head tonight. Write the unfinished things on paper — let paper remember, you sleep. After 10pm tonight, put your phone out of arm&#x27;s reach.",
+   "h1": "Sagittarius Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/capricorn",
+   "status": 200,
+   "title": "Capricorn Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "That message you left on read in the group chat? Reply today — the thread stopped on your side; don&#x27;t let it freeze there. Cash in that &#x27;I thought of them&#x27; moment: send one message.",
+   "h1": "Capricorn Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/aquarius",
+   "status": 200,
+   "title": "Aquarius Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "If criticism lands today, don&#x27;t argue or spiral. Separate the facts from the taste — take only the facts with you. Tell one person who can act on it about something you finished, in a single sentence.",
+   "h1": "Aquarius Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/pisces",
+   "status": 200,
+   "title": "Pisces Daily Horoscope — Today’s Real Sky (2027-01-02) | Vorunea",
+   "desc": "One thing on your feed today is actually worth opening. Open it, read it, don&#x27;t just save it. Read ten pages of the book you saved ages ago.",
+   "h1": "Pisces Daily Horoscope"
+  },
+  {
+   "path": "/horoscope/weekly/libra",
+   "status": 200,
+   "title": "Libra Weekly Horoscope — Week of 2026-12-28 | Vorunea",
+   "desc": "2026-12-28–2027-01-03: the Moon moves through Virgo → Libra → Scorpio, centring on house 2 from your Sun sign; Venus and Jupiter form a square (2027-01-03, orb 0.3°). Every &#x27;last day of the sale&#x27; this week is not your business. List what you want to buy; if it still calls to you next week, then buy.",
+   "h1": "Libra Weekly Horoscope"
+  },
+  {
+   "path": "/horoscope/monthly/libra",
+   "status": 200,
+   "title": "Libra Monthly Horoscope — January 2027 | Vorunea",
+   "desc": "2027-01: New Moon 01-07, Full Moon 01-22; the Sun enters Aquarius on 2027-01-20; Mercury and Venus form a sextile (2027-01-23, orb 0.2°). This month is about showing up. Try it small, gather the feedback, and by month&#x27;s end you&#x27;ll know whether to scale.",
+   "h1": "Libra Monthly Horoscope"
+  },
+  {
+   "path": "/daily-draw",
+   "status": 200,
+   "title": "Daily Star Card — Your Free Daily Draw | Vorunea",
+   "desc": "Draw one free card each day, anchored in a real sky fact: a line that names your day and one small action you can do today. Bilingual, no predictions.",
+   "h1": "Daily Star Card"
+  },
+  {
+   "path": "/birth-chart",
+   "status": 200,
+   "title": "Free Birth Chart &amp; Natal Chart Calculator | Vorunea",
+   "desc": "Calculate your free birth chart (natal chart) with real planetary positions: Sun, Moon and Rising signs, Venus and Mars signs, twelve houses and aspects. No signup needed.",
+   "h1": "Your Birth Chart"
+  },
+  {
+   "path": "/ai-astrologer",
+   "status": 200,
+   "title": "AI Astrologer — Ask an Astrologer About Your Chart | Vorunea",
+   "desc": "Ask an AI astrologer grounded in your computed chart: personality, love, work and timing. Answers use real placements — never invented degrees.",
+   "h1": "AI Astrologer"
+  },
+  {
+   "path": "/compatibility",
+   "status": 200,
+   "title": "Zodiac Compatibility Calculator — Love &amp; Synastry | Vorunea",
+   "desc": "See how two charts get along: real synastry aspects, love compatibility, what clicks, where you clash, and one line you can send. A fun, honest read — not a verdict on love.",
+   "h1": "Love &amp; Compatibility"
+  },
+  {
+   "path": "/compatibility/pairs",
+   "status": 200,
+   "title": "Zodiac Sign Pairings — All 66 Sun-Sign Combinations | Vorunea",
+   "desc": "Browse all 66 zodiac pairings, from Aries and Taurus to Aquarius and Pisces: what clicks, where pacing differs, and one practical thing to try — grounded in each sign&#x27;s profile, not predictions.",
+   "h1": "All 66 Sun-Sign Pairings"
+  },
+  {
+   "path": "/compatibility/aries-taurus",
+   "status": 200,
+   "title": "Aries &amp; Taurus Compatibility: Spark Meets Steadiness | Vorunea",
+   "desc": "Aries starts before the debate ends; Taurus checks how it will feel a year later. Explore where their pace complements each other, where it grates, and one experiment worth trying.",
+   "h1": "Aries &amp; Taurus Compatibility"
+  },
+  {
+   "path": "/compatibility/taurus-aries",
+   "status": 200,
+   "title": "Aries &amp; Taurus Compatibility: Spark Meets Steadiness | Vorunea",
+   "desc": "Aries starts before the debate ends; Taurus checks how it will feel a year later. Explore where their pace complements each other, where it grates, and one experiment worth trying.",
+   "h1": "Aries &amp; Taurus Compatibility"
+  },
+  {
+   "path": "/compatibility/libra-leo",
+   "status": 200,
+   "title": "Leo &amp; Libra Compatibility: Warmth, Grace and Good Company | Vorunea",
+   "desc": "Two signs who enjoy beauty, people and a generous gesture. Explore the social ease here, where the desire to be liked can smooth over a real preference, and how to keep both truths in the room.",
+   "h1": "Leo &amp; Libra Compatibility"
+  },
+  {
+   "path": "/compatibility/libra-aries",
+   "status": 200,
+   "title": "Aries &amp; Libra Compatibility: Impulse and Balance | Vorunea",
+   "desc": "Opposite signs on the same axis: Aries acts first, Libra weighs both sides. Read how their difference can sharpen a decision, where waiting feels like friction, and how to split the timing.",
+   "h1": "Aries &amp; Libra Compatibility"
+  },
+  {
+   "path": "/career",
+   "status": 404,
+   "title": "",
+   "desc": "",
+   "h1": "Page not found"
+  },
+  {
+   "path": "/journal",
+   "status": 200,
+   "title": "Astrology Journal — Signs, Houses &amp; Planets | Vorunea",
+   "desc": "Plain-language astrology guides: Sun, Moon and Rising signs, Venus and Mercury signs, the twelve houses, and every New and Full Moon in 2027.",
+   "h1": "Get to know yourself at your own pace"
+  },
+  {
+   "path": "/zodiac/aries",
+   "status": 200,
+   "title": "Aries Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Aries is the zodiac&#x27;s ignition switch: Mars-ruled, cardinal fire, the sign that starts the engine while everyone else is still checking the map. Your gift is the first move — the email sent, the plan sketched on a napkin, the question asked out loud. Candor is your native tongue, and rooms tend to get honest once you&#x27;ve spoken. The growth edge is rhythm: sprint, then stay long enough to see the thing land. When your courage pairs with a second act, you stop being the spark and become the signal.",
+   "h1": "Aries"
+  },
+  {
+   "path": "/zodiac/taurus",
+   "status": 200,
+   "title": "Taurus Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Taurus is the sign that turns a house into a home and a habit into a craft. Ruled by Venus, you notice texture before trend — the weight of a mug, the seam on a jacket, whether a room actually feels good to sit in. Fixed earth makes you a slow, deliberate builder: you&#x27;d rather do one thing properly than five things hastily. That patience is your quiet advantage, though it can harden into stubbornness when the ground shifts under you.",
+   "h1": "Taurus"
+  },
+  {
+   "path": "/zodiac/gemini",
+   "status": 200,
+   "title": "Gemini Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Gemini is the zodiac&#x27;s switchboard operator: you patch one idea into another and suddenly two strangers are talking. Your mind runs on quick exchanges—a headline, a half-heard joke, a question nobody else asked—and you stitch them into something that makes people say &#x27;I never thought of it that way.&#x27; You&#x27;re less interested in being right than in keeping the signal live, which makes you the person who can walk into any room and leave with three new threads and a phone full of follow-ups.",
+   "h1": "Gemini"
+  },
+  {
+   "path": "/zodiac/cancer",
+   "status": 200,
+   "title": "Cancer Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "You walk into a room and clock the tension under the small talk before anyone says a word. The Moon rules you, so your moods rise and fall on a tide — honour that instead of apologising for it. Your memory works like a filing cabinet of feelings: who was hurt, who was left out, what was said at that dinner three years ago. That recall is a gift for building trust and a trap when it keeps old weather alive. Cardinal water means you start things by caring for them first.",
+   "h1": "Cancer"
+  },
+  {
+   "path": "/zodiac/leo",
+   "status": 200,
+   "title": "Leo Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Leo is the sign that walks into a room and changes its temperature. Ruled by the Sun, you don&#x27;t just occupy space—you light it, and people orient toward you like plants. Your fixed fire gives you staying power: you finish what you start and you show up for your people long after the applause fades. The catch is that you often give from the front of the stage, generously and visibly, while quietly hoping someone notices. Let yourself be witnessed in the smaller, unglamorous moments too.",
+   "h1": "Leo"
+  },
+  {
+   "path": "/zodiac/virgo",
+   "status": 200,
+   "title": "Virgo Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Virgo is the zodiac&#x27;s quality-control desk: you spot the crooked label, the missing step, the sentence that almost works. As a mutable earth sign ruled by Mercury, your gift is editing reality in real time — sorting chaos into a checklist, then quietly improving the checklist. You serve best when the standard is visible and the feedback loop is short. The trap is treating your own inner critic as the only valid reviewer; let the work leave the bench before it&#x27;s museum-ready.",
+   "h1": "Virgo"
+  },
+  {
+   "path": "/zodiac/libra",
+   "status": 200,
+   "title": "Libra Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Libra, your mind works like a curator arranging a room: you notice the gap between two frames, the chair that&#x27;s half an inch off, the sentence that lands wrong. You don&#x27;t just want peace—you want the elegant version of it, where everyone has a place and the lighting is fair. That&#x27;s a design problem, not a mood. When you trust your eye, you can hold opposites without flattening them. The trick is remembering that balance includes you, not just the room.",
+   "h1": "Libra"
+  },
+  {
+   "path": "/zodiac/scorpio",
+   "status": 200,
+   "title": "Scorpio Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Scorpio, you&#x27;re the detective of the zodiac: you&#x27;d rather read one room&#x27;s subtext than a hundred small-talk transcripts. Fixed water gives you a still, deep current—loyal, strategic, and allergic to being handled. You notice what people edit out, and you remember it. That focus is a superpower until it becomes a loop; the trick is aiming it at a question, not a person. When you commit, you commit like a vault door: slow to open, serious once shut.",
+   "h1": "Scorpio"
+  },
+  {
+   "path": "/zodiac/sagittarius",
+   "status": 200,
+   "title": "Sagittarius Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Sagittarius is the sign of the open tab — the map half-unfolded, the question still forming. You think in trajectories: where does this lead, who does it connect, what would it look like from a different country or century? Jupiter gives you appetite for scale, and mutability keeps you willing to revise the itinerary mid-flight. Your optimism isn&#x27;t naivety; it&#x27;s a working hypothesis you keep testing against real terrain. The catch is that the horizon is always more photogenic than the paperwork, so your best ideas need a return ticket to the details.",
+   "h1": "Sagittarius"
+  },
+  {
+   "path": "/zodiac/capricorn",
+   "status": 200,
+   "title": "Capricorn Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Capricorn, you&#x27;re the architect of the long game. While others chase quick wins, you&#x27;re laying foundations that will hold for decades. Your cardinal earth energy means you don&#x27;t just plan—you initiate, turning abstract ambition into tangible structures. Saturn&#x27;s lesson is patience: you understand that mastery is a series of small, consistent deposits. This week, notice where you&#x27;ve been building silently and give yourself credit for the scaffolding no one else sees. The sea-goat climbs steadily, and the view from the summit is worth every deliberate step.",
+   "h1": "Capricorn"
+  },
+  {
+   "path": "/zodiac/aquarius",
+   "status": 200,
+   "title": "Aquarius Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Aquarius is the person at the back of the meeting who notices the assumption nobody wrote down. Fixed air: you hold a position long enough for it to get interesting, and you&#x27;d rather be early and odd than late and agreeable. The Water Bearer&#x27;s instinct is distributive — a good idea should travel, not sit in one head. You think in networks, prototypes, and &#x27;what if we just…&#x27; sketches. The catch is that you can love the blueprint more than the people who have to live in it.",
+   "h1": "Aquarius"
+  },
+  {
+   "path": "/zodiac/pisces",
+   "status": 200,
+   "title": "Pisces Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Pisces is the sign that hears the room before anyone speaks. Your imagination works like sonar: it pings off moods, half-finished sentences, the tension under a polite smile, and comes back with a map. That&#x27;s why you&#x27;re often right about people before they&#x27;ve told you anything. Neptune&#x27;s gift is permeability — you let the world in without armor. The catch is that the same openness can turn you into a sponge for other people&#x27;s weather. Your strength isn&#x27;t distance; it&#x27;s choosing what to absorb and what to let run off your back like rain.",
+   "h1": "Pisces"
+  },
+  {
+   "path": "/planets",
+   "status": 200,
+   "title": "Sun, Moon, Venus &amp; Mars in the 12 Signs | Vorunea",
+   "desc": "48 plain-language guides to Sun, Moon, Venus and Mars in every zodiac sign: how each placement shows up, its blind spot, and one thing to try.",
+   "h1": "Sun, Moon, Venus &amp; Mars Through the 12 Signs"
+  },
+  {
+   "path": "/planets/sun-leo",
+   "status": 200,
+   "title": "Sun in Leo: Traits, Strengths &amp; Blind Spots | Vorunea",
+   "desc": "Sun in Leo and the wish to be genuinely seen: warmth, generous hosting, creative pride, and how applause becomes a substitute for contact.",
+   "h1": "Sun in Leo"
+  },
+  {
+   "path": "/planets/moon-libra",
+   "status": 200,
+   "title": "Moon in Libra: Emotional Needs &amp; Reactions | Vorunea",
+   "desc": "Moon in Libra and the need for a pleasant, fair atmosphere: conflict avoidance, pair energy, and the cost of keeping the peace alone.",
+   "h1": "Moon in Libra"
+  },
+  {
+   "path": "/planets/venus-pisces",
+   "status": 200,
+   "title": "Venus in Pisces: Love Style &amp; Values | Vorunea",
+   "desc": "Venus in Pisces and romantic imagination: tenderness, artistic feeling, forgiving affection, and the need for a little reality in the dream.",
+   "h1": "Venus in Pisces"
+  },
+  {
+   "path": "/planets/mars-aries",
+   "status": 200,
+   "title": "Mars in Aries: Drive, Temper &amp; Action Style | Vorunea",
+   "desc": "Mars in its own sign: instant initiative, blunt honesty in a fight, fast recovery, and learning to aim before you charge.",
+   "h1": "Mars in Aries"
+  },
+  {
+   "path": "/zodiac/libra",
+   "status": 200,
+   "title": "Libra Personality &amp; Traits — Dates &amp; Element | Vorunea",
+   "desc": "Libra, your mind works like a curator arranging a room: you notice the gap between two frames, the chair that&#x27;s half an inch off, the sentence that lands wrong. You don&#x27;t just want peace—you want the elegant version of it, where everyone has a place and the lighting is fair. That&#x27;s a design problem, not a mood. When you trust your eye, you can hold opposites without flattening them. The trick is remembering that balance includes you, not just the room.",
+   "h1": "Libra"
+  }
+ ]
+}

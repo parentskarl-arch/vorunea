@@ -30,14 +30,14 @@ export const SEO_COPY: Record<string, SeoCopy> = {
   },
   "/birth-chart": {
     en: {
-      title: "Free Birth Chart Calculator · Real Ephemeris | Vorunea",
+      title: "Free Birth Chart & Natal Chart Calculator | Vorunea",
       description:
-        "Calculate your free birth chart with real planetary positions: Sun, Moon and Rising signs, Venus and Mars signs, twelve houses and aspects. No signup needed.",
+        "Calculate your free birth chart (natal chart) with real planetary positions: Sun, Moon and Rising signs, Venus and Mars signs, twelve houses and aspects. No signup needed.",
     },
     zh: {
-      title: "免费出生星盘计算器 · 真实星历 | Vorunea",
+      title: "免费出生星盘计算器 · 本命盘与真实星历 | Vorunea",
       description:
-        "用真实天文历表计算出生星盘：太阳、月亮、上升、金星、火星、十二宫与相位，附中英双语解读；免注册，出生资料只留在本机。",
+        "用真实天文历表计算出生星盘（本命盘）：太阳、月亮、上升、金星、火星、十二宫与相位，附中英双语解读；免注册，出生资料只留在本机。",
     },
   },
   "/horoscope": {
@@ -78,9 +78,9 @@ export const SEO_COPY: Record<string, SeoCopy> = {
   },
   "/compatibility": {
     en: {
-      title: "Zodiac Compatibility & Synastry Chart | Vorunea",
+      title: "Zodiac Compatibility Calculator — Love & Synastry | Vorunea",
       description:
-        "See how two charts get along: real synastry aspects, what clicks, where you clash, and one line you can send. A fun, honest read — not a verdict on love.",
+        "See how two charts get along: real synastry aspects, love compatibility, what clicks, where you clash, and one line you can send. A fun, honest read — not a verdict on love.",
     },
     zh: {
       title: "星座合盘 · 免费星盘配对 | Vorunea",
@@ -114,7 +114,7 @@ export const SEO_COPY: Record<string, SeoCopy> = {
   },
   "/ai-astrologer": {
     en: {
-      title: "AI Astrologer — Readings From Your Real Chart | Vorunea",
+      title: "AI Astrologer — Ask an Astrologer About Your Chart | Vorunea",
       description:
         "Ask an AI astrologer grounded in your computed chart: personality, love, work and timing. Answers use real placements — never invented degrees.",
     },
