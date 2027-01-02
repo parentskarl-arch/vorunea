@@ -13,6 +13,8 @@ import {
   type ComputedChart,
 } from "@/features/birth-chart/calculator";
 import type { ChartInterpretation } from "@/features/birth-chart/interpretation";
+import { DEEP_READING_UI } from "@/features/birth-chart/reading-ui";
+import type { DeepReading } from "@/features/ai-reading/interpreter";
 import { getAwardSelection } from "@/features/birth-chart/award";
 import { getMomentSelection } from "@/features/birth-chart/moment";
 import type { Locale, ZodiacSignId } from "@/types";
@@ -40,6 +42,8 @@ import { NextStepCard } from "./NextStepCard";
 interface BirthChartResult {
   chart: ComputedChart;
   reading: ChartInterpretation;
+  deep?: DeepReading;
+  mode?: "rule" | "ai";
 }
 
 interface DstOption {
@@ -369,7 +373,8 @@ export function BirthChartForm() {
   }
 
   if (result) {
-    const { chart, reading } = result;
+    const { chart, reading, deep, mode } = result;
+    const deepUi = DEEP_READING_UI[locale];
     const asc = chart.ascendantLongitude;
     const topAspects = chart.aspects.slice(0, 12);
     const moment = getMomentSelection(chart, locale, {
@@ -636,6 +641,73 @@ export function BirthChartForm() {
               </div>
             ))}
           </div>
+
+          {deep && (
+            <div className="mt-8 border-t border-[var(--border-subtle)] pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-base font-semibold text-[var(--accent)]">{deepUi.title}</h4>
+                <span className="rounded-full border border-[var(--accent)]/40 px-3 py-1 text-[11px] text-[var(--accent-soft)]">
+                  {mode === "ai" ? deepUi.aiBadge : deepUi.ruleBadge}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{deepUi.subtitle}</p>
+              <p className="mt-2 text-xs leading-6 text-[var(--muted)]">
+                {mode === "ai" ? deepUi.aiNote : deepUi.ruleNote}
+              </p>
+              {chart.timeUnknown && (
+                <p className="mt-2 text-xs leading-6 text-[var(--accent-soft)]">{deepUi.estimatedNote}</p>
+              )}
+              <p className="mt-5 text-lg font-medium leading-8 text-[var(--foreground)]">
+                {deep.headline}
+              </p>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                {deep.sections.map((section) => (
+                  <div
+                    key={section.id}
+                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)]/40 p-4"
+                  >
+                    <h5 className="text-sm font-semibold text-[var(--accent)]">{section.title}</h5>
+                    <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-5 grid gap-4 md:grid-cols-3">
+                <div>
+                  <h5 className="text-xs font-semibold text-[var(--accent)]">{deepUi.strengthsTitle}</h5>
+                  <ul className="mt-2 space-y-1.5 text-xs leading-6 text-[var(--muted)]">
+                    {deep.strengths.map((item, i) => <li key={i}>· {item}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <h5 className="text-xs font-semibold text-[var(--accent)]">{deepUi.blindSpotsTitle}</h5>
+                  <ul className="mt-2 space-y-1.5 text-xs leading-6 text-[var(--muted)]">
+                    {deep.blindSpots.map((item, i) => <li key={i}>· {item}</li>)}
+                  </ul>
+                </div>
+                <div>
+                  <h5 className="text-xs font-semibold text-[var(--accent)]">{deepUi.growthTitle}</h5>
+                  <p className="mt-2 text-xs leading-6 text-[var(--muted)]">{deep.growth}</p>
+                </div>
+              </div>
+              {deep.keyAspects.length > 0 && (
+                <div className="mt-5">
+                  <h5 className="text-xs font-semibold text-[var(--accent)]">{deepUi.aspectsTitle}</h5>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    {deep.keyAspects.map((aspect, i) => (
+                      <div
+                        key={`${aspect.label}-${i}`}
+                        className="rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
+                      >
+                        <span className="font-medium text-[var(--foreground)]">{aspect.label}</span>
+                        <span className="ml-2 text-[var(--muted)]">{aspect.orb}</span>
+                        <p className="mt-1 leading-6 text-[var(--muted)]">{aspect.interpretation}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="mt-8 border-t border-[var(--border-subtle)] pt-6">
             <div className="flex flex-wrap items-center justify-between gap-2">

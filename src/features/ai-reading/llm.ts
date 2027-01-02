@@ -20,12 +20,12 @@ export function isLlmConfigured(): boolean {
 }
 
 function endpoint(): string {
-  const base = (process.env.ASTRA_AI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
+  const base = (process.env.ASTRA_AI_BASE_URL || "https://bigmodel.io/v1").replace(/\/+$/, "");
   return `${base}/chat/completions`;
 }
 
 function model(): string {
-  return process.env.ASTRA_AI_MODEL || "gpt-4o-mini";
+  return process.env.ASTRA_AI_MODEL || "glm-5.3-flash";
 }
 
 async function requestJson(system: string, user: string): Promise<unknown | null> {
@@ -41,13 +41,14 @@ async function requestJson(system: string, user: string): Promise<unknown | null
       body: JSON.stringify({
         model: model(),
         temperature: 0.5,
+        max_tokens: 2400,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },
           { role: "user", content: user },
         ],
       }),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(20000),
     });
     if (!response.ok) return null;
     const payload = (await response.json()) as {
@@ -191,4 +192,109 @@ export async function polishAnswerWithLlm(
   return typeof answer === "string" && safeProse(answer, facts, chart, locale)
     ? answer.trim()
     : ruleAnswer;
+}
+
+/**
+ * Whole-chart wording layer for the birth-chart page. Unlike `generateAiReading`
+ * (which rewrites a rule draft), this writes directly from the canonical fact
+ * sheet so the five sections can weave planets, houses and aspects together.
+ * Every paragraph still passes `safeProse()`; any failure falls back to rules.
+ */
+const CHART_CACHE_TTL_MS = 30 * 60 * 1000;
+const CHART_CACHE_MAX = 200;
+const chartReadingCache = new Map<string, { at: number; reading: DeepReading }>();
+
+function cacheKey(facts: string[], locale: Locale, chart: ComputedChart): string {
+  const seed = `${locale}|${chart.timeUnknown ? "est" : "known"}|${facts.join("|")}`;
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${locale}:${(hash >>> 0).toString(36)}`;
+}
+
+const CHART_SYSTEM_PROMPT = `${SYSTEM_PROMPT}
+Write natively in the requested language; never translate the other language's phrasing.
+Use warm, specific, second-person editorial prose. Each section is 2-4 complete sentences
+that connect at least two placements from the fact sheet. Avoid generic horoscope filler,
+clichés and mechanical lists of elements. Never invent a house, aspect, degree or sign.`;
+
+export async function generateChartReadingWithLlm(
+  chart: ComputedChart,
+  ruleReading: DeepReading,
+  facts: string[]
+): Promise<DeepReading> {
+  if (!isLlmConfigured()) return ruleReading;
+  const locale = ruleReading.locale;
+  const key = cacheKey(facts, locale, chart);
+  const cached = chartReadingCache.get(key);
+  if (cached && Date.now() - cached.at < CHART_CACHE_TTL_MS) {
+    return { ...cached.reading, mode: "ai" };
+  }
+
+  const language = locale === "zh" ? "Simplified Chinese" : "English";
+  const user = [
+    `Language: ${language}`,
+    `Birth time known: ${!chart.timeUnknown}`,
+    `Canonical computed facts (the ONLY chart facts you may refer to):`,
+    ...facts,
+    `Rule-based reading for tone and structure (do not copy verbatim):`,
+    JSON.stringify({
+      headline: ruleReading.headline,
+      sections: ruleReading.sections,
+      strengths: ruleReading.strengths,
+      blindSpots: ruleReading.blindSpots,
+      growth: ruleReading.growth,
+    }),
+    `Return a JSON object only, with these exact keys:
+- headline (string, short, memorable, specific to this chart)
+- sections (array of exactly 5 objects in this exact id order: identity, emotions, connection, drive, direction; each with title and body strings)
+- strengths (array of exactly 3 strings)
+- blindSpots (array of exactly 3 strings)
+- growth (string, one concrete small step)`,
+  ].join("\n");
+
+  const raw = await requestJson(CHART_SYSTEM_PROMPT, user);
+  if (!raw || typeof raw !== "object") return ruleReading;
+  const obj = raw as Record<string, unknown>;
+  const sectionsRaw = obj.sections;
+  if (!Array.isArray(sectionsRaw) || sectionsRaw.length !== SECTION_IDS.length) return ruleReading;
+  const sections: ReadingSection[] = [];
+  for (let i = 0; i < SECTION_IDS.length; i += 1) {
+    const item = sectionsRaw[i] as Record<string, unknown>;
+    if (!item || item.id !== SECTION_IDS[i]) return ruleReading;
+    const title = typeof item.title === "string" ? item.title.trim() : "";
+    const body = typeof item.body === "string" ? item.body.trim() : "";
+    if (!title || !safeProse(body, facts, chart, locale)) return ruleReading;
+    sections.push({ id: SECTION_IDS[i], title, body });
+  }
+  const stringArray = (value: unknown, expected: number) => {
+    if (!Array.isArray(value) || value.length !== expected) return null;
+    const out = value.map((x) => (typeof x === "string" ? x.trim() : ""));
+    return out.every((x) => safeProse(x, facts, chart, locale)) ? out : null;
+  };
+  const strengths = stringArray(obj.strengths, 3);
+  const blindSpots = stringArray(obj.blindSpots, 3);
+  const growth = typeof obj.growth === "string" && safeProse(obj.growth, facts, chart, locale)
+    ? obj.growth.trim()
+    : "";
+  const headline = typeof obj.headline === "string" ? obj.headline.trim() : "";
+  if (!strengths || !blindSpots || !growth || !headline) return ruleReading;
+
+  const reading: DeepReading = {
+    ...ruleReading,
+    mode: "ai",
+    headline,
+    sections,
+    strengths,
+    blindSpots,
+    growth,
+  };
+  if (chartReadingCache.size >= CHART_CACHE_MAX) {
+    const oldest = chartReadingCache.keys().next().value;
+    if (oldest) chartReadingCache.delete(oldest);
+  }
+  chartReadingCache.set(key, { at: Date.now(), reading });
+  return reading;
 }

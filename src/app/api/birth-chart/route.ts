@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { computeBirthChart, NonexistentLocalTimeError } from "@/features/birth-chart/calculator";
 import { interpretChart } from "@/features/birth-chart/interpretation";
 import { validateBirthInput } from "@/features/birth-chart/validation";
+import { chartFacts, interpretDeepChart } from "@/features/ai-reading/interpreter";
+import { generateChartReadingWithLlm } from "@/features/ai-reading/llm";
 import { checkRateLimit } from "@/lib/rate-limit";
+
+export const maxDuration = 30;
 
 export async function POST(request: Request) {
   const limit = checkRateLimit(request, "/api/birth-chart");
@@ -22,8 +26,11 @@ export async function POST(request: Request) {
   try {
     const chart = computeBirthChart(validated.input);
     const reading = interpretChart(chart, validated.locale);
+    const facts = chartFacts(chart, validated.locale);
+    const ruleDeep = interpretDeepChart(chart, validated.locale);
+    const deep = await generateChartReadingWithLlm(chart, ruleDeep, facts);
     return NextResponse.json(
-      { chart, reading },
+      { chart, reading, deep, mode: deep.mode, facts },
       { headers: { ...limit.headers, "Cache-Control": "no-store" } }
     );
   } catch (error) {

@@ -146,7 +146,7 @@ astra/
 
 - 三层架构落地：`calculator.ts`（天文事实）→ `ai-reading/knowledge.ts` + `interpretation.ts` / `questions.ts` + `compatibility/`（固定占星知识规则与双语解读）→ `ai-reading/llm.ts`（可选 LLM 文字润色层）。所有 API 都接收出生资料后**在服务端重新计算星盘**，不信任客户端传来的星盘 JSON。共用 `birth-chart/validation.ts` 做城市/坐标互斥、出生地当地今天拦截未来日期、DST 不存在/重复时间分类。
 - `/ai-astrologer` 与 `/api/ai-astrologer`：五段式个性化深度解读（核心身份 / 情绪底层 / 亲密吸引 / 行动边界 / 成长方向），附关键行星落点、个人相位与「本次引用的计算事实」折叠面板；支持 5 类主题快捷提问与自由提问。涉及明确人生结果、彩票、投资、婚期、医疗法律判断的问题固定拒答，不预测、不给出确定性承诺。
-- 可选 LLM：服务端设置 `ASTRA_AI_API_KEY`（或 `OPENAI_API_KEY`）后，可选用 OpenAI 兼容接口对已验证事实与规则草稿做文字润色；输出必须通过事实校验（不新增星盘度数、不虚构上升/中天/宫位、不含确定性承诺），否则自动回退规则解读。未配置密钥时界面明确标注「规则解读」，不冒充 AI 生成。
+- 可选 LLM：服务端设置 `ASTRA_AI_API_KEY`（或 `OPENAI_API_KEY`）后，可选用任意 OpenAI 兼容接口生成解读；默认接入智谱 GLM（`ASTRA_AI_BASE_URL=https://bigmodel.io/v1`、`ASTRA_AI_MODEL=glm-5.3-flash`，测试可用免费 `glm-4.7-flash`，国内站改用 `https://open.bigmodel.cn/api/paas/v4`）。`/birth-chart` 的整盘深度解读由 `interpretDeepChart()` + `knowledge.ts` 生成结构化基线，再由 `generateChartReadingWithLlm()` 基于 `chartFacts()` 直接撰写并做 30 分钟哈希缓存；输出必须通过 `safeProse()` 事实校验（不新增星盘度数、不虚构上升/中天/宫位、不含确定性承诺），否则自动回退规则解读。未配置密钥时界面明确标注「规则解读」，不冒充 AI 生成。
 - `/compatibility` 与 `/api/compatibility`：基于两人 `ComputedChart` 计算交叉相位（太阳/月亮/水星/金星/火星 + 已知上升，托勒密五相位容许度 7°/5°/6°/6°/7°），输出情绪默契、吸引与火花、沟通节奏、生活节拍四维分数与共振指数。公式公开：`50 + 和谐相位加权 − 紧张相位加权 + 合相加权 + 太阳元素关系修正`，限制 30–95；它是关系观察指标，**不是匹配成功率或关系寿命预测**。任一方出生时间未知时按当地中午 12:00 估算，明确标注并排除该方上升交叉相位。
 - 隐私安全的合盘分享卡：`compatibility/share-card.ts` 生成 1080×1920 自包含 SVG（共振指数、四维条、交叉相位与估算标记），不含双方出生年月日、时间、地点、坐标或姓名；下载文件名固定 `Vorunea-爱情合盘.png` / `Vorunea-compatibility.png`。
 - `node scripts/verify-phase2.mjs` 提供 **21 项**端到端验收（双语键集、页面渲染、深度解读结构与天文独立核对、未知时间安全、确定性、主题问答、拒答边界、DST 二选一与跳时、输入校验、共振几何与边界、独立 A/B 报错、分享卡隐私结构）。
@@ -192,7 +192,7 @@ astra/
 ### 内测部署步骤（Vercel）
 
 1. 在 Vercel 导入本仓库，Framework Preset 选择 Next.js，Node 版本 22。
-2. 设置 `NEXT_PUBLIC_SITE_URL=https://vorunea.com`（用于 canonical、Open Graph、robots.txt 与 sitemap.xml）；如需启用 AI 文字润色，再设置服务端 `ASTRA_AI_API_KEY`，绝不添加 `NEXT_PUBLIC_` 前缀。
+2. 设置 `NEXT_PUBLIC_SITE_URL=https://vorunea.com`（用于 canonical、Open Graph、robots.txt 与 sitemap.xml）；如需启用 AI 解读，再设置服务端 `ASTRA_AI_API_KEY`（智谱 GLM 国际站 bigmodel.io 创建 Key，默认 `ASTRA_AI_BASE_URL=https://bigmodel.io/v1` 与 `ASTRA_AI_MODEL=glm-5.3-flash`），绝不添加 `NEXT_PUBLIC_` 前缀。
 3. 部署后访问 `https://vorunea.com/en`、`/zh`、`/robots.txt`、`/sitemap.xml` 核验。
 4. YouTube 视频描述使用 `https://vorunea.com/en/start?utm_source=youtube` 或 `...&utm_source=shorts`，在 `/api/events` 查看匿名转化计数。
 5. 保持免注册模式；到达商业化上线节点时，与支付一起一次性创建 Supabase 项目、执行 `supabase/schema.sql` 并接入 Supabase Auth + Stripe，不单独提前上线注册登录。
