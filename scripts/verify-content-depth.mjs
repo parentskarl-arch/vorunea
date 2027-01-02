@@ -214,6 +214,12 @@ ok("safeProse rejects invented degrees, certainty, fabricated signs and unknown-
   const goodZh = \`太阳在\${SIGN_NAMES.zh[known.chart.sunSign]}，这是一段基于真实星历的中文描述，供自我探索参考。\`;
   assert.equal(safeProse(goodZh, facts, known.chart, "zh"), true);
   assert.equal(safeProse(\`太阳在\${SIGN_NAMES.zh[known.chart.sunSign]} 77°77′，这段描述引入了虚构度数。\`, facts, known.chart, "zh"), false);
+  // Decimal ASC/MC degrees are exact computed values in the fact sheet, not invented degrees.
+  const decimalDegree = facts.find((f) => /Ascendant|Midheaven/.test(f))?.match(/[0-9.]+°/)?.[0];
+  if (decimalDegree) {
+    assert.equal(safeProse(\`中天落在 \${decimalDegree}，这是一段使用已计算轴点度数的中文描述。\`, facts, known.chart, "zh"), true);
+  }
+  assert.equal(safeProse(\`太阳在\${SIGN_NAMES.zh[known.chart.sunSign]} 123.4567°，这段描述引入了虚构轴点度数。\`, facts, known.chart, "zh"), false);
   assert.equal(safeProse(\`太阳在\${SIGN_NAMES.zh[known.chart.sunSign]}，你一定会遇到理想伴侣。\`, facts, known.chart, "zh"), false);
 
   const unknown = readings[3];

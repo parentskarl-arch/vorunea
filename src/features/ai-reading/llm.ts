@@ -69,7 +69,9 @@ async function requestJson(
 }
 
 const FORBIDDEN_CERTAINTY = /保证|一定会|注定|必然|guaranteed|will definitely|certain to|must happen/i;
-const DEGREE_PATTERN = /\d{1,2}°\d{0,2}′?/;
+// Fact sheet uses degree-minute notation for planets and decimal degrees for ASC/MC.
+// Both forms are exact computed values; any degree token outside the fact sheet is invented.
+const DEGREE_TOKEN = /\d{1,3}(?:\.\d+)?°(?:\d{2}′)?/g;
 
 export function safeProse(
   text: string,
@@ -79,12 +81,12 @@ export function safeProse(
   requireAnchor = true
 ): boolean {
   if (!text || text.length < 20 || FORBIDDEN_CERTAINTY.test(text)) return false;
-  // No invented degrees: every degree-minute token must already exist in the fact sheet.
+  // No invented degrees: every degree token (degree-minute or decimal ASC/MC)
+  // must already exist verbatim in the fact sheet.
   const factJoin = facts.join(" ");
-  const factDegrees = new Set(factJoin.match(/\d{1,2}°\d{2}′/g) ?? []);
-  const textDegrees = text.match(/\d{1,2}°\d{2}′/g) ?? [];
+  const factDegrees = new Set(factJoin.match(DEGREE_TOKEN) ?? []);
+  const textDegrees = text.match(DEGREE_TOKEN) ?? [];
   if (textDegrees.some((d) => !factDegrees.has(d))) return false;
-  if (DEGREE_PATTERN.test(text.replace(/\d{1,2}°\d{2}′/g, ""))) return false;
   // Never fabricate houses or angles when birth time is unknown.
   if (chart.timeUnknown) {
     if (/第\s*\d+\s*宫|house\s*\d+|上升|中天|Ascendant|Midheaven/i.test(text)) return false;
