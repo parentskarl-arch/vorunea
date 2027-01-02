@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { City } from "@/features/birth-chart/cities";
@@ -44,6 +44,8 @@ interface BirthChartResult {
   reading: ChartInterpretation;
   deep?: DeepReading;
   mode?: "rule" | "ai";
+  readingKey?: string;
+  asyncStatus?: "pending" | "ready";
 }
 
 interface DstOption {
@@ -115,6 +117,45 @@ export function BirthChartForm() {
   const [result, setResult] = useState<BirthChartResult | null>(null);
   const [inherited, setInherited] = useState(false);
   const [chartExpanded, setChartExpanded] = useState(true);
+  const pollTimer = useRef<number | null>(null);
+
+  function stopPolling() {
+    if (pollTimer.current !== null) {
+      window.clearInterval(pollTimer.current);
+      pollTimer.current = null;
+    }
+  }
+
+  useEffect(() => stopPolling, []);
+
+  function startPolling(key: string) {
+    stopPolling();
+    let attempts = 0;
+    pollTimer.current = window.setInterval(async () => {
+      attempts += 1;
+      if (attempts > 14) {
+        stopPolling();
+        return;
+      }
+      try {
+        const response = await fetch(`/api/birth-chart/reading?key=${encodeURIComponent(key)}`, {
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as { status?: string; deep?: DeepReading };
+        if (data.status === "ready" && data.deep?.mode === "ai") {
+          setResult((prev) =>
+            prev && prev.readingKey === key
+              ? { ...prev, deep: data.deep, mode: "ai", asyncStatus: "ready" }
+              : prev
+          );
+          stopPolling();
+        }
+      } catch {
+        // Rule-based reading stays on screen; retry on the next tick.
+      }
+    }, 3000);
+  }
 
   const signName = (sign: ZodiacSignId) => `${tZodiac(sign)} ${SIGN_GLYPHS[sign]}`;
   const planetNames = t.raw("planetNames") as Record<string, string>;
@@ -255,7 +296,11 @@ export function BirthChartForm() {
       setDstOptions(null);
       setPendingPayload(null);
       const chartResult = data as BirthChartResult;
+      stopPolling();
       setResult(chartResult);
+      if (chartResult.asyncStatus === "pending" && chartResult.readingKey) {
+        startPolling(chartResult.readingKey);
+      }
       window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
       // Career-lens deep links arrive before the result exists; land on the career card once rendered.
       if (window.location.hash === "#career-view") {
@@ -347,6 +392,7 @@ export function BirthChartForm() {
   }
 
   function reset() {
+    stopPolling();
     clearForm();
     setResult(null);
   }
@@ -373,7 +419,7 @@ export function BirthChartForm() {
   }
 
   if (result) {
-    const { chart, reading, deep, mode } = result;
+    const { chart, reading, deep, mode, asyncStatus } = result;
     const deepUi = DEEP_READING_UI[locale];
     const asc = chart.ascendantLongitude;
     const topAspects = chart.aspects.slice(0, 12);
@@ -654,6 +700,9 @@ export function BirthChartForm() {
               <p className="mt-2 text-xs leading-6 text-[var(--muted)]">
                 {mode === "ai" ? deepUi.aiNote : deepUi.ruleNote}
               </p>
+              {asyncStatus === "pending" && (
+                <p className="mt-1 text-xs leading-6 text-[var(--accent-soft)]">{deepUi.pendingNote}</p>
+              )}
               {chart.timeUnknown && (
                 <p className="mt-2 text-xs leading-6 text-[var(--accent-soft)]">{deepUi.estimatedNote}</p>
               )}

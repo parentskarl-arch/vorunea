@@ -23,6 +23,10 @@ function chartApiKey(): string {
   return process.env.ASTRA_AI_API_KEY || process.env.OPENAI_API_KEY || "";
 }
 
+export function isChartLlmConfigured(): boolean {
+  return Boolean(chartApiKey());
+}
+
 function endpoint(): string {
   const base = (process.env.ASTRA_AI_BASE_URL || "https://bigmodel.io/v1").replace(/\/+$/, "");
   return `${base}/chat/completions`;
@@ -234,7 +238,7 @@ const CHART_CACHE_TTL_MS = 30 * 60 * 1000;
 const CHART_CACHE_MAX = 200;
 const chartReadingCache = new Map<string, { at: number; reading: DeepReading }>();
 
-function cacheKey(facts: string[], locale: Locale, chart: ComputedChart): string {
+export function chartReadingKey(facts: string[], locale: Locale, chart: ComputedChart): string {
   const seed = `${locale}|${chart.timeUnknown ? "est" : "known"}|${facts.join("|")}`;
   let hash = 2166136261;
   for (let i = 0; i < seed.length; i += 1) {
@@ -258,7 +262,7 @@ export async function generateChartReadingWithLlm(
   const apiKey = chartApiKey();
   if (!apiKey) return ruleReading;
   const locale = ruleReading.locale;
-  const key = cacheKey(facts, locale, chart);
+  const key = chartReadingKey(facts, locale, chart);
   const cached = chartReadingCache.get(key);
   if (cached && Date.now() - cached.at < CHART_CACHE_TTL_MS) {
     return { ...cached.reading, mode: "ai" };
