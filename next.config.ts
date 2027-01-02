@@ -23,6 +23,22 @@ const securityHeaders = [
   },
 ];
 
+const ZODIAC_SIGNS = [
+  "aries", "taurus", "gemini", "cancer", "leo", "virgo",
+  "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces",
+] as const;
+
+/** Reversed pair URLs collapse onto the single canonical pair page. */
+const reversedPairRedirects = ZODIAC_SIGNS.flatMap((first, i) =>
+  ZODIAC_SIGNS.slice(0, i).flatMap((second) =>
+    ["en", "zh"].map((locale) => ({
+      source: `/${locale}/compatibility/${first}-${second}`,
+      destination: `/${locale}/compatibility/${second}-${first}`,
+      permanent: true,
+    }))
+  )
+);
+
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   cacheComponents: true,
@@ -39,6 +55,7 @@ const nextConfig: NextConfig = {
         destination: "https://vorunea.com/:path*",
         permanent: true,
       },
+      ...reversedPairRedirects,
     ];
   },
   turbopack: {

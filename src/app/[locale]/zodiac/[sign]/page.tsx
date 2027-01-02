@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { ZODIAC_ELEMENTS, ZODIAC_MODALITIES, ZODIAC_ORDER } from "@/features/birth-chart/calculator";
 import { ZODIAC_PROFILES } from "@/features/zodiac/data";
+import { getPairsForSign } from "@/features/compatibility/pairs";
 import { getZodiacPageProfile } from "@/features/zodiac/ai-profile";
 import { ZODIAC_QUESTION_UI } from "@/features/zodiac/questions";
 import { ZodiacQuestionCard } from "@/components/astrology/ZodiacQuestionCard";
@@ -185,6 +186,42 @@ export default async function ZodiacSignPage({
             </Link>
           ))}
         </div>
+      </section>
+
+      <section className="mt-12" aria-labelledby="pairings-heading">
+        <h2 id="pairings-heading" className="text-base font-semibold text-[var(--accent)]">
+          {lang === "zh" ? `${names(id)}与其他星座的配对` : `${names(id)} paired with the other signs`}
+        </h2>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {getPairsForSign(id).map((pairId) => {
+            const other = (pairId.startsWith(`${id}-`) ? pairId.slice(id.length + 1) : pairId.slice(0, -id.length - 1)) as ZodiacSignId;
+            return (
+              <Link
+                key={pairId}
+                href={`/compatibility/${pairId}`}
+                className="card-hover flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3 text-sm"
+              >
+                <span className="text-2xl text-[var(--accent)]" aria-hidden="true">
+                  {ZODIAC_PROFILES[other].glyph}
+                </span>
+                <span>
+                  <span className="block font-medium">
+                    {lang === "zh" ? `${names(id)}与${names(other)}` : `${names(id)} & ${names(other)}`}
+                  </span>
+                  <span className="block text-[11px] text-[var(--muted)]">
+                    {ZODIAC_PROFILES[other].dateRange[lang]}
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+        <Link
+          href="/compatibility/pairs"
+          className="mt-4 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline"
+        >
+          {lang === "zh" ? "→ 查看全部 66 组配对" : "→ Browse all 66 sign pairings"}
+        </Link>
       </section>
 
       <p className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 text-xs leading-6 text-[var(--muted)]">

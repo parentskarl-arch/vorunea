@@ -88,6 +88,18 @@ export const SEO_COPY: Record<string, SeoCopy> = {
         "用真实星盘配对看两个人的相处：哪里自然合拍、哪里容易较劲，生成一张可分享的配对卡，再带走一句能发给对方的话。",
     },
   },
+  "/compatibility/pairs": {
+    en: {
+      title: "Zodiac Sign Pairings — All 66 Sun-Sign Combinations | Vorunea",
+      description:
+        "Browse all 66 zodiac pairings, from Aries and Taurus to Aquarius and Pisces: what clicks, where pacing differs, and one practical thing to try — grounded in each sign's profile, not predictions.",
+    },
+    zh: {
+      title: "十二星座配对全览 · 66 组组合 | Vorunea",
+      description:
+        "从白羊与金牛到水瓶与双鱼，66 组星座配对逐一拆解：哪里合拍、节奏差在哪儿、可以一起试什么；基于星座特质，不做关系预测。",
+    },
+  },
   "/daily-draw": {
     en: {
       title: "Daily Star Card — Your Free Daily Draw | Vorunea",
@@ -157,6 +169,7 @@ export const BREADCRUMB_LABELS: Record<string, { en: string; zh: string }> = {
   monthly: { en: "Monthly Horoscope", zh: "每月运势" },
   "birth-chart": { en: "Birth Chart", zh: "出生星盘" },
   compatibility: { en: "Compatibility", zh: "星座合盘" },
+  pairs: { en: "Sign Pairings", zh: "星座配对" },
   "daily-draw": { en: "Daily Star Card", zh: "每日星签" },
   "ai-astrologer": { en: "AI Astrologer", zh: "AI 占星师" },
   zodiac: { en: "Zodiac Signs", zh: "十二星座" },

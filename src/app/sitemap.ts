@@ -3,11 +3,12 @@ import { cacheLife } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { ZODIAC_ORDER } from "@/features/birth-chart/calculator";
 import { getAllSlugs, getCalendarEntries, getEntryBySlug, getJournalEntries } from "@/features/journal/content";
+import { PAIR_IDS } from "@/features/compatibility/pairs";
 import type { Locale } from "@/types";
 import { utcMidnightStamp, utcToday } from "@/lib/site-date";
 
 /** Bump when copy or layout of the evergreen landing pages changes. */
-const EVERGREEN_REVISED = "2027-01-01";
+const EVERGREEN_REVISED = "2027-01-02";
 /** Stable revision date for the terms page. */
 const LEGAL_REVISED = "2026-12-29";
 /** Privacy policy was revised when the optional compatibility invite link was documented. */
@@ -88,6 +89,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/birth-chart", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.9 },
     { path: "/ai-astrologer", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.7 },
     { path: "/compatibility", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.7 },
+    { path: "/compatibility/pairs", lastModified: EVERGREEN_REVISED, changeFrequency: "monthly", priority: 0.7 },
+    ...PAIR_IDS.map((pair) => ({
+      path: `/compatibility/${pair}`,
+      lastModified: EVERGREEN_REVISED,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     { path: "/zodiac", lastModified: EVERGREEN_REVISED, changeFrequency: "weekly", priority: 0.7 },
     ...ZODIAC_ORDER.map((sign) => ({
       path: `/zodiac/${sign}`,
@@ -116,9 +124,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: entry.changeFrequency,
         priority: entry.priority,
         alternates: {
-          languages: Object.fromEntries(
-            routing.locales.map((l) => [l, `${base}/${l}${entry.path}`])
-          ),
+          languages: {
+            ...Object.fromEntries(
+              routing.locales.map((l) => [l, `${base}/${l}${entry.path}`])
+            ),
+            "x-default": `${base}/en${entry.path}`,
+          },
         },
       };
     });
@@ -138,9 +149,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "monthly",
         priority: 0.6,
         alternates: {
-          languages: Object.fromEntries(
-            routing.locales.map((l) => [l, `${base}/${l}/journal/${slug}`])
-          ),
+          languages: {
+            ...Object.fromEntries(
+              routing.locales.map((l) => [l, `${base}/${l}/journal/${slug}`])
+            ),
+            "x-default": `${base}/en/journal/${slug}`,
+          },
         },
       });
     }
