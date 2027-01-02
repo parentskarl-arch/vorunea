@@ -710,14 +710,23 @@ export function BirthChartForm() {
                 {deep.headline}
               </p>
               <div className="mt-5 grid gap-4 md:grid-cols-2">
-                {deep.sections.map((section) => (
-                  <div
+                {deep.sections.map((section, index) => (
+                  <details
                     key={section.id}
-                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)]/40 p-4"
+                    open={index === 0}
+                    className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-raised)]/40 p-4"
                   >
-                    <h5 className="text-sm font-semibold text-[var(--accent)]">{section.title}</h5>
+                    <summary className="flex min-h-6 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-[var(--accent)] [&::-webkit-details-marker]:hidden">
+                      {section.title}
+                      <span
+                        aria-hidden
+                        className="shrink-0 text-xs text-[var(--muted)] transition-transform group-open:rotate-45"
+                      >
+                        +
+                      </span>
+                    </summary>
                     <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{section.body}</p>
-                  </div>
+                  </details>
                 ))}
               </div>
               <div className="mt-5 grid gap-4 md:grid-cols-3">
