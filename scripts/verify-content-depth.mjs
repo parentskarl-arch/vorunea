@@ -224,6 +224,9 @@ ok("safeProse rejects invented degrees, certainty, fabricated signs and unknown-
   assert.equal(safeProse(\`上升落在 \${angleDegree}，这是一段使用已计算轴点度数的中文描述。\`, facts, known.chart, "zh"), true);
   assert.equal(safeProse(\`太阳在\${SIGN_NAMES.zh[known.chart.sunSign]} 123.4567°，这段描述引入了虚构轴点度数。\`, facts, known.chart, "zh"), false);
   assert.equal(safeProse(\`太阳在\${SIGN_NAMES.zh[known.chart.sunSign]}，你一定会遇到理想伴侣。\`, facts, known.chart, "zh"), false);
+  // Explicit disclaimers ("不是保证" / "not guaranteed") must not be mistaken for promises.
+  assert.equal(safeProse(\`太阳在\${SIGN_NAMES.zh[known.chart.sunSign]}，这不是保证，只是自我探索的提醒。\`, facts, known.chart, "zh"), true);
+  assert.equal(safeProse("Your Sun placement is not guaranteed to produce any specific outcome, only a theme to reflect on.", chartFacts(known.chart, "en"), known.chart, "en"), true);
 
   const unknown = readings[3];
   const unknownFacts = chartFacts(unknown.chart, "en");

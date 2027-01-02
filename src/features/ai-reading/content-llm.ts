@@ -2,6 +2,7 @@ import type { Locale } from "../../types";
 import { getCachedContent, setCachedContent } from "@/lib/reading-cache";
 import { SIGN_NAMES } from "./labels";
 import { isLlmConfigured, requestJson } from "./llm";
+import { hasForbiddenCertainty } from "./guard";
 
 /**
  * Shared LLM wording layer for every non-birth-chart module.
@@ -13,7 +14,7 @@ import { isLlmConfigured, requestJson } from "./llm";
  * raw birth details, in the same two-tier cache as the whole-chart reading.
  */
 
-export const FORBIDDEN_CERTAINTY = /保证|一定会|注定|必然|guaranteed|will definitely|certain to|must happen/i;
+export { FORBIDDEN_CERTAINTY, hasForbiddenCertainty } from "./guard";
 const DEGREE_TOKEN = /\d{1,3}(?:\.\d+)?°(?:\d{2}′)?/g;
 const HOUSE_TOKEN = /第\s*(\d{1,2})\s*宫|house\s*(\d{1,2})/gi;
 
@@ -41,7 +42,7 @@ export function safeContentProse(
   const min = opts.minLength ?? 20;
   const max = opts.maxLength ?? 2400;
   if (!text || text.trim().length < min || text.trim().length > max) return false;
-  if (FORBIDDEN_CERTAINTY.test(text)) return false;
+  if (hasForbiddenCertainty(text)) return false;
   const factJoin = facts.join(" ");
 
   if (opts.checkDegrees !== false) {

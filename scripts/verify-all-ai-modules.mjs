@@ -7,9 +7,12 @@
 import assert from "node:assert/strict";
 import { ZODIAC_AI_COPY } from "../src/features/zodiac/ai-copy.generated.ts";
 import { JOURNAL_AI_OVERRIDES } from "../src/features/journal/ai-entries.generated.ts";
+import { hasForbiddenCertainty } from "../src/features/ai-reading/guard.ts";
 
 const BASE = process.env.ASTRA_BASE_URL ?? "http://127.0.0.1:3000";
-const FORBIDDEN = /保证|一定会|注定|必然|百分百|guaranteed|will definitely|is destined to|must happen/i;
+const FORBIDDEN = {
+  test: (text) => hasForbiddenCertainty(text) || /is destined to/i.test(text),
+};
 let passed = 0;
 
 async function check(name, fn) {

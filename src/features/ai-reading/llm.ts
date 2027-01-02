@@ -2,6 +2,7 @@ import type { ComputedChart } from "../birth-chart/calculator";
 import type { Locale } from "../../types";
 import type { DeepReading, ReadingSection } from "./interpreter";
 import { SIGN_NAMES } from "./labels";
+import { hasForbiddenCertainty } from "./guard";
 
 /**
  * Optional Layer 3: LLM wording layer.
@@ -80,7 +81,6 @@ export async function requestJson(
   }
 }
 
-const FORBIDDEN_CERTAINTY = /保证|一定会|注定|必然|guaranteed|will definitely|certain to|must happen/i;
 // Fact sheet uses degree-minute notation for every placement, including ASC/MC.
 // Any degree token outside the fact sheet is invented, including decimal degrees.
 const DEGREE_TOKEN = /\d{1,3}(?:\.\d+)?°(?:\d{2}′)?/g;
@@ -92,7 +92,7 @@ export function safeProse(
   locale: Locale,
   requireAnchor = true
 ): boolean {
-  if (!text || text.length < 20 || FORBIDDEN_CERTAINTY.test(text)) return false;
+  if (!text || text.length < 20 || hasForbiddenCertainty(text)) return false;
   // No invented degrees: every degree token must already exist verbatim in the fact sheet.
   const factJoin = facts.join(" ");
   const factDegrees = new Set(factJoin.match(DEGREE_TOKEN) ?? []);
