@@ -408,7 +408,8 @@ async function writeBlobSafely(
 
 async function readFileRaw(): Promise<Counts> {
   try {
-    const text = await readFile(dataFile(), "utf8");
+    // Local JSON fallback is a runtime data path; it must not be traced at build time.
+    const text = await readFile(/* turbopackIgnore: true */ dataFile(), "utf8");
     const parsed = JSON.parse(text) as { counts?: unknown };
     return sanitizeCounts(parsed.counts ?? parsed);
   } catch (error) {
