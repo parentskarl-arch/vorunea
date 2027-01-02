@@ -1,11 +1,24 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { computeBirthChart } from "@/features/birth-chart/calculator";
 import { validateBirthInput } from "@/features/birth-chart/validation";
 import { chartFacts, interpretDeepChart } from "@/features/ai-reading/interpreter";
-import { generateAiReading, polishAnswerWithLlm } from "@/features/ai-reading/llm";
+import {
+  astrologerAnswerKey,
+  chartReadingKey,
+  generateAstrologerAnswerWithLlm,
+  generateChartReadingWithLlm,
+  isLlmConfigured,
+} from "@/features/ai-reading/llm";
 import { interpretTopic, TOPIC_IDS, type TopicId } from "@/features/ai-reading/questions";
+import {
+  getCachedAiAnswer,
+  getCachedAiReading,
+  setCachedAiAnswer,
+  setCachedAiReading,
+} from "@/lib/reading-cache";
 import { checkRateLimit } from "@/lib/rate-limit";
 
+export const maxDuration = 30;
 const MAX_QUESTION_LENGTH = 500;
 
 export async function POST(request: Request) {
@@ -38,28 +51,105 @@ export async function POST(request: Request) {
 
     if (question) {
       const rule = interpretTopic(question, chart, validated.locale, topic);
-      const answer = rule.outOfScope
-        ? rule.answer
-        : await polishAnswerWithLlm(chart, rule.answer, facts, validated.locale);
+      if (rule.outOfScope) {
+        return NextResponse.json(
+          {
+            kind: "answer",
+            mode: "rule",
+            topic: rule.topic,
+            outOfScope: true,
+            question,
+            answer: rule.answer,
+            facts,
+            headline: `${chart.sunSign} · ${chart.moonSign}`,
+            asyncStatus: "ready",
+          },
+          { headers: { ...limit.headers, "Cache-Control": "no-store" } }
+        );
+      }
+      const answerKey = astrologerAnswerKey(facts, validated.locale, question);
+      const cached = await getCachedAiAnswer(answerKey);
+      if (cached) {
+        return NextResponse.json(
+          {
+            kind: "answer",
+            mode: "ai",
+            topic: rule.topic,
+            outOfScope: false,
+            question,
+            answer: cached,
+            facts,
+            headline: `${chart.sunSign} · ${chart.moonSign}`,
+            answerKey,
+            asyncStatus: "ready",
+          },
+          { headers: { ...limit.headers, "Cache-Control": "no-store" } }
+        );
+      }
+      if (isLlmConfigured()) {
+        after(async () => {
+          try {
+            const ai = await generateAstrologerAnswerWithLlm(
+              chart,
+              question,
+              rule.answer,
+              facts,
+              validated.locale
+            );
+            if (ai) await setCachedAiAnswer(answerKey, ai);
+            else console.warn("[ai-astrologer] async AI answer fell back to rules", answerKey);
+          } catch (error) {
+            console.error("[ai-astrologer] async AI answer failed", error);
+          }
+        });
+      }
       return NextResponse.json(
         {
           kind: "answer",
-          mode: rule.outOfScope ? "rule" : answer === rule.answer ? "rule" : "ai",
+          mode: "rule",
           topic: rule.topic,
-          outOfScope: rule.outOfScope,
+          outOfScope: false,
           question,
-          answer,
+          answer: rule.answer,
           facts,
           headline: `${chart.sunSign} · ${chart.moonSign}`,
+          answerKey,
+          asyncStatus: isLlmConfigured() ? "pending" : "ready",
         },
         { headers: { ...limit.headers, "Cache-Control": "no-store" } }
       );
     }
 
     const ruleReading = interpretDeepChart(chart, validated.locale);
-    const reading = await generateAiReading(chart, ruleReading, facts);
+    // Same key as /api/birth-chart: one chart produces one cached AI reading.
+    const readingKey = chartReadingKey(facts, validated.locale, chart);
+    const cachedReading = await getCachedAiReading(readingKey);
+    if (cachedReading) {
+      return NextResponse.json(
+        { kind: "reading", reading: cachedReading, facts, mode: "ai", readingKey, asyncStatus: "ready" },
+        { headers: { ...limit.headers, "Cache-Control": "no-store" } }
+      );
+    }
+    if (isLlmConfigured()) {
+      after(async () => {
+        try {
+          const ai = await generateChartReadingWithLlm(chart, ruleReading, facts);
+          if (ai.mode === "ai") await setCachedAiReading(readingKey, ai);
+          else console.warn("[ai-astrologer] async AI reading fell back to rules", readingKey);
+        } catch (error) {
+          console.error("[ai-astrologer] async AI reading failed", error);
+        }
+      });
+    }
     return NextResponse.json(
-      { kind: "reading", reading, facts },
+      {
+        kind: "reading",
+        reading: ruleReading,
+        facts,
+        mode: "rule",
+        readingKey,
+        asyncStatus: isLlmConfigured() ? "pending" : "ready",
+      },
       { headers: { ...limit.headers, "Cache-Control": "no-store" } }
     );
   } catch (error) {

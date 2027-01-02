@@ -15,16 +15,24 @@ const SECTION_IDS: ReadingSection["id"][] = [
   "identity", "emotions", "connection", "drive", "direction",
 ];
 
-export function isLlmConfigured(): boolean {
-  return Boolean(process.env.ASTRA_AI_ASTROLOGER_KEY);
+// One OpenAI-compatible key serves the whole chart and the astrologer Q&A.
+// ASTRA_AI_ASTROLOGER_KEY remains supported for an isolated key if desired,
+// but is not required: ASTRA_AI_API_KEY alone lights up both surfaces.
+function chartApiKey(): string {
+  return (
+    process.env.ASTRA_AI_ASTROLOGER_KEY ||
+    process.env.ASTRA_AI_API_KEY ||
+    process.env.OPENAI_API_KEY ||
+    ""
+  );
 }
 
-function chartApiKey(): string {
-  return process.env.ASTRA_AI_API_KEY || process.env.OPENAI_API_KEY || "";
+export function isLlmConfigured(): boolean {
+  return Boolean(chartApiKey());
 }
 
 export function isChartLlmConfigured(): boolean {
-  return Boolean(chartApiKey());
+  return isLlmConfigured();
 }
 
 function endpoint(): string {
@@ -39,7 +47,7 @@ function model(): string {
 async function requestJson(
   system: string,
   user: string,
-  apiKey = process.env.ASTRA_AI_ASTROLOGER_KEY
+  apiKey = chartApiKey()
 ): Promise<unknown | null> {
   if (!apiKey) return null;
   try {
@@ -73,8 +81,8 @@ async function requestJson(
 }
 
 const FORBIDDEN_CERTAINTY = /保证|一定会|注定|必然|guaranteed|will definitely|certain to|must happen/i;
-// Fact sheet uses degree-minute notation for planets and decimal degrees for ASC/MC.
-// Both forms are exact computed values; any degree token outside the fact sheet is invented.
+// Fact sheet uses degree-minute notation for every placement, including ASC/MC.
+// Any degree token outside the fact sheet is invented, including decimal degrees.
 const DEGREE_TOKEN = /\d{1,3}(?:\.\d+)?°(?:\d{2}′)?/g;
 
 export function safeProse(
@@ -85,8 +93,7 @@ export function safeProse(
   requireAnchor = true
 ): boolean {
   if (!text || text.length < 20 || FORBIDDEN_CERTAINTY.test(text)) return false;
-  // No invented degrees: every degree token (degree-minute or decimal ASC/MC)
-  // must already exist verbatim in the fact sheet.
+  // No invented degrees: every degree token must already exist verbatim in the fact sheet.
   const factJoin = facts.join(" ");
   const factDegrees = new Set(factJoin.match(DEGREE_TOKEN) ?? []);
   const textDegrees = text.match(DEGREE_TOKEN) ?? [];
@@ -329,4 +336,73 @@ export async function generateChartReadingWithLlm(
   }
   chartReadingCache.set(key, { at: Date.now(), reading });
   return reading;
+}
+
+/**
+ * Astrologer Q&A wording layer. Uses the same single key, fact sheet and
+ * `safeProse()` guard as the whole-chart reading. The cache key hashes the
+ * canonical facts plus the normalized question — never raw birth data.
+ */
+const ANSWER_CACHE_TTL_MS = 30 * 60 * 1000;
+const ANSWER_CACHE_MAX = 400;
+const answerCache = new Map<string, { at: number; answer: string }>();
+
+export function astrologerAnswerKey(facts: string[], locale: Locale, question: string): string {
+  const seed = `${locale}|${facts.join("|")}|${question.trim().toLowerCase()}`;
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${locale}:a${(hash >>> 0).toString(36)}`;
+}
+
+const ANSWER_SYSTEM_PROMPT = `${CHART_SYSTEM_PROMPT}
+Answer the user's specific question in 2-4 concise paragraphs, weaving at least two
+placements from the canonical fact sheet. Treat the rule-based answer as a structural
+reference only: write fresh prose, never copy or translate its sentences. Speak to the
+user directly, stay grounded in self-exploration, and offer one small concrete reflection.`;
+
+export async function generateAstrologerAnswerWithLlm(
+  chart: ComputedChart,
+  question: string,
+  ruleAnswer: string,
+  facts: string[],
+  locale: Locale
+): Promise<string | null> {
+  const apiKey = chartApiKey();
+  if (!apiKey) return null;
+  const key = astrologerAnswerKey(facts, locale, question);
+  const cached = answerCache.get(key);
+  if (cached && Date.now() - cached.at < ANSWER_CACHE_TTL_MS) return cached.answer;
+
+  const language = locale === "zh" ? "Simplified Chinese" : "English";
+  const user = [
+    `Language: ${language}`,
+    `Birth time known: ${!chart.timeUnknown}`,
+    `Canonical computed facts (the ONLY chart facts you may refer to):`,
+    ...facts,
+    `User question: ${question}`,
+    `Rule-based structural reference (do not copy its sentences):`,
+    ruleAnswer,
+    `Return a JSON object only with key: answer (string).`,
+  ].join("\n");
+
+  const raw = await requestJson(ANSWER_SYSTEM_PROMPT, user, apiKey);
+  const answer = (raw as Record<string, unknown> | null)?.answer;
+  if (
+    typeof answer !== "string" ||
+    answer.trim().length < 60 ||
+    answer.trim().length > 1600 ||
+    !safeProse(answer, facts, chart, locale)
+  ) {
+    return null;
+  }
+  const trimmed = answer.trim();
+  if (answerCache.size >= ANSWER_CACHE_MAX) {
+    const oldest = answerCache.keys().next().value;
+    if (oldest) answerCache.delete(oldest);
+  }
+  answerCache.set(key, { at: Date.now(), answer: trimmed });
+  return trimmed;
 }

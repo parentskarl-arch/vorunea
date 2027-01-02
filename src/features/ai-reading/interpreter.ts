@@ -77,9 +77,28 @@ export function chartFacts(chart: ComputedChart, locale: Locale): string[] {
     const house = asc === null ? "" : ` H${getHouseNumber(p.longitude, asc)}`;
     return `${planetLabel(p.id, locale)} ${signLabel(p.sign, locale)} ${dm(p)}${house}${p.retrograde ? " Rx" : ""}${chart.timeUnknown ? " (est.)" : ""}`;
   });
-  lines.push(`Ascendant: ${asc === null ? "not calculated" : `${signLabel(chart.risingSign!, locale)} ${asc.toFixed(4)}°`}`);
-  lines.push(`Midheaven: ${chart.midheavenLongitude === null ? "not calculated" : `${signLabel(chart.midheavenSign!, locale)} ${chart.midheavenLongitude.toFixed(4)}°`}`);
+  lines.push(`Ascendant: ${asc === null ? "not calculated" : angleFact(asc, locale)}`);
+  lines.push(`Midheaven: ${chart.midheavenLongitude === null ? "not calculated" : angleFact(chart.midheavenLongitude, locale)}`);
   return lines;
+}
+
+const SIGN_ORDER = Object.keys(SIGN_NAMES.en) as ZodiacSignId[];
+
+function angleFact(longitude: number, locale: Locale): string {
+  const normalized = ((longitude % 360) + 360) % 360;
+  let signIndex = Math.floor(normalized / 30) % 12;
+  const within = normalized - Math.floor(normalized / 30) * 30;
+  let degree = Math.floor(within);
+  let minute = Math.round((within - degree) * 60);
+  if (minute === 60) {
+    degree += 1;
+    minute = 0;
+  }
+  if (degree === 30) {
+    degree = 0;
+    signIndex = (signIndex + 1) % 12;
+  }
+  return `${signLabel(SIGN_ORDER[signIndex], locale)} ${String(degree).padStart(2, "0")}°${String(minute).padStart(2, "0")}′`;
 }
 
 function signLabel(id: ZodiacSignId, locale: Locale): string {

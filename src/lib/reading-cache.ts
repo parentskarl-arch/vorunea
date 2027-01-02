@@ -1,11 +1,11 @@
 import type { DeepReading } from "@/features/ai-reading/interpreter";
 
 /**
- * Two-tier cache for AI whole-chart readings.
+ * Two-tier cache for AI whole-chart readings and astrologer Q&A answers.
  * L1 is a short-lived per-instance map; L2 is the existing anonymous Upstash
  * Redis REST store (same credentials as the event counters). Keys are hashes of
- * canonical computed facts, never raw birth data, and values contain only the
- * generated interpretation text.
+ * canonical computed facts (plus the normalized question for Q&A), never raw
+ * birth data, and values contain only the generated interpretation text.
  */
 const L1_TTL_MS = 30 * 60 * 1000;
 const L1_MAX = 200;
@@ -13,6 +13,7 @@ const REDIS_TTL_SECONDS = 7 * 24 * 60 * 60;
 const KEY_PATTERN = /^(zh|en):[0-9a-z]{1,12}$/;
 
 const l1 = new Map<string, { at: number; reading: DeepReading }>();
+const answerL1 = new Map<string, { at: number; answer: string }>();
 
 interface RedisConfig {
   url: string;
@@ -91,6 +92,52 @@ export async function setCachedAiReading(key: string, reading: DeepReading): Pro
   if (!cfg) return;
   try {
     await redisCommand(cfg, ["SET", `vorunea:deep:${key}`, JSON.stringify(reading), "EX", String(REDIS_TTL_SECONDS)]);
+  } catch {
+    // L1 still holds the result for this instance.
+  }
+}
+
+function readAnswerL1(key: string): string | null {
+  const entry = answerL1.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.at > L1_TTL_MS) {
+    answerL1.delete(key);
+    return null;
+  }
+  return entry.answer;
+}
+
+function writeAnswerL1(key: string, answer: string): void {
+  if (answerL1.size >= L1_MAX) {
+    const oldest = answerL1.keys().next().value;
+    if (oldest) answerL1.delete(oldest);
+  }
+  answerL1.set(key, { at: Date.now(), answer });
+}
+
+export async function getCachedAiAnswer(key: string): Promise<string | null> {
+  if (!isValidReadingKey(key)) return null;
+  const local = readAnswerL1(key);
+  if (local) return local;
+  const cfg = redisConfig();
+  if (!cfg) return null;
+  try {
+    const raw = await redisCommand(cfg, ["GET", `vorunea:answer:${key}`]);
+    if (typeof raw !== "string" || !raw) return null;
+    writeAnswerL1(key, raw);
+    return raw;
+  } catch {
+    return null;
+  }
+}
+
+export async function setCachedAiAnswer(key: string, answer: string): Promise<void> {
+  if (!isValidReadingKey(key) || !answer) return;
+  writeAnswerL1(key, answer);
+  const cfg = redisConfig();
+  if (!cfg) return;
+  try {
+    await redisCommand(cfg, ["SET", `vorunea:answer:${key}`, answer, "EX", String(REDIS_TTL_SECONDS)]);
   } catch {
     // L1 still holds the result for this instance.
   }

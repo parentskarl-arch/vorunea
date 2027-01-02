@@ -48,6 +48,8 @@ interface AnswerItem {
   topic: TopicId;
   outOfScope: boolean;
   mode: "rule" | "ai";
+  answerKey: string | null;
+  pending: boolean;
 }
 
 /** First complete sentence, used for the mobile-first one-line reading summary. */
@@ -70,6 +72,7 @@ export function AstrologerPanel() {
   const [facts, setFacts] = useState<string[]>([]);
   const [question, setQuestion] = useState("");
   const [answers, setAnswers] = useState<AnswerItem[]>([]);
+  const [pendingReadingKey, setPendingReadingKey] = useState<string | null>(null);
   const autoAsked = useRef(false);
   const startedRef = useRef(false);
   const resultRef = useRef<HTMLDivElement | null>(null);
@@ -197,6 +200,92 @@ export function AstrologerPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Background AI reading replaces the instant rule-based reading in place.
+  useEffect(() => {
+    if (!pendingReadingKey) return;
+    let cancelled = false;
+    let attempts = 0;
+    const timer = window.setInterval(async () => {
+      attempts += 1;
+      if (cancelled || attempts > 14) {
+        window.clearInterval(timer);
+        if (!cancelled) setPendingReadingKey(null);
+        return;
+      }
+      try {
+        const res = await fetch(
+          `/api/birth-chart/reading?key=${encodeURIComponent(pendingReadingKey)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { status?: string; deep?: DeepReading };
+        if (data.status === "ready" && data.deep?.mode === "ai") {
+          setReading(data.deep);
+          setPendingReadingKey(null);
+        }
+      } catch {
+        // Rule-based reading stays on screen; retry on the next tick.
+      }
+    }, 3000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [pendingReadingKey]);
+
+  // Background AI answers replace their instant rule-based answers in place.
+  const pendingAnswerKeyList = answers
+    .filter((item) => item.pending && item.answerKey)
+    .map((item) => item.answerKey as string)
+    .join(",");
+
+  useEffect(() => {
+    if (!pendingAnswerKeyList) return;
+    const keys = pendingAnswerKeyList.split(",");
+    let cancelled = false;
+    let attempts = 0;
+    const timer = window.setInterval(async () => {
+      attempts += 1;
+      if (cancelled || attempts > 14) {
+        window.clearInterval(timer);
+        if (!cancelled) {
+          const done = new Set(keys);
+          setAnswers((prev) =>
+            prev.map((item) =>
+              item.answerKey && done.has(item.answerKey) ? { ...item, pending: false } : item
+            )
+          );
+        }
+        return;
+      }
+      for (const key of keys) {
+        try {
+          const res = await fetch(
+            `/api/ai-astrologer/answer?key=${encodeURIComponent(key)}`,
+            { cache: "no-store" }
+          );
+          if (!res.ok) continue;
+          const data = (await res.json()) as { status?: string; answer?: string };
+          if (data.status === "ready" && typeof data.answer === "string") {
+            setAnswers((prev) =>
+              prev.map((item) =>
+                item.answerKey === key
+                  ? { ...item, answer: data.answer as string, mode: "ai", pending: false }
+                  : item
+              )
+            );
+          }
+        } catch {
+          // Rule-based answer stays on screen; retry on the next tick.
+        }
+      }
+    }, 3000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [pendingAnswerKeyList]);
+
   function clearProfile() {
     clearSessionProfile();
     setProfile(emptyBirthProfile());
@@ -224,6 +313,7 @@ export function AstrologerPanel() {
     }
     setBusy(true);
     setError(null);
+    setPendingReadingKey(null);
     try {
       const response = await fetch("/api/ai-astrologer", {
         method: "POST",
@@ -252,6 +342,9 @@ export function AstrologerPanel() {
         trackEvent("reading_generated");
         markJourneyStep("astrologer");
         setReading(data.reading as DeepReading);
+        setPendingReadingKey(data.asyncStatus === "pending" && typeof data.readingKey === "string"
+          ? data.readingKey
+          : null);
         setFacts(Array.isArray(data.facts) ? data.facts : []);
         setAnswers([]);
         resetCardState();
@@ -268,6 +361,8 @@ export function AstrologerPanel() {
             topic: data.topic as TopicId,
             outOfScope: Boolean(data.outOfScope),
             mode: data.mode === "ai" ? "ai" : "rule",
+            answerKey: typeof data.answerKey === "string" ? data.answerKey : null,
+            pending: data.asyncStatus === "pending",
           },
           ...prev,
         ]);
@@ -370,9 +465,16 @@ export function AstrologerPanel() {
                   </p>
                   <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">{reading.headline}</h2>
                 </div>
-                <span className="rounded-full border border-[var(--accent)]/40 px-3 py-1 text-[11px] text-[var(--accent-soft)]">
-                  {reading.mode === "ai" ? t("modeAi") : t("modeRule")}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full border border-[var(--accent)]/40 px-3 py-1 text-[11px] text-[var(--accent-soft)]">
+                    {reading.mode === "ai" ? t("modeAi") : t("modeRule")}
+                  </span>
+                  {pendingReadingKey && (
+                    <span className="text-[11px] text-[var(--accent-soft)]" role="status">
+                      {t("loading")}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Mobile-first summary: one sentence, one focus note, three small steps. */}
@@ -543,6 +645,11 @@ export function AstrologerPanel() {
                     </p>
                     <span className="text-[11px] text-[var(--muted)]">
                       {item.outOfScope ? t("scopeBadge") : item.mode === "ai" ? t("modeAi") : t("modeRule")}
+                      {item.pending && (
+                        <span className="ml-2 text-[var(--accent-soft)]" role="status">
+                          {t("loading")}
+                        </span>
+                      )}
                     </span>
                   </div>
                   <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{item.answer}</p>

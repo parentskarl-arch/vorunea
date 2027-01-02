@@ -1,10 +1,10 @@
 {
   "purpose": "Content authorship and timestamp evidence / 内容原创性与时间存证清单",
-  "generatedAt": "2027-01-02T09:29:47.157Z",
-  "gitHead": "b105bff4e4c8923c8f83e4bf69dc11daf2d57f9b",
+  "generatedAt": "2027-01-02T09:42:07.090Z",
+  "gitHead": "ff38744ebcbb1f8ad4cfe8d0bf3262d913e80502",
   "ownershipNote": "Original copy, editorial rules, SVG templates and code authored for this project; third-party data and licences are listed in THIRD_PARTY_NOTICES.md. AI-generated wording is not claimed as exclusive copyright.",
   "assetCount": 29,
-  "aggregateSha256": "dac77d33685223216221af0a6c0ef8245472d0033dc6be8ad95ec20408467ab0",
+  "aggregateSha256": "af97759265a85eef2391db229d00bd5c14690621bee15018f3e2b3fac87a86f5",
   "items": [
     {
       "path": "src/features/zodiac/data.ts",
@@ -53,8 +53,8 @@
     },
     {
       "path": "src/features/ai-reading/interpreter.ts",
-      "bytes": 16744,
-      "sha256": "977d1a518425971a3b0143e217badc36a41db4d170160267d266da9b0474ad7e"
+      "bytes": 17323,
+      "sha256": "e1334b13b6c46b57a5c5465b7996c2829a524c31e7a8769f5775b5172eb380f2"
     },
     {
       "path": "src/features/ai-reading/questions.ts",
@@ -78,8 +78,8 @@
     },
     {
       "path": "src/features/ai-reading/llm.ts",
-      "bytes": 13720,
-      "sha256": "db6155ed6c2f0f948a020edadeddaa23ea729d3f51ad2805dffdd0f9926954e3"
+      "bytes": 16512,
+      "sha256": "4c84df6fc3045fec4db00982db6afa7a853c8242a6ae3cde733ca5a8e9af2e05"
     },
     {
       "path": "src/features/daily-draw/fortune.ts",
