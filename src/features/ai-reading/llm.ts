@@ -47,15 +47,15 @@ async function requestJson(
       },
       body: JSON.stringify({
         model: model(),
-        temperature: 0.5,
-        max_tokens: 2400,
+        temperature: 0.3,
+        max_tokens: 1800,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: system },
           { role: "user", content: user },
         ],
       }),
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(25000),
     });
     if (!response.ok) return null;
     const payload = (await response.json()) as {
@@ -270,13 +270,10 @@ export async function generateChartReadingWithLlm(
     `Birth time known: ${!chart.timeUnknown}`,
     `Canonical computed facts (the ONLY chart facts you may refer to):`,
     ...facts,
-    `Rule-based reading for tone and structure (for reference only — never copy its headline or sentences verbatim):`,
+    `Section titles for structure (write fresh prose directly from the fact sheet; never copy the rule-based headline or sentences):`,
     JSON.stringify({
       headline: ruleReading.headline,
-      sections: ruleReading.sections,
-      strengths: ruleReading.strengths,
-      blindSpots: ruleReading.blindSpots,
-      growth: ruleReading.growth,
+      sections: ruleReading.sections.map((s) => ({ id: s.id, title: s.title })),
     }),
     `Return a JSON object only, with these exact keys:
 - headline (string, one fresh, memorable 8-16 word editorial line specific to this chart; never copy the rule-based headline verbatim)
