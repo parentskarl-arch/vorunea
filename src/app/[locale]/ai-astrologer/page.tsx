@@ -1,5 +1,7 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
+import { FaqSection } from "@/components/seo/FaqSection";
+import { ASTROLOGER_FAQS } from "@/features/seo/faq-copy";
 import { AstrologerPanel } from "@/components/astrology/AstrologerPanel";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker";
@@ -13,6 +15,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function AstrologerPage() {
   const t = await getTranslations("AstrologerPage");
+  const locale = await getLocale();
+  const lang = locale === "zh" ? "zh" : "en";
+  const faq = ASTROLOGER_FAQS[lang];
 
   return (
     <>
@@ -28,6 +33,7 @@ export default async function AstrologerPage() {
         </p>
       </div>
       <AstrologerPanel />
+      <FaqSection title={faq.title} faqs={[...faq.items]} />
     </main>
     </>
   );

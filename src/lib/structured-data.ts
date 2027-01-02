@@ -106,6 +106,27 @@ export function homeStructuredData(locale: Locale) {
   };
 }
 
+/** FAQPage JSON-LD for a core page; text must match the visible FAQ section. */
+export function faqStructuredData(
+  locale: Locale,
+  path: string,
+  faqs: readonly { q: string; a: string }[]
+) {
+  const lang = locale === "zh" ? "zh" : "en";
+  const base = siteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${base}/${lang}${path}#faq`,
+    inLanguage: lang,
+    mainEntity: faqs.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  };
+}
+
 /** Site-wide Organization + WebSite graph, rendered once from the layout. */
 export function siteStructuredData(locale: Locale) {
   const lang = locale === "zh" ? "zh" : "en";

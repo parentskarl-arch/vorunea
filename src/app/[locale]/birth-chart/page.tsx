@@ -1,6 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
+import { FaqSection } from "@/components/seo/FaqSection";
+import { BIRTH_CHART_FAQS } from "@/features/seo/faq-copy";
 import { BirthChartForm } from "@/components/astrology/BirthChartForm";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker";
@@ -31,6 +33,10 @@ export default async function BirthChartPage() {
         </p>
       </div>
       <BirthChartForm />
+      <FaqSection
+        title={BIRTH_CHART_FAQS[zh ? "zh" : "en"].title}
+        faqs={[...BIRTH_CHART_FAQS[zh ? "zh" : "en"].items]}
+      />
       <section className="mx-auto mt-14 max-w-3xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 text-center">
         <h2 className="text-base font-semibold text-[var(--accent)]">
           {zh ? "先看懂本命盘里的单颗行星落座" : "Read your natal chart one planet at a time"}

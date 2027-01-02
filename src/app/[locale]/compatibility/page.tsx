@@ -1,6 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
+import { FaqSection } from "@/components/seo/FaqSection";
+import { COMPATIBILITY_FAQS } from "@/features/seo/faq-copy";
 import { CompatibilityForm } from "@/components/astrology/CompatibilityForm";
 import { PageVisitTracker } from "@/components/astrology/PageVisitTracker";
 import { JourneyVisitTracker } from "@/components/astrology/JourneyVisitTracker";
@@ -76,9 +78,13 @@ export default async function CompatibilityPage() {
           href="/compatibility/pairs"
           className="mt-5 inline-flex min-h-11 items-center text-xs text-[var(--accent)] hover:underline"
         >
-          → {ui.all}
-        </Link>
+        → {ui.all}
+      </Link>
       </section>
+      <FaqSection
+        title={COMPATIBILITY_FAQS[lang].title}
+        faqs={[...COMPATIBILITY_FAQS[lang].items]}
+      />
     </main>
     </>
   );
