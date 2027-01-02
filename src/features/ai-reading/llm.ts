@@ -16,7 +16,11 @@ const SECTION_IDS: ReadingSection["id"][] = [
 ];
 
 export function isLlmConfigured(): boolean {
-  return Boolean(process.env.ASTRA_AI_API_KEY || process.env.OPENAI_API_KEY);
+  return Boolean(process.env.ASTRA_AI_ASTROLOGER_KEY);
+}
+
+function chartApiKey(): string {
+  return process.env.ASTRA_AI_API_KEY || process.env.OPENAI_API_KEY || "";
 }
 
 function endpoint(): string {
@@ -28,8 +32,11 @@ function model(): string {
   return process.env.ASTRA_AI_MODEL || "glm-5.3-flash";
 }
 
-async function requestJson(system: string, user: string): Promise<unknown | null> {
-  const apiKey = process.env.ASTRA_AI_API_KEY || process.env.OPENAI_API_KEY;
+async function requestJson(
+  system: string,
+  user: string,
+  apiKey = process.env.ASTRA_AI_ASTROLOGER_KEY
+): Promise<unknown | null> {
   if (!apiKey) return null;
   try {
     const response = await fetch(endpoint(), {
@@ -64,7 +71,13 @@ async function requestJson(system: string, user: string): Promise<unknown | null
 const FORBIDDEN_CERTAINTY = /保证|一定会|注定|必然|guaranteed|will definitely|certain to|must happen/i;
 const DEGREE_PATTERN = /\d{1,2}°\d{0,2}′?/;
 
-export function safeProse(text: string, facts: string[], chart: ComputedChart, locale: Locale): boolean {
+export function safeProse(
+  text: string,
+  facts: string[],
+  chart: ComputedChart,
+  locale: Locale,
+  requireAnchor = true
+): boolean {
   if (!text || text.length < 20 || FORBIDDEN_CERTAINTY.test(text)) return false;
   // No invented degrees: every degree-minute token must already exist in the fact sheet.
   const factJoin = facts.join(" ");
@@ -92,12 +105,27 @@ export function safeProse(text: string, facts: string[], chart: ComputedChart, l
       return false;
     }
   }
-  const sunName = SIGN_NAMES[locale][chart.sunSign];
-  const moonName = SIGN_NAMES[locale][chart.moonSign];
+  // Stay anchored to a computed placement without forcing every short bullet to
+  // repeat the Sun/Moon; a sign already approved from the fact sheet is enough.
+  const allowedSigns = Object.values(SIGN_NAMES[locale]).filter((name) =>
+    locale === "zh" ? factJoin.includes(name) : new RegExp(`\\b${name}\\b`, "i").test(factJoin)
+  );
+  if (!requireAnchor) return true;
+  const mentionsComputedSign = allowedSigns.some((name) =>
+    locale === "zh"
+      ? text.includes(name) || text.includes(name.replace(/座$/, ""))
+      : new RegExp(`\\b${name}\\b`, "i").test(text)
+  );
   if (locale === "zh") {
-    return text.includes(sunName) || text.includes(moonName) || text.includes("太阳") || text.includes("月亮");
+    return (
+      mentionsComputedSign ||
+      text.includes("太阳") ||
+      text.includes("月亮") ||
+      text.includes("上升") ||
+      text.includes("中天")
+    );
   }
-  return text.toLowerCase().includes(sunName.toLowerCase()) || text.toLowerCase().includes(moonName.toLowerCase());
+  return mentionsComputedSign || /\b(sun|moon|ascendant|midheaven)\b/i.test(text);
 }
 
 const SYSTEM_PROMPT = `You are Vorunea's editorial astrology writer. You receive (1) canonical computed astronomical facts and (2) a rule-based bilingual draft.
@@ -225,7 +253,8 @@ export async function generateChartReadingWithLlm(
   ruleReading: DeepReading,
   facts: string[]
 ): Promise<DeepReading> {
-  if (!isLlmConfigured()) return ruleReading;
+  const apiKey = chartApiKey();
+  if (!apiKey) return ruleReading;
   const locale = ruleReading.locale;
   const key = cacheKey(facts, locale, chart);
   const cached = chartReadingCache.get(key);
@@ -239,7 +268,7 @@ export async function generateChartReadingWithLlm(
     `Birth time known: ${!chart.timeUnknown}`,
     `Canonical computed facts (the ONLY chart facts you may refer to):`,
     ...facts,
-    `Rule-based reading for tone and structure (do not copy verbatim):`,
+    `Rule-based reading for tone and structure (for reference only — never copy its headline or sentences verbatim):`,
     JSON.stringify({
       headline: ruleReading.headline,
       sections: ruleReading.sections,
@@ -248,14 +277,14 @@ export async function generateChartReadingWithLlm(
       growth: ruleReading.growth,
     }),
     `Return a JSON object only, with these exact keys:
-- headline (string, short, memorable, specific to this chart)
+- headline (string, one fresh, memorable 8-16 word editorial line specific to this chart; never copy the rule-based headline verbatim)
 - sections (array of exactly 5 objects in this exact id order: identity, emotions, connection, drive, direction; each with title and body strings)
 - strengths (array of exactly 3 strings)
 - blindSpots (array of exactly 3 strings)
 - growth (string, one concrete small step)`,
   ].join("\n");
 
-  const raw = await requestJson(CHART_SYSTEM_PROMPT, user);
+  const raw = await requestJson(CHART_SYSTEM_PROMPT, user, apiKey);
   if (!raw || typeof raw !== "object") return ruleReading;
   const obj = raw as Record<string, unknown>;
   const sectionsRaw = obj.sections;
@@ -272,11 +301,11 @@ export async function generateChartReadingWithLlm(
   const stringArray = (value: unknown, expected: number) => {
     if (!Array.isArray(value) || value.length !== expected) return null;
     const out = value.map((x) => (typeof x === "string" ? x.trim() : ""));
-    return out.every((x) => safeProse(x, facts, chart, locale)) ? out : null;
+    return out.every((x) => safeProse(x, facts, chart, locale, false)) ? out : null;
   };
   const strengths = stringArray(obj.strengths, 3);
   const blindSpots = stringArray(obj.blindSpots, 3);
-  const growth = typeof obj.growth === "string" && safeProse(obj.growth, facts, chart, locale)
+  const growth = typeof obj.growth === "string" && safeProse(obj.growth, facts, chart, locale, false)
     ? obj.growth.trim()
     : "";
   const headline = typeof obj.headline === "string" ? obj.headline.trim() : "";

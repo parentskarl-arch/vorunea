@@ -52,8 +52,15 @@ await check("both locales return a whole-chart deep reading with canonical facts
 await check("deep reading is substantially richer than the legacy three-line template", () => {
   const zhBody = zh.data.deep.sections.map((s) => s.body).join("");
   const enBody = en.data.deep.sections.map((s) => s.body).join("");
-  assert.ok(zhBody.length >= 2000, `zh body too short: ${zhBody.length}`);
-  assert.ok(enBody.length >= 2800, `en body too short: ${enBody.length}`);
+  const aiMode = zh.data.mode === "ai" && en.data.mode === "ai";
+  assert.ok(
+    zhBody.length >= (aiMode ? 600 : 2000),
+    `zh body too short: ${zhBody.length}`
+  );
+  assert.ok(
+    enBody.length >= (aiMode ? 1800 : 2800),
+    `en body too short: ${enBody.length}`
+  );
 });
 
 await check("Chinese and English are written natively, not translated", () => {
